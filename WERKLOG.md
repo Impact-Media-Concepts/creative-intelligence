@@ -71,6 +71,12 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-11-30 — Beveiligingsfix: Meta-token lekte in Ad Library-links
+- **Gevonden bij de eerste live-test** (Ad Library-scan Coolblue op de testklant, nu die eindelijk werkte): de "Bekijk de langst lopende ads"-links in het intake-veld eindigden op `&access_token=EAAO…`. Meta geeft `ad_snapshot_url` terug mét het token van de aanvrager (hier het bureau-token, ±60 dagen geldig); wij zetten die URL ongefilterd in de opgeslagen tekst → zichtbaar voor iedereen met klanttoegang en in het briefing-pakket/exports.
+- **Fix:** `schoneSnapshotUrl()` in `src/lib/ad-library-analyse.ts` haalt `access_token` uit de URL (en bewaart bij een onleesbare URL met token liever niets). Toegepast op de bron (`samenvatAds`), dus het token komt nergens meer terecht (tekst, AI-prompt, logs). Getest met tsx (token weg, volgorde-onafhankelijk, kapotte URL → null). Typecheck 0 errors.
+- **Nog te doen:** bestaande opgeslagen velden opschonen (SQL) en het token vervangen/intrekken (zie chat).
+- **Ook ontdekt:** `API_USAGE_KEY`/`API_USAGE_CONNECTION_ID` ontbraken of waren ongeldig op Vercel; na corrigeren draaien alle AI-functies live weer.
+
 ### 2026-11-30 — Meta live-pad: diagnose + hardening (foutvertaler, diagnosepaneel, token-waarschuwing)
 - **Aanleiding:** de Meta-engine (OAuth, dagelijkse sync, guardrail, Ad Library) is code-technisch compleet, maar is nooit live getest en faalde ondoorzichtig (rauwe `Meta 400: {…}`). Het live krijgen zit vooral op de Meta/Vercel-kant (App Review voor `ads_read`, identiteitsverificatie Ad Library, redirect-URI, env in Vercel). Deze ronde maakt dat pad **bereikbaar en debugbaar** — alles in code, geen Meta-account nodig.
 - **Wat:**

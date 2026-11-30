@@ -65,6 +65,23 @@ const kort = (s: string | undefined, n: number) => {
 	return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t;
 };
 
+/**
+ * De snapshot-link die Meta teruggeeft bevat het access_token van de aanvrager. Dat mag nooit in
+ * opgeslagen tekst, AI-prompts of exports terechtkomen: we bewaren alleen de openbare link
+ * (…/ads/archive/render_ad/?id=…) zonder token.
+ */
+export function schoneSnapshotUrl(url: string | null | undefined): string | null {
+	if (!url) return null;
+	try {
+		const u = new URL(url);
+		u.searchParams.delete('access_token');
+		return u.toString();
+	} catch {
+		// Geen geldige URL: liever niets bewaren dan een link met mogelijk een token erin.
+		return /access_token/i.test(url) ? null : url;
+	}
+}
+
 export function samenvatAds(ads: AdLibAd[], nu = new Date()): AdSamenvatting {
 	const metDatum = ads.map((a) => {
 		const start = a.ad_delivery_start_time ? new Date(a.ad_delivery_start_time) : null;
@@ -111,7 +128,7 @@ export function samenvatAds(ads: AdLibAd[], nu = new Date()): AdSamenvatting {
 				actief: x.actief,
 				start: x.start ? x.start.toISOString().slice(0, 10) : null,
 				...tekstVan(x.a),
-				snapshot: x.a.ad_snapshot_url ?? null,
+				snapshot: schoneSnapshotUrl(x.a.ad_snapshot_url),
 				formaat: x.a.formaat ?? 'onbekend',
 				bereik: typeof x.a.eu_total_reach === 'number' ? x.a.eu_total_reach : null
 			})),
