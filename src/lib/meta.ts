@@ -115,6 +115,9 @@ function parseMetaFout(input: unknown): { code: number | null; subcode: number |
 		ruw = String(input ?? '');
 	}
 
+	// Een fout die via JSON door de app is gestuurd heeft geëscapete aanhalingstekens (\"code\":100).
+	ruw = ruw.replace(/\\"/g, '"');
+
 	let code: number | null = null;
 	let subcode: number | null = null;
 

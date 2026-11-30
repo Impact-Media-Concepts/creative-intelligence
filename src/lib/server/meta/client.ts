@@ -202,7 +202,8 @@ export async function fetchAdInsightsDaily(
 			'inline_link_clicks',
 			'spend',
 			'frequency',
-			'video_3_sec_watched_actions',
+			// 3-seconden-weergaven zitten in `actions` (type video_view); een eigen veld
+			// video_3_sec_watched_actions bestaat niet meer in de Insights-API (Meta #100).
 			'video_thruplay_watched_actions',
 			'actions',
 			'action_values'

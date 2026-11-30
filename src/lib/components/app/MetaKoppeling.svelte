@@ -58,7 +58,8 @@
 				`${stats.advertenties} advertenties · ${stats.gekoppeld} nieuw gekoppeld · ` +
 				`${stats.metrics_bijgewerkt} concepten bijgewerkt · ${stats.auto_winnaars} automatische winnaar(s)`;
 		} catch (e) {
-			fout = e instanceof Error ? e.message : 'Sync mislukt';
+			const u = vertaalMetaFout(e);
+			fout = u.actie ? `${u.oorzaak} ${u.actie}` : u.oorzaak || 'Sync mislukt';
 		} finally {
 			bezigSync = false;
 		}

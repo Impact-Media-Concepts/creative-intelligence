@@ -52,7 +52,11 @@ export function aggregeerInsights(
 		linkClicks += getal(i.inline_link_clicks);
 		purchases += som(i.actions, PURCHASE_TYPES);
 		purchaseValueEuro += som(i.action_values, PURCHASE_TYPES);
-		video3s += getal(i.video_3_sec_watched_actions?.[0]?.value);
+		{
+			// 3-seconden-weergaven = actie `video_view`; oud veld alleen als terugval.
+			const view3s = som(i.actions, ['video_view']);
+			video3s += view3s > 0 ? view3s : getal(i.video_3_sec_watched_actions?.[0]?.value);
+		}
 		thruplays += getal(i.video_thruplay_watched_actions?.[0]?.value);
 		if (imp > 0) dagen.add(i.date_start);
 	}

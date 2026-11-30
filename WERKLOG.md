@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-11-30 — Meta-sync: ongeldig Insights-veld hersteld (eerste live-test van stap C)
+- **Gevonden bij de eerste echte koppeling** (testklant aan advertentieaccount "Donjon" gekoppeld via de Facebook-login, daarna "Sync nu"): Meta antwoordde `(#100) video_3_sec_watched_actions is not valid for fields param`. De sync vroeg dat veld op in de Insights-API (v21); dat bestaat daar niet (meer). De koppeling zelf (OAuth, account kiezen) werkte wel.
+- **Fix:** het veld is uit `fetchAdInsightsDaily` gehaald; 3-seconden-weergaven (basis van hook rate/hold rate) worden nu uit `actions` gelezen (type `video_view`), met het oude veld als terugval (`metrics.ts`). De foutvertaler ontsluiert nu ook geëscapete JSON-fouten (`\"code\":100`), zodat code 100 herkend wordt, en "Sync nu" toont de vertaalde fout i.p.v. ruwe tekst.
+- **Verificatie:** met nagebootste Meta-rijen (2 dagen): hook 30%, hold 50%, CTR 2%, ROAS 5, CPA €16 (kloppend); foutcode 100 wordt herkend; typecheck 0 errors. **Nog niet live herhaald** (vereist deploy).
+
 ### 2026-11-30 — Beveiligingsfix: Meta-token lekte in Ad Library-links
 - **Gevonden bij de eerste live-test** (Ad Library-scan Coolblue op de testklant, nu die eindelijk werkte): de "Bekijk de langst lopende ads"-links in het intake-veld eindigden op `&access_token=EAAO…`. Meta geeft `ad_snapshot_url` terug mét het token van de aanvrager (hier het bureau-token, ±60 dagen geldig); wij zetten die URL ongefilterd in de opgeslagen tekst → zichtbaar voor iedereen met klanttoegang en in het briefing-pakket/exports.
 - **Fix:** `schoneSnapshotUrl()` in `src/lib/ad-library-analyse.ts` haalt `access_token` uit de URL (en bewaart bij een onleesbare URL met token liever niets). Toegepast op de bron (`samenvatAds`), dus het token komt nergens meer terecht (tekst, AI-prompt, logs). Getest met tsx (token weg, volgorde-onafhankelijk, kapotte URL → null). Typecheck 0 errors.
