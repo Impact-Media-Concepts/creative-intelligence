@@ -3,6 +3,12 @@ import type { PageServerLoad, Actions } from './$types';
 import { supabaseAdmin } from '$lib/server/supabase-admin';
 import { leesBureauTokenStatus, bewaarBureauToken } from '$lib/server/meta/bureau-token';
 import { testAdLibraryToken } from '$lib/server/meta/ad-library';
+import {
+	metaConfigStatus,
+	metaMigratieAanwezig,
+	laadConnectiesOverzicht,
+	testConnectie
+} from '$lib/server/meta/diagnose';
 
 export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 	const { data: profielen } = await supabase
@@ -18,7 +24,14 @@ export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 		email: emailMap.get(p.id) ?? ''
 	}));
 
-	return { gebruikers, adlibToken: await leesBureauTokenStatus() };
+	const metaMigratie = await metaMigratieAanwezig(supabaseAdmin);
+	return {
+		gebruikers,
+		adlibToken: await leesBureauTokenStatus(),
+		metaConfig: metaConfigStatus(),
+		metaMigratie,
+		metaConnecties: metaMigratie ? await laadConnectiesOverzicht(supabaseAdmin) : []
+	};
 };
 
 export const actions: Actions = {
@@ -39,6 +52,17 @@ export const actions: Actions = {
 		} catch (e) {
 			return fail(400, { foutmelding: e instanceof Error ? e.message : 'Token opslaan mislukt.' });
 		}
+	},
+
+	// Meta-koppeling testen: één minimale live-call, met vertaalde uitslag.
+	metaTest: async ({ request, locals: { supabase } }) => {
+		const { data: isAdmin } = await supabase.rpc('is_admin');
+		if (!isAdmin) return fail(403, { foutmelding: 'Alleen een admin kan dit testen.' });
+		const fd = await request.formData();
+		const connId = String(fd.get('connId') ?? '');
+		if (!connId) return fail(400, { foutmelding: 'Ontbrekende koppeling.' });
+		const res = await testConnectie(supabaseAdmin, connId);
+		return { metaTest: { ...res, connId } };
 	},
 
 	aanmaken: async ({ request }) => {

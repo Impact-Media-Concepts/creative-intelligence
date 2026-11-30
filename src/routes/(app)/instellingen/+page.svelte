@@ -12,10 +12,16 @@
 	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import KeyRound from '@lucide/svelte/icons/key-round';
+	import Check from '@lucide/svelte/icons/check';
+	import X from '@lucide/svelte/icons/x';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Activity from '@lucide/svelte/icons/activity';
 
 	let { data, form } = $props();
 	let bezig = $state(false);
 	let bezigToken = $state(false);
+	let bezigTest = $state<string | null>(null);
 
 	const veldClass =
 		'h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
@@ -165,6 +171,138 @@
 			</form>
 		</Card.Content>
 	</Card.Root>
+	<!-- Meta-status & diagnose -->
+	<Card.Root class="lg:col-span-3">
+		<Card.Header>
+			<Card.Title class="flex items-center gap-2">
+				<Activity class="size-4 text-brand-green" /> Meta-status &amp; diagnose
+			</Card.Title>
+			<Card.Description>
+				Controleer in één oogopslag of de Meta-koppeling klaar is om live te gaan: configuratie,
+				database en de koppelingen per klant. Test een koppeling om de échte (vertaalde) Meta-fout te zien.
+			</Card.Description>
+		</Card.Header>
+		<Card.Content class="space-y-5">
+			<!-- Configuratie-checklist -->
+			<div>
+				<p class="mb-2 text-sm font-semibold">Configuratie</p>
+				<ul class="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+					{#snippet regel(ok: boolean, label: string, extra: string = '')}
+						<li class="flex items-center gap-2">
+							{#if ok}<Check class="size-4 shrink-0 text-brand-green" />{:else}<X class="size-4 shrink-0 text-destructive" />{/if}
+							<span class={ok ? '' : 'text-destructive'}>{label}</span>
+							{#if extra}<span class="text-muted-foreground">{extra}</span>{/if}
+						</li>
+					{/snippet}
+					{@render regel(data.metaConfig.appId, 'META_APP_ID')}
+					{@render regel(data.metaConfig.appSecret, 'META_APP_SECRET')}
+					{@render regel(data.metaConfig.cronSecret, 'CRON_SECRET (dagelijkse sync)')}
+					{@render regel(data.metaMigratie, 'Database-migratie 0011 (meta_connections)')}
+					<li class="flex items-center gap-2">
+						<span class="text-muted-foreground">API-versie:</span>
+						<span class="font-medium">{data.metaConfig.apiVersie}</span>
+					</li>
+					<li class="flex items-center gap-2">
+						<span class="text-muted-foreground">Redirect-URI:</span>
+						<span class="truncate font-mono text-xs">{data.metaConfig.redirectUri ?? '(standaard: /api/meta/callback)'}</span>
+					</li>
+				</ul>
+				{#if !data.metaConfig.compleet || !data.metaMigratie}
+					<p class="mt-2 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+						Er ontbreekt nog iets. Zet de env-variabelen in Vercel en draai migratie 0011 in Supabase. Zie <span class="font-mono">META-SETUP.md</span> in de repo voor de volledige stappen.
+					</p>
+				{/if}
+			</div>
+
+			<!-- Koppelingen per klant -->
+			<div>
+				<p class="mb-2 text-sm font-semibold">Koppelingen per klant</p>
+				{#if !data.metaConnecties.length}
+					<p class="rounded-md border border-dashed bg-muted/30 px-3 py-4 text-sm text-muted-foreground">
+						Nog geen enkele klant heeft een Meta-advertentieaccount gekoppeld. Dat doe je per klant via
+						het Testbord → "Meta-koppeling".
+					</p>
+				{:else}
+					<div class="overflow-x-auto">
+						<table class="w-full min-w-[640px] text-sm">
+							<thead>
+								<tr class="border-b text-left text-xs font-medium text-muted-foreground">
+									<th class="p-2">Klant</th>
+									<th class="p-2">Account</th>
+									<th class="p-2">Laatste sync</th>
+									<th class="p-2">Token</th>
+									<th class="p-2 text-right">Test</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each data.metaConnecties as c (c.id)}
+									<tr class="border-b align-top">
+										<td class="p-2 font-medium">{c.clientNaam}</td>
+										<td class="p-2 text-muted-foreground">{c.adAccountNaam || c.adAccountId}</td>
+										<td class="p-2">
+											{#if c.losgekoppeld}
+												<span class="text-muted-foreground">Verbroken</span>
+											{:else if c.laatsteSyncStatus === 'success'}
+												<span class="inline-flex items-center gap-1 text-brand-green"><Check class="size-3.5" /> Geslaagd</span>
+												{#if c.laatsteSyncAt}<span class="block text-xs text-muted-foreground">{datumKort(c.laatsteSyncAt)}</span>{/if}
+											{:else if c.laatsteSyncStatus === 'error'}
+												<span class="inline-flex items-center gap-1 text-destructive"><TriangleAlert class="size-3.5" /> Mislukt</span>
+												{#if c.laatsteSyncFout}
+													<span class="block text-xs text-destructive">{c.laatsteSyncFout.oorzaak}</span>
+													{#if c.laatsteSyncFout.actie}<span class="block text-xs text-muted-foreground">{c.laatsteSyncFout.actie}</span>{/if}
+												{/if}
+											{:else}
+												<span class="text-muted-foreground">Nog niet</span>
+											{/if}
+										</td>
+										<td class="p-2">
+											{#if !c.heeftToken}
+												<span class="text-destructive">Geen token</span>
+											{:else if c.verval.verlopen}
+												<span class="text-destructive">Verlopen</span>
+											{:else if c.verval.bijnaVerlopen}
+												<span class="text-brand-orange">Verloopt over {c.verval.dagen} d</span>
+											{:else if c.verval.dagen != null}
+												<span class="text-muted-foreground">Nog {c.verval.dagen} d</span>
+											{:else}
+												<span class="text-muted-foreground">—</span>
+											{/if}
+										</td>
+										<td class="p-2 text-right">
+											<form
+												method="POST"
+												action="?/metaTest"
+												use:enhance={() => {
+													bezigTest = c.id;
+													return async ({ update }) => {
+														await update();
+														bezigTest = null;
+													};
+												}}
+											>
+												<input type="hidden" name="connId" value={c.id} />
+												<Button type="submit" variant="outline" size="sm" disabled={bezigTest === c.id}>
+													{#if bezigTest === c.id}<LoaderCircle class="size-4 animate-spin" />{/if}
+													Test
+												</Button>
+											</form>
+											{#if form?.metaTest && form.metaTest.connId === c.id}
+												<p class={cn('mt-1.5 max-w-[260px] text-xs', form.metaTest.ok ? 'text-brand-green' : 'text-destructive')}>
+													{form.metaTest.melding}
+													{#if !form.metaTest.ok && form.metaTest.actie}<span class="block text-muted-foreground">{form.metaTest.actie}</span>{/if}
+												</p>
+											{/if}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
+			</div>
+		</Card.Content>
+	</Card.Root>
+
 	<!-- Meta Ad Library-token -->
 	<Card.Root class="lg:col-span-3">
 		<Card.Header>

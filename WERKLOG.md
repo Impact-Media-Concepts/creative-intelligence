@@ -71,6 +71,20 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-11-30 — Meta live-pad: diagnose + hardening (foutvertaler, diagnosepaneel, token-waarschuwing)
+- **Aanleiding:** de Meta-engine (OAuth, dagelijkse sync, guardrail, Ad Library) is code-technisch compleet, maar is nooit live getest en faalde ondoorzichtig (rauwe `Meta 400: {…}`). Het live krijgen zit vooral op de Meta/Vercel-kant (App Review voor `ads_read`, identiteitsverificatie Ad Library, redirect-URI, env in Vercel). Deze ronde maakt dat pad **bereikbaar en debugbaar** — alles in code, geen Meta-account nodig.
+- **Wat:**
+  - **Foutvertaler** (`src/lib/meta.ts`, `vertaalMetaFout`): mapt Graph-API-codes/subcodes naar begrijpelijke oorzaak + vervolgactie — 190/463/467 (token verlopen→herkoppelen), 10/200/283/294/299 (ontbrekende `ads_read`/`business_management`→App Review), subcode 2332004 (Ad Library niet vrijgegeven→identiteit bevestigen), 4/17/32/613/80000 (rate limit), 1/2 (tijdelijk), plus fallback op HTTP-status. Bewaart de ruwe tekst erbij. Client-safe en puur.
+  - **Token-verval-helper** (`tokenVerval`): rekent dagen tot verloop uit; markeert verlopen en "bijna" (<7 dagen).
+  - **Diagnosemodule** (`src/lib/server/meta/diagnose.ts`): config-check (welke env-variabelen staan, nooit de waarden), migratie-check (0011 aanwezig?), koppelingen-overzicht per klant (met vertaalde laatste-sync-fout + token-verval) en een `testConnectie` die één minimale live-call doet (`fetchAccount`) en de vertaalde uitslag teruggeeft.
+  - **Instellingen → "Meta-status & diagnose"** (admin): configuratie-checklist (groen/rood), koppelingen-tabel per klant (laatste sync, token-status) en een **Test**-knop per koppeling. Nieuwe loader-data + actie `metaTest` in `instellingen/+page.server.ts`.
+  - **MetaKoppeling** (sprint/Meta-pagina): vertaalt nu de laatste-sync-fout (oorzaak + actie i.p.v. rauwe tekst) en waarschuwt proactief bij een (bijna) verlopen token.
+  - **`META-SETUP.md`**: volledige checklist van wat er buiten de code moet gebeuren om live te gaan (env in Vercel, migraties 0011/0018, redirect-URI, App Review/Advanced Access, Ad Library-identiteit, cron, `[CL-xxxx]`-koppeling, verifiëren via het diagnosepaneel).
+- **Bewust gelaten:** de sync bewaart de fout nog rauw in `laatste_sync_fout`; het vertalen gebeurt bij het tonen (MetaKoppeling + diagnose), zodat de technische tekst beschikbaar blijft. Ad Library heeft al eigen foutteksten en is niet aangeraakt.
+- **Bestanden:** `src/lib/meta.ts`, `src/lib/server/meta/diagnose.ts` (nieuw), `src/lib/components/app/MetaKoppeling.svelte`, `src/routes/(app)/instellingen/+page.{server.ts,svelte}`, `META-SETUP.md` (nieuw).
+- **Verificatie:** `npm run check` = 1190 files, 0 errors, 0 warnings. De pure functies (`vertaalMetaFout`, `tokenVerval`) apart getest met tsx: alle gevallen correct (verlopen/ads_read/Ad Library/rate-limit/tijdelijk/niet-Meta; verval −11d=verlopen, 2d=bijna, 50d=ok, null). Het diagnosepaneel en de live-test niet in de browser bekeken (app zit achter login; de live-call vereist een echte koppeling).
+- **Migratie:** geen.
+
 ### 2026-11-30 — Loop-vocabulaire opgeschoond (één consistente taal)
 - **Aanleiding:** senior-review (Meta Ads-bril) wees uit dat er vier verschillende benamingen voor "de loop" door elkaar liepen; op het klantoverzicht stonden zelfs twee verschillende loop-diagrammen tegelijk (het legacy 7-staps `CreativeLoop`-wiel met oude woorden — Inzicht klant/Hypothese/Naamgeving… — bovenop het actuele 5-staps `LoopBord`). De rondleiding liep bovendien nog langs de oude `/matrix` en `/sprint` i.p.v. het Testbord.
 - **Canonieke keuze:** de 5 fasen van het `LoopBord` (Begrijpen · Bepalen · Maken · Testen · Leren), gerealiseerd door de zijbalkpagina's (Overzicht · Intake · Trigger Map · Testruimte · Testbord · Creatie · Learnings). Geen route-hernoemingen (intern); alleen de legacy-oppervlakken zijn hierop uitgelijnd. "Matrix" blijft de naam van de geavanceerde concepten-tabel (bereikbaar via "Tabel"/"Variabelenmatrix"); "Sprint" is de Meta-koppeling-pagina.

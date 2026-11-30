@@ -2,7 +2,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { postJSON } from '$lib/saver.svelte';
-	import { syncStatusLabel } from '$lib/meta';
+	import { syncStatusLabel, tokenVerval, vertaalMetaFout } from '$lib/meta';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Link2 from '@lucide/svelte/icons/link-2';
 	import Unplug from '@lucide/svelte/icons/unplug';
@@ -33,6 +33,13 @@
 		if (!s) return '–';
 		return new Date(s).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' });
 	}
+
+	let verval = $derived(tokenVerval(connectie?.token_verloopt_at));
+	let syncFout = $derived(
+		connectie?.laatste_sync_status === 'error' && connectie.laatste_sync_fout
+			? vertaalMetaFout(connectie.laatste_sync_fout)
+			: null
+	);
 
 	async function syncNu() {
 		bezigSync = true;
@@ -145,9 +152,23 @@
 				<span class="text-muted-foreground">Laatste sync: {datum(connectie.laatste_sync_at)}</span>
 			</div>
 
-			{#if connectie.laatste_sync_status === 'error' && connectie.laatste_sync_fout}
-				<p class="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
-					{connectie.laatste_sync_fout}
+			{#if syncFout}
+				<div class="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+					<p class="font-medium">{syncFout.oorzaak}</p>
+					{#if syncFout.actie}<p class="mt-0.5 text-destructive/80">{syncFout.actie}</p>{/if}
+				</div>
+			{/if}
+
+			{#if verval.verlopen}
+				<p class="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+					<TriangleAlert class="size-3.5 shrink-0" />
+					Het Meta-token is verlopen. Koppel opnieuw om de dagelijkse sync te herstellen.
+				</p>
+			{:else if verval.bijnaVerlopen}
+				<p class="flex items-center gap-2 rounded-md bg-brand-orange/10 px-3 py-2 text-xs text-brand-orange">
+					<TriangleAlert class="size-3.5 shrink-0" />
+					Het Meta-token verloopt over {verval.dagen}
+					{verval.dagen === 1 ? 'dag' : 'dagen'}. Koppel binnenkort opnieuw om onderbreking te voorkomen.
 				</p>
 			{/if}
 
