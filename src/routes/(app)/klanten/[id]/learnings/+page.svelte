@@ -51,7 +51,7 @@
 	<div
 		data-tour-order="1"
 		data-tour-title="Learnings — de loop sluit"
-		data-tour-text="Het geheugen van de klant: wat werkte, welke invalshoeken bevestigd of ontkracht zijn, en de winnaars. Deze learnings voeden automatisch de volgende matrix-ronde — zo wordt elke ronde slimmer."
+		data-tour-text="Het geheugen van de klant: wat werkte, welke invalshoeken bevestigd of ontkracht zijn, en de winnaars. Deze learnings voeden automatisch de volgende testronde — zo wordt elke ronde slimmer."
 	>
 		<h2 class="text-lg font-semibold">Learnings</h2>
 		<p class="text-sm text-muted-foreground">
@@ -122,8 +122,8 @@
 			<Brain class="mx-auto size-6 text-accent" />
 			<p class="mt-2 text-sm font-medium text-foreground">Nog geen learnings</p>
 			<p class="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-				Zodra je in de <a class="text-brand-green underline" href="/klanten/{data.client.id}/sprint"
-					>Sprint</a
+				Zodra je op het <a class="text-brand-green underline" href="/klanten/{data.client.id}/testbord"
+					>Testbord</a
 				> resultaten invult, een analyse laat maken of een winnaar markeert, verschijnen de learnings hier.
 			</p>
 		</div>

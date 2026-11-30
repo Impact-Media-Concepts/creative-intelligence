@@ -13,8 +13,8 @@ export type Fase = (typeof FASES)[number];
 export const FASE_LABELS: Record<Fase, string> = {
 	intake: 'Intake',
 	trigger_map: 'Trigger Map',
-	matrix: 'Matrix',
-	sprint: 'Sprint'
+	matrix: 'Testset',
+	sprint: 'Testen'
 };
 
 /** Volgorde-index van een fase (0-gebaseerd). */

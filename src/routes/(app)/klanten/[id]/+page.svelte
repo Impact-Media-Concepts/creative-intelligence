@@ -48,7 +48,12 @@
 </a>
 
 <!-- De loop in vijf stappen -->
-<div class="mb-8">
+<div
+	class="mb-8"
+	data-tour-order="1"
+	data-tour-title="De Creative Loop"
+	data-tour-text="Het hart van de tool: elke klant doorloopt vijf stappen — Begrijpen, Bepalen, Maken, Testen, Leren — en start daarna opnieuw met de learnings. Wat klaar is staat groen; de stap die aan de beurt is licht op. Links in de balk klik je direct naar elke pagina."
+>
 	<LoopBord stappen={data.loop} {base} />
 </div>
 

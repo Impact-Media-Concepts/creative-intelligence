@@ -131,7 +131,7 @@
 				concepten: Concept[];
 				volgendeVariabele: string;
 			}>('/api/sprint', { type: 'vervolg', id: c.id }, { taak: 'Volgende testronde', ververs: true });
-			vervolgMelding = `${nieuw.length} nieuwe concepten aangemaakt om "${volgendeVariabele}" te testen (invalshoek + winnende variabelen gelijk gehouden). Je vindt ze in de Matrix.`;
+			vervolgMelding = `${nieuw.length} nieuwe concepten aangemaakt om "${volgendeVariabele}" te testen (invalshoek + winnende variabelen gelijk gehouden). Je vindt ze op het Testbord.`;
 		} catch (e) {
 			fout = e instanceof Error ? e.message : 'Volgende testronde genereren mislukt';
 		} finally {
@@ -148,13 +148,13 @@
 	<!-- Kop -->
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<div
-			data-tour-order="1"
-			data-tour-title="Sprint — testen & resultaten"
-			data-tour-text="Hier voer je de resultaten in (hook rate, CTR, ROAS, CPA), laat je Claude de learning bepalen en markeer je de winnaar. Een winnaar zet de bijbehorende invalshoek op 'werkt' — zo sluit de loop."
+			data-tour-title="Meta-koppeling & resultaten"
+			data-tour-text="Hier voer je de resultaten in (hook rate, CTR, ROAS, CPA), laat je Claude de learning bepalen en markeer je de winnaar. Een winnaar zet de bijbehorende invalshoek op 'werkt' — zo sluit de loop. Het testen zelf doe je op het Testbord."
 		>
-			<h2 class="text-lg font-semibold">Sprint</h2>
+			<h2 class="text-lg font-semibold">Meta-koppeling &amp; resultaten</h2>
 			<p class="text-sm text-muted-foreground">
-				Voer per concept de resultaten in, laat Claude de learning bepalen, en markeer de winnaar.
+				Koppel Meta of voer per concept de resultaten in, laat Claude de learning bepalen, en markeer de
+				winnaar. Het overzichtelijke testen doe je op het Testbord.
 			</p>
 		</div>
 		<div class="flex items-center gap-1.5 text-xs">

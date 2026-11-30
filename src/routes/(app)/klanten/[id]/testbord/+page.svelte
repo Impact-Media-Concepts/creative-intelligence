@@ -144,7 +144,12 @@
 </script>
 
 <div class="space-y-7 pb-16">
-	<header class="flex flex-wrap items-end justify-between gap-3">
+	<header
+		class="flex flex-wrap items-end justify-between gap-3"
+		data-tour-order="1"
+		data-tour-title="Testbord — testen & beslissen"
+		data-tour-text="Elke test vergelijkt varianten op één variabele. De balk toont hoeveel van de test erop zit (spend, vertoningen, dagen, aankopen); hook rate, CTR, ROAS en CPA bepalen wie leidt. Bij genoeg zekerheid markeer je de winnaar — dat zet de invalshoek op 'werkt' en opent de volgende ronde."
+	>
 		<div>
 			<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Testen</p>
 			<h1 class="font-display text-3xl font-bold text-brand-green">
