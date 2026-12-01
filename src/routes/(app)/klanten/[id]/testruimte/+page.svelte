@@ -406,7 +406,7 @@
 				class="flex flex-col gap-3.5 lg:sticky lg:top-5"
 				data-tour-order="2"
 				data-tour-title="Meter, startset & acties"
-				data-tour-text="Zie of je set past bij je horizon, en welke lijnen de tool op RICE als startset aanraadt. Klik 'Zet startset in de matrix' om ze als concepten in de matrix te zetten."
+				data-tour-text="Zie of je set past bij je horizon, en welke lijnen de tool op RICE als startset aanraadt. Klik 'Maak je testset' om ze als concepten klaar te zetten op het Testbord."
 			>
 				<div class={cn(kaart, 'p-[22px]')}>
 					<div class="flex items-baseline justify-between gap-2.5">
@@ -471,8 +471,8 @@
 				{/if}
 				{#if resultAantal !== null}
 					<div class="flex items-center justify-between gap-3 rounded-[22px] bg-brand-lime px-4 py-3.5">
-						<span class="flex items-center gap-2 text-sm font-semibold text-brand-green"><Check class="size-4" strokeWidth={2.6} />{resultAantal} concepten in de matrix</span>
-						<button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-3.5 py-2 text-[13px] font-semibold text-white" onclick={() => goto(`${base}/matrix`)}>Bekijk <ArrowRight class="size-3.5" /></button>
+						<span class="flex items-center gap-2 text-sm font-semibold text-brand-green"><Check class="size-4" strokeWidth={2.6} />{resultAantal} concepten in je testset</span>
+						<button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-3.5 py-2 text-[13px] font-semibold text-white" onclick={() => goto(`${base}/testbord`)}>Bekijk <ArrowRight class="size-3.5" /></button>
 					</div>
 				{/if}
 
@@ -486,7 +486,7 @@
 					onclick={() => genereer(false)}
 				>
 					{#if bezig}<LoaderCircle class="size-4 animate-spin" />{/if}
-					{bezig ? 'Bezig met de matrix…' : focus.length ? `Zet startset in de matrix (${focus.length})` : 'Kies eerst je opties'}
+					{bezig ? 'Bezig met je testset…' : focus.length ? `Maak je testset (${focus.length})` : 'Kies eerst je opties'}
 				</button>
 				{#if combos.length > horizon}
 					<button type="button" disabled={bezig} class={cn('rounded-full border bg-card px-5 py-3 text-sm font-medium', lift)} onclick={() => genereer(true)}>Hele selectie ({combos.length})</button>

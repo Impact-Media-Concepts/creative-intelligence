@@ -13,6 +13,8 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import KeyRound from '@lucide/svelte/icons/key-round';
+	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 
 	let { data, children } = $props();
 
@@ -26,33 +28,55 @@
 	);
 	let inKlant = $derived(!!huidigeKlant && pad.startsWith(`/klanten/${klantId}`));
 
-	// De loop-fasen als verticale stepper in de sidebar (vervangt de tabs bovenaan).
-	let loopFasen = $derived(
+	// De loop in de sidebar: dezelfde vijf stappen (met dezelfde nummers) als het loop-bord op het
+	// klantoverzicht. Begrijpen heeft drie subpagina's die alleen zichtbaar zijn als je erin zit.
+	// Pagina's voor wie wil finetunen staan in een eigen, ingeklapte groep "Geavanceerd".
+	interface LoopItem {
+		label: string;
+		href: string;
+		/** Paden waarbij deze stap als actief geldt. */
+		paden: string[];
+		subs?: Array<{ label: string; href: string }>;
+	}
+	let loopStappen = $derived<LoopItem[]>(
 		klantId
-			? (
-					[
-						['Overzicht', ''],
-						['Intake', '/intake'],
-						['Positionering', '/positionering'],
-						['Trigger Map', '/triggermap'],
-						['Testruimte', '/testruimte'],
-						['Testbord', '/testbord'],
-						['Creatie', '/productie'],
-						['Learnings', '/learnings']
-					] as const
-				).map(([label, sub]) => ({ label, href: `/klanten/${klantId}${sub}` }))
+			? (() => {
+					const b = `/klanten/${klantId}`;
+					return [
+						{
+							label: 'Begrijpen',
+							href: `${b}/intake`,
+							paden: [`${b}/intake`, `${b}/positionering`, `${b}/triggermap`],
+							subs: [
+								{ label: 'Intake', href: `${b}/intake` },
+								{ label: 'Positionering', href: `${b}/positionering` },
+								{ label: 'Trigger Map', href: `${b}/triggermap` }
+							]
+						},
+						{ label: 'Bepalen', href: `${b}/testruimte`, paden: [`${b}/testruimte`] },
+						{ label: 'Maken', href: `${b}/productie`, paden: [`${b}/productie`, `${b}/storyboard`, `${b}/pakket`] },
+						{ label: 'Testen', href: `${b}/testbord`, paden: [`${b}/testbord`] },
+						{ label: 'Leren', href: `${b}/learnings`, paden: [`${b}/learnings`] }
+					];
+				})()
 			: []
 	);
-	function faseActief(href: string): boolean {
-		const b = `/klanten/${klantId}`;
-		if (href === `${b}/testbord`) return pad.startsWith(href) || pad.startsWith(`${b}/matrix`) || pad.startsWith(`${b}/sprint`);
-		return href === b ? pad === b : pad.startsWith(href);
-	}
+	let geavanceerd = $derived(
+		klantId
+			? [
+					{ label: 'Matrix-tabel', href: `/klanten/${klantId}/matrix` },
+					{ label: 'Meta-koppeling', href: `/klanten/${klantId}/sprint` }
+				]
+			: []
+	);
+	let overzichtActief = $derived(pad === `/klanten/${klantId}`);
+	let geavanceerdActief = $derived(geavanceerd.some((g) => pad.startsWith(g.href)));
+	const stapActief = (paden: string[]) => paden.some((p) => pad.startsWith(p));
 	// ✓ = echte voortgang van de klant (clients.huidige_fase), niet de pagina waar je nu bent.
-	// Positie van de klantfase in de sidebar-stappen; alles ervoor is afgerond. Positionering is een
-	// optionele stap tussen Intake en Trigger Map: wie voorbij de intake is, heeft die gepasseerd.
-	const FASE_NAAR_STAP: Record<string, number> = { intake: 1, trigger_map: 3, matrix: 5, sprint: 7 };
-	let klantStap = $derived(FASE_NAAR_STAP[huidigeKlant?.huidige_fase ?? 'intake'] ?? 1);
+	// Aantal afgeronde stappen per klantfase (van de vijf hierboven). Positionering hoort bij Begrijpen
+	// en is optioneel: Begrijpen telt als gepasseerd zodra de klant voorbij de trigger map is.
+	const FASE_NAAR_STAP: Record<string, number> = { intake: 0, trigger_map: 0, matrix: 2, sprint: 3 };
+	let klantStap = $derived(FASE_NAAR_STAP[huidigeKlant?.huidige_fase ?? 'intake'] ?? 0);
 
 	// ---- Rondleiding: auto-start voor nieuwe gebruikers (1×), altijd te heropenen ----
 	// De tour loopt de fasen van een klant langs; gebruik de huidige klant of anders de eerste.
@@ -148,23 +172,63 @@
 					De loop
 				</span>
 				<nav class="flex flex-col gap-0.5 overflow-y-auto">
-					{#each loopFasen as f, i (f.href)}
-						<a href={f.href} class={navClass(faseActief(f.href))}>
+					<a href={`/klanten/${klantId}`} class={navClass(overzichtActief)}>
+						<LayoutDashboard class="size-[22px] shrink-0 p-[3px]" />
+						Overzicht
+					</a>
+					{#each loopStappen as s, i (s.href)}
+						{@const actief = stapActief(s.paden)}
+						<a href={s.href} class={navClass(actief)}>
 							<span
 								class={cn(
 									'flex size-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
-									faseActief(f.href)
+									actief
 										? 'bg-sidebar-primary text-sidebar-primary-foreground'
 										: i < klantStap
 											? 'bg-sidebar-primary/25 text-sidebar-primary'
 											: 'bg-white/10 text-sidebar-foreground/70'
 								)}
 							>
-								{i < klantStap && !faseActief(f.href) ? '✓' : i + 1}
+								{i < klantStap && !actief ? '✓' : i + 1}
 							</span>
-							{f.label}
+							{s.label}
 						</a>
+						{#if s.subs && actief}
+							<div class="mb-1 ml-[21px] flex flex-col gap-0.5 border-l border-sidebar-border pl-3">
+								{#each s.subs as sub (sub.href)}
+									<a
+										href={sub.href}
+										class={cn(
+											'rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors',
+											pad.startsWith(sub.href)
+												? 'bg-sidebar-accent text-sidebar-accent-foreground'
+												: 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-white'
+										)}
+									>
+										{sub.label}
+									</a>
+								{/each}
+							</div>
+						{/if}
 					{/each}
+
+					<!-- Voor wie wil finetunen: standaard ingeklapt, opent vanzelf als je er een pagina van bekijkt -->
+					<details class="group mt-3" open={geavanceerdActief || undefined}>
+						<summary
+							class="flex cursor-pointer list-none items-center gap-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground [&::-webkit-details-marker]:hidden"
+						>
+							<ChevronRight class="size-3.5 transition-transform group-open:rotate-90" />
+							Geavanceerd
+						</summary>
+						<div class="mt-0.5 flex flex-col gap-0.5">
+							{#each geavanceerd as g (g.href)}
+								<a href={g.href} class={navClass(pad.startsWith(g.href))}>
+									<span class="size-[22px] shrink-0"></span>
+									{g.label}
+								</a>
+							{/each}
+						</div>
+					</details>
 				</nav>
 			</div>
 		{:else}

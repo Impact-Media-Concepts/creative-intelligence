@@ -220,7 +220,7 @@
 				{#if !data.metaConnecties.length}
 					<p class="rounded-md border border-dashed bg-muted/30 px-3 py-4 text-sm text-muted-foreground">
 						Nog geen enkele klant heeft een Meta-advertentieaccount gekoppeld. Dat doe je per klant via
-						het Testbord → "Meta-koppeling".
+						de zijbalk van de klant → Geavanceerd → "Meta-koppeling".
 					</p>
 				{:else}
 					<div class="overflow-x-auto">

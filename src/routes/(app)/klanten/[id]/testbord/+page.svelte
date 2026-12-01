@@ -11,8 +11,6 @@
 	import OctagonX from '@lucide/svelte/icons/octagon-x';
 	import Clock from '@lucide/svelte/icons/clock';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import Table from '@lucide/svelte/icons/table-2';
-	import Link2 from '@lucide/svelte/icons/link-2';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 
@@ -160,13 +158,7 @@
 			</p>
 		</div>
 		<div class="flex flex-wrap gap-2">
-			<a href="{base}/sprint" class="inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[13px] font-semibold text-brand-green transition-colors hover:bg-brand-mint/50">
-				<Link2 class="size-3.5" /> Meta-koppeling
-			</a>
 			<a href="{base}/testruimte" class="inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[13px] font-semibold text-brand-green transition-colors hover:bg-brand-mint/50">Testset aanpassen</a>
-			<a href="{base}/matrix" class="inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted">
-				<Table class="size-3.5" /> Tabel
-			</a>
 		</div>
 	</header>
 

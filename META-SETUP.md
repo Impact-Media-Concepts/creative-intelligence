@@ -69,7 +69,7 @@ in Meta. De sync koppelt concept ⇢ advertentie dan vanzelf. Handmatig koppelen
 
 ## Verifiëren dat het werkt
 
-1. Koppel een klant (Testbord → **Meta-koppeling** → *Koppel Meta-advertentieaccount*).
+1. Koppel een klant (zijbalk van de klant → Geavanceerd → **Meta-koppeling** → *Koppel Meta-advertentieaccount*).
 2. Ga naar **Instellingen → Meta-status & diagnose** en klik **Test** bij die klant.
    - Groen = verbinding werkt.
    - Rood = de vertaalde Meta-fout vertelt wat er mis is en wat je moet doen

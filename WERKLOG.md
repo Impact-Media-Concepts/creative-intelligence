@@ -71,6 +71,15 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-01 — Zijbalk teruggebracht tot de vijf loop-stappen + groep "Geavanceerd"
+- **Aanleiding:** de tool oogt groot en druk voor collega's. De zijbalk toonde 8 genummerde stappen, terwijl het loop-bord op het overzicht er 5 toont: twee modellen van dezelfde loop. Gemeten op de testklant (17 concepten): de herontworpen pagina's zijn rustig (Overzicht 1.068 px, Trigger Map 1.081 px, Creatie 1.341 px); de zwaarste zijn Intake (5.300 px, 43 velden voor alleen het klantgesprek), Positionering (3.942 px), Testbord (3.200 px, 89 velden) en de Matrix-tabel (204 invoervelden, 76 knoppen).
+- **Zijbalk:** Overzicht, daarna dezelfde vijf stappen met dezelfde nummers als het loop-bord: 1 Begrijpen · 2 Bepalen · 3 Maken · 4 Testen · 5 Leren. Begrijpen bundelt Intake, Positionering en Trigger Map; die subpagina's verschijnen alleen onder Begrijpen als je erin zit. Storyboard en Briefing-pakket tellen mee bij Maken. De ✓-logica telt nu vijf stappen (`FASE_NAAR_STAP`: intake 0, trigger_map 0, matrix 2, sprint 3).
+- **Geavanceerd:** ingeklapte groep onderaan met **Matrix-tabel** en **Meta-koppeling**; klapt vanzelf open als je een van die pagina's bekijkt. Die pagina's bestonden al maar hingen als losse knoppen in de kop van het Testbord.
+- **Opgeruimd:** knoppen "Meta-koppeling" en "Tabel" uit de kop van het Testbord gehaald (alleen "Testset aanpassen" blijft); de Testruimte stuurt na het maken van de testset naar het Testbord in plaats van naar de expert-tabel, en heet nu "Maak je testset" / "concepten in je testset" (stond: "Zet startset in de matrix"); teksten in Instellingen en `META-SETUP.md` verwijzen naar "Geavanceerd → Meta-koppeling".
+- **Bewust nog niet gedaan:** de zware pagina's zelf lichter maken (Positionering in stappen, Testbord toont standaard alleen wat een beslissing nodig heeft, intake met duidelijk minimum), jargon hernoemen, en rollen. Dit was de eerste, goedkoopste stap.
+- **Bestanden:** `src/routes/(app)/+layout.svelte`, `.../klanten/[id]/testbord/+page.svelte`, `.../klanten/[id]/testruimte/+page.svelte`, `.../instellingen/+page.svelte`, `META-SETUP.md`.
+- **Verificatie:** typecheck 0 errors (1199 files). **Nog niet gedaan:** de zijbalk live bekeken (kan pas na deploy).
+
 ### 2026-11-30 — Positionering & communicatiebasis (nieuwe stap tussen Intake en Trigger Map)
 - **Aanleiding:** idee uit de Allianz Direct-merksessie (31 aug, `Allianz Direct MT Brand Markers sessie 31 augustus.pdf`): eerst bewust een positie kiezen ten opzichte van de concurrenten (positioneringsmatrix met een lege plek als kans), en daar de communicatie uit afleiden (positie, belofte, tone of voice, pijlers, Touch/Tell/Sell). In de tool ontbrak die brug tussen intake en invalshoeken.
 - **Wat:** nieuwe pagina `/klanten/[id]/positionering` (zijbalk: tussen Intake en Trigger Map; ook in de rondleiding en in de tekst van de "Begrijpen"-stap).
