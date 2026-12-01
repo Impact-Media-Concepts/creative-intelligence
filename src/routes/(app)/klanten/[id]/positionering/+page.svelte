@@ -427,9 +427,9 @@
 						<summary class={blokKop}>
 							<span class="min-w-0 flex-1">
 								<span class={klein}>Assen</span>
-								<span class="block truncate text-[13px] font-semibold text-brand-green">{p.assen.x.naam} × {p.assen.y.naam}</span>
+								<span class="block text-[13px] font-semibold text-brand-green">{p.assen.x.naam} × {p.assen.y.naam}</span>
+								<span class="block text-[12px] text-muted-foreground">Aanpassen of wisselen</span>
 							</span>
-							<span class="text-[12px] font-semibold text-brand-green">Aanpassen of wisselen</span>
 							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
 						</summary>
 						<div class="space-y-3 border-t px-5 pb-5 pt-4">
