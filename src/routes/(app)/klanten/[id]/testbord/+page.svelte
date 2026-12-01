@@ -13,6 +13,7 @@
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 
 	let { data } = $props();
 	const client = $derived(data.client);
@@ -30,6 +31,15 @@
 	const aantalTests = $derived(doelen.reduce((n, d) => n + d.tests.length, 0));
 	const aantalLive = $derived(ronde.actueel.filter((c) => c.status === 'Live').length);
 	const meerdereDoelen = $derived(doelen.length > 1);
+
+	// Standaard staan alleen de tests open die een beslissing nodig hebben (klaar om te beslissen, of gewonnen
+	// en klaar voor de volgende ronde). Is dat er geen, dan staat de eerste open, zodat je altijd ziet hoe een test eruitziet.
+	const alleTests = $derived(doelen.flatMap((d) => d.tests));
+	const wachtOpBeslissing = $derived(alleTests.filter((t) => t.groep.status === 'klaar' || t.groep.status === 'winnaar'));
+	const standaardOpen = $derived(new Set((wachtOpBeslissing.length ? wachtOpBeslissing : alleTests.slice(0, 1)).map((t) => t.groep.sleutel)));
+	function zetAlleTests(open: boolean) {
+		for (const d of document.querySelectorAll<HTMLDetailsElement>('details[data-test]')) d.open = open;
+	}
 
 	const STATUS: Record<GroepStatus, { tekst: string; cls: string }> = {
 		klaar: { tekst: 'Klaar om te beslissen', cls: 'bg-brand-lime text-brand-green' },
@@ -154,11 +164,15 @@
 				Testbord{#if ronde.huidig != null}<span class="ml-2 text-xl font-semibold text-muted-foreground">· ronde {ronde.huidig}</span>{/if}
 			</h1>
 			<p class="mt-1 text-sm text-muted-foreground">
-				{aantalTests} {aantalTests === 1 ? 'test' : 'tests'} · {ronde.actueel.length} varianten · {aantalLive} live
+				{aantalTests} {aantalTests === 1 ? 'test' : 'tests'} · {ronde.actueel.length} varianten · {aantalLive} live{#if wachtOpBeslissing.length} · <span class="font-semibold text-brand-green">{wachtOpBeslissing.length} {wachtOpBeslissing.length === 1 ? 'wacht' : 'wachten'} op jouw beslissing</span>{/if}
 			</p>
 		</div>
 		<div class="flex flex-wrap gap-2">
 			<a href="{base}/testruimte" class="inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[13px] font-semibold text-brand-green transition-colors hover:bg-brand-mint/50">Testset aanpassen</a>
+			{#if alleTests.length > 1}
+				<button type="button" class="inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted" onclick={() => zetAlleTests(true)}>Alles openen</button>
+				<button type="button" class="inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted" onclick={() => zetAlleTests(false)}>Alles inklappen</button>
+			{/if}
 		</div>
 	</header>
 
@@ -189,9 +203,10 @@
 					{@const ids = test.varianten.map((v) => v.concept.id)}
 					{@const hoogste = Math.max(...g.leden.map((l) => l.waarde ?? 0), 0.0001)}
 					{@const winnaar = winnaarVan(test)}
-					<div class="space-y-3">
-						<!-- Kop: fase, test, voortgang, status -->
-						<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+					<details class="group rounded-[22px] border bg-card" open={standaardOpen.has(test.groep.sleutel) || undefined} data-test>
+						<!-- Kop: fase, test, voortgang, status (altijd zichtbaar) -->
+						<summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
+							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
 							<span class={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', BEWUSTZIJN_KLEUR[g.fase])}>{g.fase}</span>
 							<span class="text-[13px] font-semibold text-brand-green">Test: {g.variabele}</span>
 
@@ -211,8 +226,12 @@
 
 							<span class={cn('rounded-full px-3 py-1 text-[11.5px] font-semibold', STATUS[g.status].cls)}>{STATUS[g.status].tekst}</span>
 							{#if g.zekerheid}<span class="text-[12px] text-muted-foreground">{ZEKER[g.zekerheid]}</span>{/if}
+				<span class="ml-auto text-[12px] text-muted-foreground">{test.varianten.length} {test.varianten.length === 1 ? 'variant' : 'varianten'}</span>
 
-							<label class="ml-auto flex items-center gap-1.5 text-[12px] text-muted-foreground">
+						</summary>
+
+						<div class="space-y-3 border-t px-5 py-4">
+							<label class="flex items-center justify-end gap-1.5 text-[12px] text-muted-foreground">
 								Doel
 								<select
 									class="rounded-full border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground"
@@ -223,112 +242,112 @@
 									{#if !DOELEN.some((d) => d.sleutel === doel.sleutel)}<option value={doel.sleutel}>{doel.label}</option>{/if}
 								</select>
 							</label>
-						</div>
 
-						{#if g.voortgangPct != null && g.status === 'loopt'}
-							<p class="text-[12.5px] text-muted-foreground">{g.uitleg}</p>
-						{/if}
+							{#if g.voortgangPct != null && g.status === 'loopt'}
+								<p class="text-[12.5px] text-muted-foreground">{g.uitleg}</p>
+							{/if}
 
-						<!-- Beslissen / volgende ronde -->
-						{#if g.status === 'klaar' && g.leiderId}
-							{@const leider = test.varianten.find((v) => v.concept.id === g.leiderId)}
-							<div class="flex flex-wrap items-center gap-3 rounded-[18px] border border-brand-lime bg-brand-lime/20 px-4 py-3">
-								<Trophy class="size-5 shrink-0 text-brand-green" />
-								<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{leider ? naamVan(leider) : 'De leider'}</span> lijkt te winnen. {g.uitleg}</p>
-								<button
-									type="button"
-									class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#00432E] disabled:opacity-60"
-									onclick={() => g.leiderId && markeerWinnaar(g.leiderId)}
-									disabled={bezig[g.leiderId]}
-								>
-									Markeer als winnaar
-								</button>
-							</div>
-						{:else if g.status === 'winnaar' && winnaar}
-							<div class="flex flex-wrap items-center gap-3 rounded-[18px] border border-brand-green/30 bg-brand-mint/50 px-4 py-3">
-								<Trophy class="size-5 shrink-0 text-brand-green" />
-								<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{naamVan(winnaar)}</span> heeft gewonnen. Bouw voort op de winnaar in de volgende ronde.</p>
-								<button
-									type="button"
-									class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#00432E] disabled:opacity-60"
-									onclick={() => volgendeRonde(winnaar.concept.id)}
-									disabled={bezig['v' + winnaar.concept.id]}
-								>
-									{#if bezig['v' + winnaar.concept.id]}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Volgende ronde{/if}
-								</button>
-							</div>
-						{/if}
-
-						<!-- De varianten -->
-						<div class="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4">
-							{#each test.varianten as v (v.concept.id)}
-								{@const ad = adVan(v.concept)}
-								<div
-									class={cn(
-										'flex flex-col gap-2.5 rounded-[20px] p-2.5',
-										v.lid.isWinnaar ? 'bg-brand-lime/25 ring-2 ring-brand-lime' : 'bg-card ring-1 ring-border'
-									)}
-								>
-									<AdMockup
-										merknaam={client.naam}
-										hook={v.concept.hook ?? ''}
-										primair={ad.primair}
-										kop={ad.kop}
-										cta={v.concept.cta ?? ''}
-										format={v.concept.format ?? ''}
-										fase={g.fase}
-										titel={naamVan(v)}
-									/>
-									<div class="px-1">
-										<p class="line-clamp-2 text-[12.5px] font-semibold leading-snug" title={naamVan(v)}>{naamVan(v)}</p>
-										<div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-											<span class="text-[13px] font-bold tabular-nums text-brand-green">{v.lid.waardeLabel}</span>
-											<span class={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold', OORDEEL[v.lid.oordeel].cls)}>
-												{#if v.lid.oordeel === 'winnaar'}<Trophy class="size-3" />{:else if v.lid.oordeel === 'stop'}<OctagonX class="size-3" />{:else if v.lid.oordeel === 'te_vroeg'}<Clock class="size-3" />{/if}
-												{OORDEEL[v.lid.oordeel].tekst}
-											</span>
-										</div>
-										{#if v.lid.spendEuro != null}
-											<p class="mt-1 text-[11.5px] text-muted-foreground">€{Math.round(v.lid.spendEuro).toLocaleString('nl-NL')} uitgegeven</p>
-										{/if}
-										{#if v.lid.waarde != null}
-											<div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-												<div
-													class={cn('h-full rounded-full', v.lid.oordeel === 'stop' ? 'bg-brand-orange' : v.lid.oordeel === 'achter' || v.lid.oordeel === 'te_vroeg' ? 'bg-[#B9C6BF]' : 'bg-brand-action')}
-													style="width:{Math.max(3, ((v.lid.waarde ?? 0) / hoogste) * 100)}%"
-												></div>
-											</div>
-										{:else}
-											<p class="mt-1.5 text-[11px] text-muted-foreground">{v.concept.status === 'Live' ? 'Live — wacht op cijfers' : 'Nog niet live'}</p>
-										{/if}
-
-										<details class="mt-2 text-[12px]">
-											<summary class="cursor-pointer list-none font-semibold text-brand-green [&::-webkit-details-marker]:hidden">Cijfers invoeren</summary>
-											<div class="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5">
-												{#each METRIC_VELDEN as m (m.key)}
-													<label class="flex flex-col text-[10.5px] text-muted-foreground">
-														{m.label} ({m.suffix})
-														<input
-															type="text"
-															inputmode="decimal"
-															class="mt-0.5 h-7 rounded-md border bg-background px-1.5 text-[12px] text-foreground tabular-nums"
-															value={v.concept[m.key] ?? ''}
-															onchange={(e) => zetCijfer(v.concept, m.key, e.currentTarget.value)}
-														/>
-													</label>
-												{/each}
-											</div>
-											{#if v.lid.oordeel !== 'winnaar'}
-												<button type="button" class="mt-2 text-[11.5px] font-semibold text-brand-green underline" onclick={() => markeerWinnaar(v.concept.id)}>Markeer als winnaar</button>
-											{:else}
-												<button type="button" class="mt-2 text-[11.5px] font-semibold text-muted-foreground underline" onclick={() => markeerWinnaar(v.concept.id)}>Winnaar-markering weghalen</button>
-											{/if}
-										</details>
-									</div>
+							<!-- Beslissen / volgende ronde -->
+							{#if g.status === 'klaar' && g.leiderId}
+								{@const leider = test.varianten.find((v) => v.concept.id === g.leiderId)}
+								<div class="flex flex-wrap items-center gap-3 rounded-[18px] border border-brand-lime bg-brand-lime/20 px-4 py-3">
+									<Trophy class="size-5 shrink-0 text-brand-green" />
+									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{leider ? naamVan(leider) : 'De leider'}</span> lijkt te winnen. {g.uitleg}</p>
+									<button
+										type="button"
+										class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#00432E] disabled:opacity-60"
+										onclick={() => g.leiderId && markeerWinnaar(g.leiderId)}
+										disabled={bezig[g.leiderId]}
+									>
+										Markeer als winnaar
+									</button>
 								</div>
-							{/each}
+							{:else if g.status === 'winnaar' && winnaar}
+								<div class="flex flex-wrap items-center gap-3 rounded-[18px] border border-brand-green/30 bg-brand-mint/50 px-4 py-3">
+									<Trophy class="size-5 shrink-0 text-brand-green" />
+									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{naamVan(winnaar)}</span> heeft gewonnen. Bouw voort op de winnaar in de volgende ronde.</p>
+									<button
+										type="button"
+										class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#00432E] disabled:opacity-60"
+										onclick={() => volgendeRonde(winnaar.concept.id)}
+										disabled={bezig['v' + winnaar.concept.id]}
+									>
+										{#if bezig['v' + winnaar.concept.id]}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Volgende ronde{/if}
+									</button>
+								</div>
+							{/if}
+
+							<!-- De varianten -->
+							<div class="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4">
+								{#each test.varianten as v (v.concept.id)}
+									{@const ad = adVan(v.concept)}
+									<div
+										class={cn(
+											'flex flex-col gap-2.5 rounded-[20px] p-2.5',
+											v.lid.isWinnaar ? 'bg-brand-lime/25 ring-2 ring-brand-lime' : 'bg-card ring-1 ring-border'
+										)}
+									>
+										<AdMockup
+											merknaam={client.naam}
+											hook={v.concept.hook ?? ''}
+											primair={ad.primair}
+											kop={ad.kop}
+											cta={v.concept.cta ?? ''}
+											format={v.concept.format ?? ''}
+											fase={g.fase}
+											titel={naamVan(v)}
+										/>
+										<div class="px-1">
+											<p class="line-clamp-2 text-[12.5px] font-semibold leading-snug" title={naamVan(v)}>{naamVan(v)}</p>
+											<div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+												<span class="text-[13px] font-bold tabular-nums text-brand-green">{v.lid.waardeLabel}</span>
+												<span class={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold', OORDEEL[v.lid.oordeel].cls)}>
+													{#if v.lid.oordeel === 'winnaar'}<Trophy class="size-3" />{:else if v.lid.oordeel === 'stop'}<OctagonX class="size-3" />{:else if v.lid.oordeel === 'te_vroeg'}<Clock class="size-3" />{/if}
+													{OORDEEL[v.lid.oordeel].tekst}
+												</span>
+											</div>
+											{#if v.lid.spendEuro != null}
+												<p class="mt-1 text-[11.5px] text-muted-foreground">€{Math.round(v.lid.spendEuro).toLocaleString('nl-NL')} uitgegeven</p>
+											{/if}
+											{#if v.lid.waarde != null}
+												<div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+													<div
+														class={cn('h-full rounded-full', v.lid.oordeel === 'stop' ? 'bg-brand-orange' : v.lid.oordeel === 'achter' || v.lid.oordeel === 'te_vroeg' ? 'bg-[#B9C6BF]' : 'bg-brand-action')}
+														style="width:{Math.max(3, ((v.lid.waarde ?? 0) / hoogste) * 100)}%"
+													></div>
+												</div>
+											{:else}
+												<p class="mt-1.5 text-[11px] text-muted-foreground">{v.concept.status === 'Live' ? 'Live — wacht op cijfers' : 'Nog niet live'}</p>
+											{/if}
+
+											<details class="mt-2 text-[12px]">
+												<summary class="cursor-pointer list-none font-semibold text-brand-green [&::-webkit-details-marker]:hidden">Cijfers invoeren</summary>
+												<div class="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5">
+													{#each METRIC_VELDEN as m (m.key)}
+														<label class="flex flex-col text-[10.5px] text-muted-foreground">
+															{m.label} ({m.suffix})
+															<input
+																type="text"
+																inputmode="decimal"
+																class="mt-0.5 h-7 rounded-md border bg-background px-1.5 text-[12px] text-foreground tabular-nums"
+																value={v.concept[m.key] ?? ''}
+																onchange={(e) => zetCijfer(v.concept, m.key, e.currentTarget.value)}
+															/>
+														</label>
+													{/each}
+												</div>
+												{#if v.lid.oordeel !== 'winnaar'}
+													<button type="button" class="mt-2 text-[11.5px] font-semibold text-brand-green underline" onclick={() => markeerWinnaar(v.concept.id)}>Markeer als winnaar</button>
+												{:else}
+													<button type="button" class="mt-2 text-[11.5px] font-semibold text-muted-foreground underline" onclick={() => markeerWinnaar(v.concept.id)}>Winnaar-markering weghalen</button>
+												{/if}
+											</details>
+										</div>
+									</div>
+								{/each}
+							</div>
 						</div>
-					</div>
+					</details>
 				{/each}
 			</section>
 		{/each}

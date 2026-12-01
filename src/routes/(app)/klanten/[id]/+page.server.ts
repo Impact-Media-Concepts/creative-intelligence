@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { berekenIntakeProgress, heeftInhoud, bron2Ingevuld } from '$lib/progress';
+import { berekenIntakeProgress, heeftInhoud, bron2Ingevuld, bron2NietBeschikbaar } from '$lib/progress';
 import { STATUSSEN, type Status } from '$lib/config';
 import { bouwLoop } from '$lib/loop';
 
@@ -42,6 +42,7 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 	const progress = berekenIntakeProgress({
 		bron1Ingevuld: (b1.data ?? []).filter((r) => heeftInhoud(r.antwoord)).length,
 		bron2Ingevuld: bron2Ingevuld(b2.data),
+		bron2Nvt: bron2NietBeschikbaar(b2.data),
 		bron3Aantal: (b3.data ?? []).length,
 		bron4Ingevuld: (b4.data ?? []).filter((r) => heeftInhoud(r.ruwe_tekst)).length,
 		bron5Ingevuld

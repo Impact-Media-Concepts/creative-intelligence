@@ -7,13 +7,25 @@
 		compact = false
 	}: { progress: IntakeProgress; compact?: boolean } = $props();
 
+	// De balken tonen de EERLIJKE weergave (`getoond`): bij Klantgesprek en Interne interviews het echte
+	// aandeel beantwoorde vragen. `progress.bron1` e.d. meten een streefwaarde en sturen alleen de logica.
 	let bronnen = $derived([
-		progress.bron1,
-		progress.bron2,
-		progress.bron3,
-		progress.bron4,
-		progress.bron5
+		progress.getoond.bron1,
+		progress.getoond.bron2,
+		progress.getoond.bron3,
+		progress.getoond.bron4,
+		progress.getoond.bron5
 	]);
+
+	/** Tekst naast de balk: "20/43" voor de twee vaste vragenlijsten, anders een percentage. */
+	function tekstVan(i: number): string {
+		if (i === 0) return `${progress.volledigheid.bron1.n}/${progress.volledigheid.bron1.totaal}`;
+		if (i === 1) {
+			const b = progress.volledigheid.bron2;
+			return b.nvt ? 'n.v.t.' : `${b.n}/${b.totaal}`;
+		}
+		return `${bronnen[i]}%`;
+	}
 
 	function balkKleur(p: number) {
 		if (p >= 100) return 'bg-brand-lime';
@@ -23,19 +35,19 @@
 </script>
 
 {#if compact}
-	<div class="flex items-center gap-2" title={`Intake: ${progress.totaal}%`}>
+	<div class="flex items-center gap-2" title={`Intake: ${progress.getoond.totaal}%`}>
 		<div class="flex flex-1 gap-1">
 			{#each bronnen as p, i (i)}
 				<div
 					class="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
-					title={`${BRON_LABELS[i]}: ${p}%`}
+					title={`${BRON_LABELS[i]}: ${tekstVan(i)}`}
 				>
 					<div class={cn('h-full rounded-full transition-all', balkKleur(p))} style={`width:${p}%`}></div>
 				</div>
 			{/each}
 		</div>
 		<span class="w-9 shrink-0 text-right text-xs font-medium text-muted-foreground">
-			{progress.totaal}%
+			{progress.getoond.totaal}%
 		</span>
 	</div>
 {:else}
@@ -46,7 +58,7 @@
 				<div class="h-2 flex-1 overflow-hidden rounded-full bg-muted">
 					<div class={cn('h-full rounded-full transition-all', balkKleur(p))} style={`width:${p}%`}></div>
 				</div>
-				<span class="w-9 shrink-0 text-right text-xs font-medium">{p}%</span>
+				<span class="w-12 shrink-0 text-right text-xs font-medium">{tekstVan(i)}</span>
 			</div>
 		{/each}
 	</div>

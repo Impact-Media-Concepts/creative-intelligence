@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { berekenIntakeProgress, heeftInhoud, bron2Ingevuld } from '$lib/progress';
+import { berekenIntakeProgress, heeftInhoud, bron2Ingevuld, bron2NietBeschikbaar } from '$lib/progress';
 
 export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 	const { data: clients } = await supabase
@@ -69,6 +69,7 @@ export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 		progress: berekenIntakeProgress({
 			bron1Ingevuld: b1m.get(c.id) ?? 0,
 			bron2Ingevuld: bron2Ingevuld(b2groepen.get(c.id) ?? []),
+			bron2Nvt: bron2NietBeschikbaar(b2groepen.get(c.id) ?? []),
 			bron3Aantal: b3m.get(c.id) ?? 0,
 			bron4Ingevuld: b4m.get(c.id) ?? 0,
 			bron5Ingevuld: b5m.get(c.id) ?? 0
