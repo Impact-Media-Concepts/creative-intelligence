@@ -76,8 +76,9 @@
 	const VH = 500;
 	const CX = 360;
 	const CY = 250;
-	const HW = 290;
-	const HH = 200;
+	// Het speelveld is bewust kleiner dan het beeld: de aslabels staan buiten het kader en botsen zo nooit met punten.
+	const HW = 240;
+	const HH = 190;
 	const px = (x: number) => CX + x * HW;
 	const py = (y: number) => CY - y * HH;
 	const klem = (v: number, m = 0.95) => Math.min(m, Math.max(-m, v));
@@ -124,6 +125,20 @@
 		Middel: 'bg-brand-lime text-brand-green',
 		Laag: 'border border-dashed text-muted-foreground'
 	};
+
+	/** Breekt een aslabel af op maximaal 3 regels van ±14 tekens (past zo naast het kader). */
+	function regels(tekst: string, max = 14): string[] {
+		const uit: string[] = [];
+		let regel = '';
+		for (const woord of tekst.split(' ')) {
+			if (regel && (regel + ' ' + woord).length > max) {
+				uit.push(regel);
+				regel = woord;
+			} else regel = (regel + ' ' + woord).trim();
+		}
+		if (regel) uit.push(regel);
+		return uit.slice(0, 3);
+	}
 
 	function labelPositie(pt: Punt) {
 		return pt.x > 0.5 ? { dx: -13, anker: 'end' } : { dx: 13, anker: 'start' };
@@ -247,11 +262,18 @@
 					<!-- Assen -->
 					<line x1={CX - HW} y1={CY} x2={CX + HW} y2={CY} style="stroke:var(--border)" stroke-width="2" />
 					<line x1={CX} y1={CY - HH} x2={CX} y2={CY + HH} style="stroke:var(--border)" stroke-width="2" />
-					<g style="fill:var(--muted-foreground); font-size:13px; font-weight:600">
-						<text x={CX - HW} y={CY - 8} text-anchor="start">{p.assen.x.links}</text>
-						<text x={CX + HW} y={CY - 8} text-anchor="end">{p.assen.x.rechts}</text>
-						<text x={CX + 8} y={CY - HH + 14} text-anchor="start">{p.assen.y.boven}</text>
-						<text x={CX + 8} y={CY + HH - 6} text-anchor="start">{p.assen.y.onder}</text>
+					<rect x={CX - HW} y={CY - HH} width={2 * HW} height={2 * HH} rx="14" fill="none" style="stroke:var(--border)" stroke-width="1.5" />
+					<g style="fill:var(--muted-foreground); font-size:14px; font-weight:600">
+						<!-- Horizontale uiteinden: buiten het kader, verticaal gecentreerd op de as -->
+						<text text-anchor="end" y={CY + 5 - (regels(p.assen.x.links).length - 1) * 8}>
+							{#each regels(p.assen.x.links) as r, i (i)}<tspan x={CX - HW - 10} dy={i === 0 ? 0 : 16}>{r}</tspan>{/each}
+						</text>
+						<text text-anchor="start" y={CY + 5 - (regels(p.assen.x.rechts).length - 1) * 8}>
+							{#each regels(p.assen.x.rechts) as r, i (i)}<tspan x={CX + HW + 10} dy={i === 0 ? 0 : 16}>{r}</tspan>{/each}
+						</text>
+						<!-- Verticale uiteinden: boven en onder het kader -->
+						<text x={CX} y={CY - HH - 12} text-anchor="middle">{p.assen.y.boven}</text>
+						<text x={CX} y={CY + HH + 24} text-anchor="middle">{p.assen.y.onder}</text>
 					</g>
 
 					<!-- Witte ruimte (sleepbaar) -->
