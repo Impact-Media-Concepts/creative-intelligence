@@ -105,9 +105,28 @@
 		})
 	);
 
+	/**
+	 * Echte volledigheid van een vaste vragenlijst: "20/43", met een niveau voor de kleur. Het percentage
+	 * in `progress` meet alleen een streefwaarde (20 van de 43 vragen = 100%) en is hier bewust niet gebruikt:
+	 * een collega die 100% ziet, stopt anders terwijl de intake nog niet de helft is.
+	 */
+	function volledigheid(n: number, totaal: number) {
+		return { tekst: `${n}/${totaal}`, niveau: n >= totaal ? 'volledig' : n > 0 ? 'bezig' : 'leeg' } as const;
+	}
+
 	let tabs = $derived([
-		{ key: 'bron1' as const, label: 'Klantgesprek', pct: progress.bron1 },
-		{ key: 'bron2' as const, label: 'Interne interviews', pct: progress.bron2 },
+		{
+			key: 'bron1' as const,
+			label: 'Klantgesprek',
+			...volledigheid(BRON1_VRAGEN.filter((v) => heeftInhoud(bron1Antw[v.nummer])).length, BRON1_VRAGEN.length)
+		},
+		{
+			key: 'bron2' as const,
+			label: 'Interne interviews',
+			...(bron2Nvt
+				? { tekst: 'n.v.t.', niveau: 'volledig' as const }
+				: volledigheid(BRON2_VRAGEN.filter((v) => heeftInhoud(bron2Antw[v.nummer])).length, BRON2_VRAGEN.length))
+		},
 		{ key: 'bron3' as const, label: 'Concurrentie', pct: progress.bron3 },
 		{ key: 'bron4' as const, label: 'Reviews', pct: progress.bron4 },
 		{ key: 'bron5' as const, label: 'Eigen data', pct: progress.bron5 },
@@ -802,7 +821,21 @@
 			)}
 		>
 			{t.label}
-			{#if 'count' in t}
+			{#if 'tekst' in t}
+				<span
+					class={cn(
+						'rounded-full px-1.5 py-0.5 text-xs font-semibold',
+						t.niveau === 'volledig'
+							? 'bg-brand-lime/25 text-brand-green'
+							: t.niveau === 'bezig'
+								? 'bg-muted text-foreground'
+								: 'bg-muted text-muted-foreground'
+					)}
+					title="Beantwoorde vragen"
+				>
+					{t.tekst}
+				</span>
+			{:else if 'count' in t}
 				<span class="rounded-full bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
 					{t.count}
 				</span>
