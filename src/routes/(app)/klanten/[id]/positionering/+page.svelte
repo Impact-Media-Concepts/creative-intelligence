@@ -206,7 +206,7 @@
 	const kort = (s: string, max = 150) => (s.length > max ? s.slice(0, max).trimEnd() + '…' : s);
 	const veld =
 		'w-full rounded-xl border bg-background px-3 py-2 text-sm text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';
-	const kaart = 'rounded-[22px] border bg-card p-5';
+	const kaart = 'rounded-2xl border bg-card p-5';
 	const koptekst = 'font-display text-lg font-bold text-brand-green';
 	const klein = 'text-[12px] font-semibold uppercase tracking-wider text-muted-foreground';
 	const knopPrimair =
@@ -305,8 +305,7 @@
 
 <div class="space-y-6 pb-16">
 	<header>
-		<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Begrijpen</p>
-		<h1 class="font-display text-3xl font-bold text-brand-green">Positionering</h1>
+		<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Positionering</h1>
 		<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
 			Waar staat {client.naam} ten opzichte van de concurrenten, en welke plek kies je? Daaruit volgt de
 			communicatiebasis waar alle advertenties op rusten.
@@ -314,13 +313,13 @@
 	</header>
 
 	{#if fout}
-		<p class="flex items-start gap-2 rounded-[16px] border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">
+		<p class="flex items-start gap-2 rounded-2xl border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">
 			<TriangleAlert class="mt-0.5 size-4 shrink-0" />{fout}
 		</p>
 	{/if}
 
 	{#if !data.migratie}
-		<div class="rounded-[22px] border border-dashed bg-card px-6 py-8 text-sm">
+		<div class="rounded-2xl border border-dashed bg-card px-6 py-8 text-sm">
 			<p class="font-display text-lg font-bold text-brand-green">Eerst nog een database-stap</p>
 			<p class="mt-1 text-muted-foreground">
 				Draai <span class="font-mono">supabase/migrations/0019_positionering.sql</span> in de Supabase SQL Editor en
@@ -528,7 +527,7 @@
 			<!-- ============ STAP 3: COMMUNICATIE ============ -->
 		{:else}
 			{#if p.positie}
-				<div class="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border bg-card px-5 py-3">
+				<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-3">
 					<p class="min-w-0 flex-1 text-[13px] text-muted-foreground">
 						<span class="font-semibold text-brand-green">Gekozen positie:</span>
 						{p.positie.uitleg ? kort(p.positie.uitleg) : 'nog geen toelichting'}
@@ -539,7 +538,7 @@
 
 			<div class="flex flex-wrap items-end justify-between gap-3">
 				<div>
-					<h2 class="font-display text-2xl font-bold text-brand-green">Communicatiebasis</h2>
+					<h2 class="font-display text-2xl font-medium text-brand-green">Communicatiebasis</h2>
 					<p class="mt-0.5 max-w-2xl text-sm text-muted-foreground">
 						Het uitgangspunt voor alle advertenties van {client.naam}. Alles hieronder kun je aanpassen.
 					</p>
@@ -575,11 +574,11 @@
 			{:else}
 				{@const c = p.communicatie}
 				{#if p.status === 'vastgesteld'}
-					<p class="rounded-[16px] bg-brand-lime/30 px-4 py-2.5 text-[13px] font-medium text-brand-green">
+					<p class="rounded-2xl bg-brand-lime/30 px-4 py-2.5 text-[13px] font-medium text-brand-green">
 						Vastgesteld: de app geeft deze basis nu mee aan de trigger map, matrix, briefs, scripts en advertentieteksten die je daarna maakt.
 					</p>
 				{:else}
-					<p class="rounded-[16px] bg-muted px-4 py-2.5 text-[13px] text-muted-foreground">
+					<p class="rounded-2xl bg-muted px-4 py-2.5 text-[13px] text-muted-foreground">
 						Nog een concept: de app gebruikt deze basis pas als je hem vaststelt.
 					</p>
 				{/if}
@@ -596,7 +595,7 @@
 
 				<!-- De rest: ingeklapt, met een voorvertoning van wat erin staat -->
 				<div class="space-y-3">
-					<details class="group rounded-[22px] border bg-card">
+					<details class="group rounded-2xl border bg-card">
 						<summary class={blokKop}>
 							<span class="min-w-0 flex-1">
 								<span class="block font-display text-base font-bold text-brand-green">Drie pijlers</span>
@@ -614,7 +613,7 @@
 						</div>
 					</details>
 
-					<details class="group rounded-[22px] border bg-card">
+					<details class="group rounded-2xl border bg-card">
 						<summary class={blokKop}>
 							<span class="min-w-0 flex-1">
 								<span class="block font-display text-base font-bold text-brand-green">Tone of voice</span>
@@ -632,7 +631,7 @@
 						</div>
 					</details>
 
-					<details class="group rounded-[22px] border bg-card">
+					<details class="group rounded-2xl border bg-card">
 						<summary class={blokKop}>
 							<span class="min-w-0 flex-1">
 								<span class="block font-display text-base font-bold text-brand-green">Woordkeuze</span>
@@ -648,7 +647,7 @@
 						</div>
 					</details>
 
-					<details class="group rounded-[22px] border bg-card">
+					<details class="group rounded-2xl border bg-card">
 						<summary class={blokKop}>
 							<span class="min-w-0 flex-1">
 								<span class="block font-display text-base font-bold text-brand-green">Bewijspunten en pay-off</span>
@@ -664,7 +663,7 @@
 						</div>
 					</details>
 
-					<details class="group rounded-[22px] border bg-card">
+					<details class="group rounded-2xl border bg-card">
 						<summary class={blokKop}>
 							<span class="min-w-0 flex-1">
 								<span class="block font-display text-base font-bold text-brand-green">Touch · Tell · Sell</span>
@@ -697,7 +696,7 @@
 					</details>
 				</div>
 
-				<div class="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-brand-lime/50 bg-brand-mint/50 px-6 py-5">
+				<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-lime/50 bg-brand-mint/50 px-6 py-5">
 					<div>
 						<p class="text-xs font-bold uppercase tracking-[0.14em] text-brand-green">Volgende stap</p>
 						<p class="mt-0.5 font-display text-lg font-bold text-brand-green">Maak de trigger map</p>

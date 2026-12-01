@@ -22,7 +22,7 @@
 >
 	<div class="flex items-end justify-between gap-3">
 		<div>
-			<h2 class="font-display text-xl font-bold text-brand-green">De loop</h2>
+			<h2 class="font-display text-xl font-medium text-brand-green">De loop</h2>
 			<p class="text-sm text-muted-foreground">Vijf stappen, steeds opnieuw. Eén stap is aan de beurt.</p>
 		</div>
 	</div>
@@ -33,7 +33,7 @@
 				<a
 					href="{base}{s.pad}"
 					class={cn(
-						'group block h-full rounded-[22px] border p-4 transition-all hover:-translate-y-0.5 motion-reduce:hover:translate-y-0',
+						'group block h-full rounded-2xl border p-4 transition-all hover:-translate-y-0.5 motion-reduce:hover:translate-y-0',
 						s.status === 'nu' &&
 							'border-brand-lime bg-card shadow-[0_8px_24px_rgba(150,210,71,0.22)]',
 						s.status === 'klaar' && 'border-[#BFE3D2] bg-brand-mint/50 hover:bg-brand-mint',

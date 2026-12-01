@@ -4,11 +4,11 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Online Klik huisstijl (brandbook — design-system v12)
- * Koppen:       "Mic 32 New Rounded" (gelicenseerd)
+ * Online Klik huisstijl — volgt DESIGN-TOKENS.md (bron van waarheid: het CRM, 1 dec 2026)
+ * Koppen:       "Mic 32 New Rounded" (gelicenseerd), gewicht 500, emerald
  * Body:         Rubik (Google Fonts, geladen in app.html)
- * Officieel palet = vier groenen + oranje accent.
- *   Emerald #00573C · Actie #33B784 · Limoen #96D247 · Gras #52AE32 · Oranje #FA5E19
+ * Eén accent:   emerald #00573C. Oranje en rood alleen voor afwijkingen.
+ * Kaarten:      wit, zonder rand, zachte groene schaduw, radius 16. Knoppen/velden radius 12.
  */
 
 /* ---- Mic 32 New Rounded (koppen) ---- */
@@ -72,18 +72,31 @@
 	--secondary: #dcf3ea;
 	--secondary-foreground: #00573c;
 
-	--muted: #f1f6f2;
-	--muted-foreground: #5c6b63;
+	--muted: #ebf0ec;
+	--muted-foreground: #6c7d73;
 
 	--accent: #eaf5ef;
 	--accent-foreground: #00573c;
 
-	--destructive: #d64545;
+	--destructive: #d6442e;
 	--destructive-foreground: #ffffff;
 
 	--border: #e4eae6;
-	--input: #e4eae6;
-	--ring: #33b784;
+	--border-2: #d5dfd8;
+	--input: #d5dfd8;
+	--ring: #00573c;
+
+	/* Tekstkleuren, kaart-varianten en schaduwen uit de tokens */
+	--ink-2: #4a5c52;
+	--card-2: #f7faf8;
+	--kop: #00573c;
+	--signaal: #fa5e19;
+	--signaal-soft: rgba(250, 94, 25, 0.1);
+	--shadow: 0 2px 10px rgba(0, 87, 60, 0.07);
+	--shadow-pop: 0 12px 32px rgba(0, 67, 46, 0.12);
+	--ring-shadow: 0 0 0 1px rgba(20, 35, 28, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+	--bovenbalk: 52px;
+	--menu-breedte: 240px;
 
 	--chart-1: #00573c;
 	--chart-2: #33b784;
@@ -96,9 +109,10 @@
 	--sidebar-foreground: #c8ebd6;
 	--sidebar-primary: #96d247;
 	--sidebar-primary-foreground: #00573c;
-	--sidebar-accent: #00432e;
+	--sidebar-accent: rgba(255, 255, 255, 0.12);
 	--sidebar-accent-foreground: #ffffff;
-	--sidebar-border: #00432e;
+	--sidebar-hover: rgba(255, 255, 255, 0.08);
+	--sidebar-border: rgba(255, 255, 255, 0.08);
 	--sidebar-ring: #96d247;
 
 	/* Merk-tokens voor eigen componenten */
@@ -149,9 +163,14 @@
 	--sidebar-foreground: #c8ebd6;
 	--sidebar-primary: #96d247;
 	--sidebar-primary-foreground: #00291c;
-	--sidebar-accent: #00432e;
+	--sidebar-accent: rgba(255, 255, 255, 0.12);
 	--sidebar-accent-foreground: #eaf5ef;
-	--sidebar-border: #0b6e4e;
+	--sidebar-hover: rgba(255, 255, 255, 0.08);
+	--sidebar-border: rgba(255, 255, 255, 0.08);
+	--shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+	--ring-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+	--card-2: #003a28;
+	--kop: #7dd3a8;
 	--sidebar-ring: #96d247;
 
 	--brand-green: #00573c;
@@ -214,6 +233,16 @@
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-ring: var(--sidebar-ring);
 
+	--color-ink-2: var(--ink-2);
+	--color-card-2: var(--card-2);
+	--color-kop: var(--kop);
+	--color-signaal: var(--signaal);
+	--color-signaal-soft: var(--signaal-soft);
+	--color-border-2: var(--border-2);
+	--color-sidebar-hover: var(--sidebar-hover);
+	--shadow-card: var(--shadow);
+	--shadow-pop: var(--shadow-pop);
+
 	--color-brand-green: var(--brand-green);
 	--color-brand-action: var(--brand-action);
 	--color-brand-lime: var(--brand-lime);
@@ -230,11 +259,67 @@
 		@apply bg-background text-foreground;
 		font-family: var(--font-sans);
 	}
-	/* Koppen in Mic 32 New Rounded (brandbook: nooit voor bodytekst) */
+	html,
+	body {
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+	/* Koppen in Mic 32 New Rounded, gewicht 500, emerald (nooit voor bodytekst) */
 	h1,
 	h2,
 	h3,
 	h4 {
 		font-family: var(--font-display);
+		font-weight: 500;
+		color: var(--kop);
+	}
+	h1 {
+		font-size: 30px;
+		line-height: 36px;
+		letter-spacing: -0.75px;
+	}
+	::selection {
+		background: rgba(0, 87, 60, 0.08);
+	}
+	@media (pointer: coarse) {
+		input,
+		textarea,
+		select {
+			font-size: max(16px, 1em);
+		}
+	}
+	*::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+	*::-webkit-scrollbar-thumb {
+		background: var(--border-2);
+		border-radius: 8px;
+		border: 3px solid transparent;
+		background-clip: content-box;
+	}
+}
+
+/*
+ * Kaarten, tabellen en secties: geen rand, wel de zachte groene schaduw (DESIGN-TOKENS §5/§7).
+ * Eén regel voor alle bestaande `border bg-card`-blokken, zodat elke pagina meekomt.
+ */
+@layer components {
+	.bg-card.border,
+	.bg-card.border-2 {
+		border-color: transparent;
+		box-shadow: var(--shadow);
+	}
+	/* Velden: ring-schaduw i.p.v. rand, focus = emerald ring van 2px */
+	input:not([type='checkbox']):not([type='radio']):not([type='range']).border,
+	textarea.border,
+	select.border {
+		border-color: transparent;
+		box-shadow: var(--ring-shadow);
+	}
+	input.border:focus-visible,
+	textarea.border:focus-visible,
+	select.border:focus-visible {
+		box-shadow: 0 0 0 2px var(--primary);
 	}
 }

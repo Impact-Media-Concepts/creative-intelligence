@@ -200,7 +200,7 @@
 	// RICE-scores zijn breuken (bv. 8/3): toon max. 1 decimaal, zonder overbodige ".0".
 	const score1 = (n: number) => String(Math.round(n * 10) / 10);
 	const eyebrow = 'text-[11px] font-bold uppercase tracking-[0.14em]';
-	const kaart = 'rounded-[26px] border bg-card';
+	const kaart = 'rounded-2xl border bg-card';
 	const lift = 'transition-all duration-[160ms] ease-out hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(0,87,60,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0';
 </script>
 
@@ -216,7 +216,7 @@
 	{:else}
 		<!-- Hero: vraag + horizon + live som -->
 		<section
-			class="relative overflow-hidden rounded-[28px] bg-sidebar px-[30px] pb-7 pt-[26px] text-white"
+			class="relative overflow-hidden rounded-2xl bg-sidebar px-[30px] pb-7 pt-[26px] text-white"
 			data-tour-order="1"
 			data-tour-title="Testruimte"
 			data-tour-text="Kies hier wat je deze ronde test: aanbod × invalshoek × format × creator. De som bovenaan rekent live mee en houdt je bij een gefocuste set — kies je bij meerdere dimensies meerdere opties, dan test je die assen tegelijk."
@@ -234,7 +234,7 @@
 			<div class="relative flex flex-wrap items-start justify-between gap-5">
 				<div class="max-w-[560px]">
 					<span class={cn(eyebrow, 'text-sidebar-primary')}>Testruimte</span>
-					<h2 class="mt-2 font-display text-[30px] font-bold leading-[1.15]">Wat test je deze ronde?</h2>
+					<h2 class="mt-2 font-display text-[30px] font-medium leading-[1.15]">Wat test je deze ronde?</h2>
 					<p class="mt-2 text-[15px] leading-relaxed text-sidebar-foreground">
 						Kies per dimensie. De som rekent live mee, zodat je een set houdt die je echt kunt testen.
 					</p>
@@ -256,7 +256,7 @@
 				</div>
 			</div>
 
-			<div class="relative mt-[22px] flex flex-wrap items-center gap-2.5 rounded-[22px] bg-white/[0.07] px-[18px] py-4">
+			<div class="relative mt-[22px] flex flex-wrap items-center gap-2.5 rounded-2xl bg-white/[0.07] px-[18px] py-4">
 				{#each DIMS as d, i (d.key)}
 					{@const c = d.key === 'structuur' ? Math.max(1, n(d.key)) : n(d.key)}
 					<span class="inline-flex items-center gap-2.5">
@@ -292,7 +292,7 @@
 							<span class={cn('flex size-[34px] shrink-0 items-center justify-center rounded-full font-display text-[15px] font-bold', d.accent)}>{i + 1}</span>
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-center gap-2">
-									<h3 class="font-display text-[19px] font-bold text-brand-green">{d.label}</h3>
+									<h3 class="font-display text-[19px] font-medium text-brand-green">{d.label}</h3>
 									<span class={cn('rounded-full px-2.5 py-[3px] text-[11px] font-semibold', d.rolCls)}>{d.rol}</span>
 								</div>
 								<p class="mt-0.5 text-[13px] text-muted-foreground">{d.uitleg}</p>
@@ -420,7 +420,7 @@
 					<div class="flex justify-between pt-1.5 text-[11px] text-muted-foreground/80">
 						<span>0</span><span class="pl-[30%]">{horizon}</span><span>{meterMax}+</span>
 					</div>
-					<div class={cn('mt-3.5 flex items-start gap-2.5 rounded-[18px] px-3.5 py-3 transition-colors', oordeelBg[niveau])}>
+					<div class={cn('mt-3.5 flex items-start gap-2.5 rounded-2xl px-3.5 py-3 transition-colors', oordeelBg[niveau])}>
 						<span class={cn('mt-[5px] size-2 shrink-0 rounded-full', meterKleur[niveau])}></span>
 						<span class="text-[13.5px] font-medium leading-snug">{oordeel}</span>
 					</div>
@@ -470,7 +470,7 @@
 					<p class="flex items-center gap-2 rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"><TriangleAlert class="size-4 shrink-0" />{fout}</p>
 				{/if}
 				{#if resultAantal !== null}
-					<div class="flex items-center justify-between gap-3 rounded-[22px] bg-brand-lime px-4 py-3.5">
+					<div class="flex items-center justify-between gap-3 rounded-2xl bg-brand-lime px-4 py-3.5">
 						<span class="flex items-center gap-2 text-sm font-semibold text-brand-green"><Check class="size-4" strokeWidth={2.6} />{resultAantal} concepten in je testset</span>
 						<button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-3.5 py-2 text-[13px] font-semibold text-white" onclick={() => goto(`${base}/testbord`)}>Bekijk <ArrowRight class="size-3.5" /></button>
 					</div>
@@ -495,7 +495,7 @@
 				<button
 					type="button"
 					disabled={bezigAI}
-					class="flex items-center gap-3 rounded-[22px] border border-[#D6ECE2] bg-[#EAF5EF] px-4 py-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-brand-action motion-reduce:hover:translate-y-0"
+					class="flex items-center gap-3 rounded-2xl border border-[#D6ECE2] bg-[#EAF5EF] px-4 py-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-brand-action motion-reduce:hover:translate-y-0"
 					onclick={aiVoorstel}
 				>
 					{#if bezigAI}<LoaderCircle class="size-[18px] shrink-0 animate-spin text-brand-action" />{:else}<Sparkles class="size-[18px] shrink-0 fill-brand-action text-brand-action" />{/if}

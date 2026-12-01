@@ -19,8 +19,7 @@
 <div class="space-y-8 pb-16">
 	<header class="flex flex-wrap items-end justify-between gap-3 print:hidden">
 		<div>
-			<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Maken</p>
-			<h1 class="font-display text-3xl font-bold text-brand-green">Storyboard</h1>
+			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Storyboard</h1>
 			<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
 				De briefing als beeld: per concept zie je scène voor scène wat er gezegd wordt en wat er in beeld moet
 				staan. Zo weet een designer, editor of creator in één blik wat te maken.
@@ -41,7 +40,7 @@
 	</header>
 
 	{#if concepten.length === 0}
-		<div class="rounded-[22px] border border-dashed bg-card px-6 py-12 text-center">
+		<div class="rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
 			<p class="font-display text-xl font-bold text-brand-green">Er zijn nog geen concepten</p>
 			<p class="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Stel eerst je testset samen in de Testruimte.</p>
 			<a href="{base}/testruimte" class="mt-4 inline-block rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white">Naar de testruimte</a>
@@ -62,7 +61,7 @@
 		{#each groepen as g (g.fase)}
 			<section id="fase-{g.fase}" class="space-y-4 scroll-mt-6">
 				<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pb-2 print:hidden">
-					<h2 class="font-display text-2xl font-bold text-brand-green">{g.fase}</h2>
+					<h2 class="font-display text-2xl font-medium text-brand-green">{g.fase}</h2>
 					<p class="text-sm text-muted-foreground">Taak: {g.taak}</p>
 				</div>
 				{#each g.concepten as c (c.id)}

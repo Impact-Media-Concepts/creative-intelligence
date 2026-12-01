@@ -16,7 +16,7 @@
 	<div class="flex items-start justify-between gap-4 print:hidden">
 		<div class="min-w-0">
 			<div class="flex items-center gap-3">
-				<h1 class="truncate text-2xl font-bold text-foreground">{client.naam}</h1>
+				<h1 class="font-display truncate text-[30px] leading-9 tracking-[-0.75px] font-medium">{client.naam}</h1>
 				<StatusBadge status={client.status} />
 			</div>
 			<p class="mt-1 text-sm text-muted-foreground">{client.sector || 'Geen sector'}</p>

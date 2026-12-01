@@ -21,7 +21,7 @@
 <div class="mx-auto max-w-6xl px-8 py-8">
 	<div class="flex items-center justify-between">
 		<div>
-			<h1 class="text-2xl font-bold text-foreground">Klanten</h1>
+			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium">Klanten</h1>
 			<p class="mt-1 text-sm text-muted-foreground">
 				Overzicht van al je klanten en hun voortgang.
 			</p>

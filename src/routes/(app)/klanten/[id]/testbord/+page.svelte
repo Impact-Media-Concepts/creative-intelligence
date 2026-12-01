@@ -159,8 +159,7 @@
 		data-tour-text="Elke test vergelijkt varianten op één variabele. De balk toont hoeveel van de test erop zit (spend, vertoningen, dagen, aankopen); hook rate, CTR, ROAS en CPA bepalen wie leidt. Bij genoeg zekerheid markeer je de winnaar — dat zet de invalshoek op 'werkt' en opent de volgende ronde."
 	>
 		<div>
-			<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Testen</p>
-			<h1 class="font-display text-3xl font-bold text-brand-green">
+			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">
 				Testbord{#if ronde.huidig != null}<span class="ml-2 text-xl font-semibold text-muted-foreground">· ronde {ronde.huidig}</span>{/if}
 			</h1>
 			<p class="mt-1 text-sm text-muted-foreground">
@@ -177,14 +176,14 @@
 	</header>
 
 	{#if fout}
-		<p class="rounded-[16px] border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">{fout}</p>
+		<p class="rounded-2xl border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">{fout}</p>
 	{/if}
 	{#if melding}
-		<p class="rounded-[16px] bg-brand-lime/40 px-4 py-3 text-sm font-medium text-brand-green">{melding}</p>
+		<p class="rounded-2xl bg-brand-lime/40 px-4 py-3 text-sm font-medium text-brand-green">{melding}</p>
 	{/if}
 
 	{#if lokaal.length === 0}
-		<div class="rounded-[22px] border border-dashed bg-card px-6 py-12 text-center">
+		<div class="rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
 			<p class="font-display text-xl font-bold text-brand-green">Er is nog niets om te testen</p>
 			<p class="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Stel eerst je testset samen in de Testruimte. Daarna verschijnen de varianten hier.</p>
 			<a href="{base}/testruimte" class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white">
@@ -195,7 +194,7 @@
 		{#each doelen as doel (doel.sleutel)}
 			<section class="space-y-6">
 				{#if meerdereDoelen}
-					<h2 class="border-b pb-2 font-display text-2xl font-bold text-brand-green">Doel: {doel.label}</h2>
+					<h2 class="border-b pb-2 font-display text-2xl font-medium text-brand-green">Doel: {doel.label}</h2>
 				{/if}
 
 				{#each doel.tests as test (test.groep.sleutel)}
@@ -203,7 +202,7 @@
 					{@const ids = test.varianten.map((v) => v.concept.id)}
 					{@const hoogste = Math.max(...g.leden.map((l) => l.waarde ?? 0), 0.0001)}
 					{@const winnaar = winnaarVan(test)}
-					<details class="group rounded-[22px] border bg-card" open={standaardOpen.has(test.groep.sleutel) || undefined} data-test>
+					<details class="group rounded-2xl border bg-card" open={standaardOpen.has(test.groep.sleutel) || undefined} data-test>
 						<!-- Kop: fase, test, voortgang, status (altijd zichtbaar) -->
 						<summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
 							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
@@ -250,7 +249,7 @@
 							<!-- Beslissen / volgende ronde -->
 							{#if g.status === 'klaar' && g.leiderId}
 								{@const leider = test.varianten.find((v) => v.concept.id === g.leiderId)}
-								<div class="flex flex-wrap items-center gap-3 rounded-[18px] border border-brand-lime bg-brand-lime/20 px-4 py-3">
+								<div class="flex flex-wrap items-center gap-3 rounded-2xl border border-brand-lime bg-brand-lime/20 px-4 py-3">
 									<Trophy class="size-5 shrink-0 text-brand-green" />
 									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{leider ? naamVan(leider) : 'De leider'}</span> lijkt te winnen. {g.uitleg}</p>
 									<button
@@ -263,7 +262,7 @@
 									</button>
 								</div>
 							{:else if g.status === 'winnaar' && winnaar}
-								<div class="flex flex-wrap items-center gap-3 rounded-[18px] border border-brand-green/30 bg-brand-mint/50 px-4 py-3">
+								<div class="flex flex-wrap items-center gap-3 rounded-2xl border border-brand-green/30 bg-brand-mint/50 px-4 py-3">
 									<Trophy class="size-5 shrink-0 text-brand-green" />
 									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{naamVan(winnaar)}</span> heeft gewonnen. Bouw voort op de winnaar in de volgende ronde.</p>
 									<button
@@ -283,7 +282,7 @@
 									{@const ad = adVan(v.concept)}
 									<div
 										class={cn(
-											'flex flex-col gap-2.5 rounded-[20px] p-2.5',
+											'flex flex-col gap-2.5 rounded-2xl p-2.5',
 											v.lid.isWinnaar ? 'bg-brand-lime/25 ring-2 ring-brand-lime' : 'bg-card ring-1 ring-border'
 										)}
 									>
@@ -353,7 +352,7 @@
 		{/each}
 
 		{#if ronde.eerder.length}
-			<details class="rounded-[22px] border bg-card">
+			<details class="rounded-2xl border bg-card">
 				<summary class="cursor-pointer list-none px-5 py-3.5 font-display text-lg font-bold text-brand-green [&::-webkit-details-marker]:hidden">
 					Eerdere varianten <span class="text-sm font-normal text-muted-foreground">({ronde.eerder.length})</span>
 				</summary>

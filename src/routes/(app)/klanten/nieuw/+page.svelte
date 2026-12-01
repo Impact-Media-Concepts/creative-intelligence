@@ -20,7 +20,7 @@
 		Klanten
 	</a>
 
-	<h1 class="mt-3 text-2xl font-bold text-foreground">Nieuwe klant</h1>
+	<h1 class="font-display mt-3 text-[30px] leading-9 tracking-[-0.75px] font-medium">Nieuwe klant</h1>
 	<p class="mt-1 text-sm text-muted-foreground">
 		Maak een klant aan om te starten met de intake.
 	</p>

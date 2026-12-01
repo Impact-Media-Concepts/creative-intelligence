@@ -75,7 +75,7 @@
 	</div>
 
 	{#if concepten.length === 0}
-		<div class="rounded-[28px] border border-dashed bg-card p-10 text-center">
+		<div class="rounded-2xl border border-dashed bg-card p-10 text-center">
 			<p class="font-display text-lg font-bold text-brand-green">Nog geen concepten</p>
 			<p class="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
 				Zodra er concepten in de matrix staan, verschijnt hier je briefing-pakket.
@@ -91,24 +91,24 @@
 		</div>
 
 		<!-- Het document -->
-		<article class="rounded-[28px] border bg-white p-8 print:rounded-none print:border-0 print:p-0">
+		<article class="rounded-2xl border bg-white p-8 print:rounded-none print:border-0 print:p-0">
 			<header class="border-b pb-5">
 				<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-action">Online Klik · Creative Intelligence</p>
-				<h2 class="mt-1 font-display text-3xl font-bold text-brand-green">Briefing-pakket — {klantNaam}</h2>
+				<h2 class="mt-1 font-display text-3xl font-medium text-brand-green">Briefing-pakket — {klantNaam}</h2>
 				<p class="mt-1 text-sm text-muted-foreground">Samengesteld op {datum} · {concepten.length} concepten, gegroepeerd per bewustzijnsfase</p>
 			</header>
 
 			{#each groepen as groep (groep.fase)}
 				<section class="mt-8">
 					<div class="flex flex-wrap items-baseline gap-3 border-b pb-2">
-						<h3 class="font-display text-xl font-bold text-brand-green">{groep.fase}</h3>
+						<h3 class="font-display text-xl font-medium text-brand-green">{groep.fase}</h3>
 						<span class={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', BEWUSTZIJN_KLEUR[groep.fase])}>Taak: {groep.taak}</span>
 					</div>
 
 					{#each groep.concepten as c, i (c.id)}
 						{@const brief = leesBrief(c)}
 						{@const script = leesScript(c)}
-						<div class="mt-5 break-inside-avoid rounded-[20px] border p-5 print:rounded-lg">
+						<div class="mt-5 break-inside-avoid rounded-2xl border p-5 print:rounded-lg">
 							<div class="flex flex-wrap items-baseline justify-between gap-2">
 								<h4 class="font-display text-lg font-bold">{i + 1}. {c.invalshoek || '(geen invalshoek)'}</h4>
 								{#if c.prioriteit}<span class="text-xs font-semibold text-muted-foreground">Prioriteit: {c.prioriteit}</span>{/if}

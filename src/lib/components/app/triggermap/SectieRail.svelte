@@ -21,7 +21,7 @@
 </script>
 
 <nav
-	class="flex gap-1 overflow-x-auto rounded-[26px] border bg-card p-3.5 lg:sticky lg:top-5 lg:flex-col lg:overflow-visible"
+	class="flex gap-1 overflow-x-auto rounded-2xl border bg-card p-3.5 lg:sticky lg:top-5 lg:flex-col lg:overflow-visible"
 	aria-label="Secties van de trigger map"
 >
 	<span class="hidden px-2 pb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground lg:block">Signalen</span>
@@ -30,7 +30,7 @@
 		<button
 			type="button"
 			class={cn(
-				'flex shrink-0 items-center gap-2.5 rounded-[18px] px-3 py-2.5 text-left transition-colors hover:bg-muted lg:w-full',
+				'flex shrink-0 items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-muted lg:w-full',
 				a && 'hover:brightness-[0.98]'
 			)}
 			style={a ? `background:${s.tint}` : ''}

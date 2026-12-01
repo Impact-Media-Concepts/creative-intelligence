@@ -198,12 +198,12 @@
 		</div>
 
 		{#if huidige}
-			<h3 class="text-base font-semibold text-foreground">{huidige.titel}</h3>
+			<h3 class="font-display text-base font-medium">{huidige.titel}</h3>
 			{#if huidige.tekst}
 				<p class="mt-1 text-sm text-muted-foreground">{huidige.tekst}</p>
 			{/if}
 		{:else}
-			<h3 class="text-base font-semibold text-foreground">Rondleiding</h3>
+			<h3 class="font-display text-base font-medium">Rondleiding</h3>
 			<p class="mt-1 text-sm text-muted-foreground">
 				{base
 					? 'Even laden…'

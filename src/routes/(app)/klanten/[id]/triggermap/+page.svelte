@@ -295,7 +295,7 @@
 	{/if}
 
 	{#if bezig}
-		<div class="flex flex-col items-center justify-center gap-2 rounded-[28px] border border-dashed bg-card py-16 text-center">
+		<div class="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-card py-16 text-center">
 			<LoaderCircle class="size-6 animate-spin text-brand-action" />
 			<p class="text-sm font-medium">Claude analyseert de intake…</p>
 			<p class="text-xs text-muted-foreground">
@@ -326,7 +326,7 @@
 			<SectieRail secties={railSecties} actief={actieveKey} onKies={kies} />
 
 			<div class="space-y-4">
-				<div class="rounded-[28px] border bg-card px-7 py-[26px]">
+				<div class="rounded-2xl border bg-card px-7 py-[26px]">
 					<!-- Kop van de sectie -->
 					<div class="flex flex-wrap items-center gap-3.5">
 						<span
@@ -336,7 +336,7 @@
 							<sectie.icoon class="size-[21px]" />
 						</span>
 						<div class="min-w-0 flex-1">
-							<h3 class="font-display text-2xl font-bold leading-tight text-brand-green">{sectie.label}</h3>
+							<h3 class="font-display text-2xl font-medium leading-tight text-brand-green">{sectie.label}</h3>
 							<p class="mt-0.5 text-sm text-muted-foreground">
 								{sectie.sub} · {aantalIn(sectie.key)}
 								{sectie.key === 'personas' ? "persona's" : 'signalen'} · onderdeel {actieveIdx + 1} van {SECTIES.length}
@@ -355,7 +355,7 @@
 							{@const key = sectie.key}
 							<div class="flex flex-col gap-2.5">
 								{#each geselecteerd[key] as _, i (i)}
-									<div class="group flex items-center gap-3 rounded-[20px] border bg-card px-[18px] py-3 transition-all hover:-translate-y-px hover:border-brand-action hover:shadow-[0_8px_20px_rgba(0,87,60,0.08)] motion-reduce:hover:translate-y-0">
+									<div class="group flex items-center gap-3 rounded-2xl border bg-card px-[18px] py-3 transition-all hover:-translate-y-px hover:border-brand-action hover:shadow-[0_8px_20px_rgba(0,87,60,0.08)] motion-reduce:hover:translate-y-0">
 										{#if bewerkbaar}
 											<input
 												bind:value={geselecteerd[key][i]}
@@ -380,7 +380,7 @@
 								{/each}
 
 								{#if bewerkbaar}
-									<div class="flex items-center gap-3 rounded-[20px] border border-dashed border-[#C6D5CC] bg-[#FAFCFB] px-[18px] py-3">
+									<div class="flex items-center gap-3 rounded-2xl border border-dashed border-[#C6D5CC] bg-[#FAFCFB] px-[18px] py-3">
 										<Plus class="size-4 shrink-0 text-brand-action" strokeWidth={2.4} />
 										<input
 											bind:value={nieuw[key]}
@@ -397,7 +397,7 @@
 						{:else}
 							<div class="flex flex-col gap-3">
 								{#each geselecteerd.personas as p (p)}
-									<div class="rounded-[22px] border bg-card p-5 transition-shadow hover:shadow-[0_8px_20px_rgba(0,87,60,0.08)]">
+									<div class="rounded-2xl border bg-card p-5 transition-shadow hover:shadow-[0_8px_20px_rgba(0,87,60,0.08)]">
 										<div class="flex items-center gap-3">
 											<span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-green text-[13px] font-bold text-white">{initialen(p.naam)}</span>
 											{#if bewerkbaar}
@@ -428,7 +428,7 @@
 											<p class="mt-3 px-1.5 text-[14.5px] leading-relaxed">{p.omschrijving}</p>
 										{/if}
 										<div class="mt-3 grid gap-2 sm:grid-cols-2">
-											<label class="flex items-start gap-2 rounded-[18px] bg-brand-mint px-3.5 py-2 text-[13px]">
+											<label class="flex items-start gap-2 rounded-2xl bg-brand-mint px-3.5 py-2 text-[13px]">
 												<span class="shrink-0 font-semibold text-brand-green">Wil</span>
 												{#if bewerkbaar}
 													<textarea bind:value={p.kernbehoefte} onblur={savePersonas} rows="1" placeholder="kernbehoefte" aria-label="Kernbehoefte" class="field-sizing-content min-w-0 flex-1 resize-none bg-transparent outline-none placeholder:text-muted-foreground/60"></textarea>
@@ -436,7 +436,7 @@
 													<span>{p.kernbehoefte}</span>
 												{/if}
 											</label>
-											<label class="flex items-start gap-2 rounded-[18px] bg-[#FEF0E8] px-3.5 py-2 text-[13px]">
+											<label class="flex items-start gap-2 rounded-2xl bg-[#FEF0E8] px-3.5 py-2 text-[13px]">
 												<span class="shrink-0 font-semibold text-brand-orange">Twijfelt</span>
 												{#if bewerkbaar}
 													<textarea bind:value={p.kernbezwaar} onblur={savePersonas} rows="1" placeholder="kernbezwaar" aria-label="Kernbezwaar" class="field-sizing-content min-w-0 flex-1 resize-none bg-transparent outline-none placeholder:text-muted-foreground/60"></textarea>
@@ -449,14 +449,14 @@
 								{/each}
 
 								{#if geselecteerd.personas.length === 0}
-									<p class="rounded-[20px] border border-dashed bg-[#FAFCFB] px-[18px] py-3 text-sm text-muted-foreground">
+									<p class="rounded-2xl border border-dashed bg-[#FAFCFB] px-[18px] py-3 text-sm text-muted-foreground">
 										Nog geen persona's. Genereer een nieuwe trigger map of voeg ze handmatig toe.
 									</p>
 								{/if}
 								{#if bewerkbaar}
 									<button
 										type="button"
-										class="flex items-center gap-3 rounded-[20px] border border-dashed border-[#C6D5CC] bg-[#FAFCFB] px-[18px] py-3 text-left text-[15px] text-muted-foreground transition-colors hover:border-brand-action hover:text-foreground"
+										class="flex items-center gap-3 rounded-2xl border border-dashed border-[#C6D5CC] bg-[#FAFCFB] px-[18px] py-3 text-left text-[15px] text-muted-foreground transition-colors hover:border-brand-action hover:text-foreground"
 										onclick={personaToevoegen}
 									>
 										<Plus class="size-4 shrink-0 text-brand-action" strokeWidth={2.4} />
@@ -507,7 +507,7 @@
 			</div>
 		</div>
 	{:else}
-		<div class="rounded-[28px] border border-dashed bg-card p-10 text-center">
+		<div class="rounded-2xl border border-dashed bg-card p-10 text-center">
 			<p class="font-display text-lg font-bold text-brand-green">Nog geen trigger map</p>
 			<p class="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
 				Genereer een trigger map op basis van de intake. Claude analyseert alle beschikbare bronnen en

@@ -13,20 +13,19 @@
 
 <div class="mx-auto max-w-xl space-y-6 p-6">
 	<div>
-		<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Mijn account</p>
-		<h1 class="font-display text-3xl font-bold text-brand-green">Wachtwoord wijzigen</h1>
+		<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Wachtwoord wijzigen</h1>
 		<p class="mt-1 text-sm text-muted-foreground">Ingelogd als {data.profiel?.naam ?? data.user?.email}. Kies een wachtwoord dat alleen jij kent.</p>
 	</div>
 
 	<Card.Root>
 		<Card.Content class="pt-6">
 			{#if form?.ok}
-				<div class="mb-4 flex items-center gap-2 rounded-[14px] bg-brand-lime px-4 py-3 text-sm font-semibold text-brand-green">
+				<div class="mb-4 flex items-center gap-2 rounded-xl bg-brand-lime px-4 py-3 text-sm font-semibold text-brand-green">
 					<Check class="size-4" strokeWidth={2.6} /> Je wachtwoord is gewijzigd.
 				</div>
 			{/if}
 			{#if form?.foutmelding}
-				<p class="mb-4 rounded-[14px] border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">{form.foutmelding}</p>
+				<p class="mb-4 rounded-xl border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">{form.foutmelding}</p>
 			{/if}
 
 			<form

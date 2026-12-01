@@ -53,7 +53,7 @@
 		data-tour-title="Learnings — de loop sluit"
 		data-tour-text="Het geheugen van de klant: wat werkte, welke invalshoeken bevestigd of ontkracht zijn, en de winnaars. Deze learnings voeden automatisch de volgende testronde — zo wordt elke ronde slimmer."
 	>
-		<h2 class="text-lg font-semibold">Learnings</h2>
+		<h2 class="font-display text-lg font-medium">Learnings</h2>
 		<p class="text-sm text-muted-foreground">
 			Wat elke test heeft opgeleverd — automatisch samengevat uit je sprintresultaten. Het geheugen
 			van deze klant: bevestigde invalshoeken, winnaars en de volgende stappen.

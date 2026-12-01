@@ -47,7 +47,7 @@
 	data-tour-text="Hier zie je per testgroep wie er leidt, hoe zeker dat is en wat er nog ontbreekt voor een betrouwbare uitslag. Varianten die ver achterlopen krijgen een stop-advies. Het is altijd een advies: jij markeert de winnaar."
 >
 	<div>
-		<h3 class="font-display text-xl font-bold text-brand-green">Resultaten per testgroep</h3>
+		<h3 class="font-display text-xl font-medium text-brand-green">Resultaten per testgroep</h3>
 		<p class="text-sm text-muted-foreground">
 			Een testgroep vergelijkt varianten binnen dezelfde bewustzijnsfase. Alles hier is advies; er wordt nooit
 			vanzelf iets gestopt of gemarkeerd.
@@ -55,14 +55,14 @@
 	</div>
 
 	{#if metCijfers.length === 0}
-		<div class="rounded-[22px] border border-dashed bg-card px-5 py-6 text-center text-sm text-muted-foreground">
+		<div class="rounded-2xl border border-dashed bg-card px-5 py-6 text-center text-sm text-muted-foreground">
 			Nog geen resultaten. Koppel Meta of vul hieronder de cijfers per concept in, dan verschijnt hier de stand.
 		</div>
 	{/if}
 
 	{#each metCijfers as g (g.sleutel)}
 		{@const hoogste = Math.max(...g.leden.map((l) => l.waarde ?? 0), 0.0001)}
-		<div class={cn('rounded-[24px] border bg-card p-5', g.status === 'klaar' && 'border-brand-lime shadow-[0_8px_24px_rgba(150,210,71,0.18)]')}>
+		<div class={cn('rounded-2xl border bg-card p-5', g.status === 'klaar' && 'border-brand-lime shadow-[0_8px_24px_rgba(150,210,71,0.18)]')}>
 			<div class="flex flex-wrap items-center gap-2">
 				<span class={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', BEWUSTZIJN_KLEUR[g.fase])}>{g.fase}</span>
 				<span class="text-[12px] text-muted-foreground">Test: {g.variabele}{g.metricLabel ? ` · vergeleken op ${g.metricLabel}` : ''}</span>
@@ -81,7 +81,7 @@
 
 			<div class="mt-4 space-y-2.5">
 				{#each g.leden as l (l.id)}
-					<div class="rounded-[16px] bg-[#FAFCFB] px-3.5 py-3">
+					<div class="rounded-2xl bg-[#FAFCFB] px-3.5 py-3">
 						<div class="flex flex-wrap items-center gap-2.5">
 							<span class="min-w-0 flex-1 truncate text-[13.5px] font-semibold" title={l.naam}>{l.naam}</span>
 							<span class="text-[13.5px] font-bold tabular-nums text-brand-green">{l.waardeLabel}</span>

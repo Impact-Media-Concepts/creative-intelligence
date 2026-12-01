@@ -125,7 +125,7 @@
 
 <article
 	id="c-{concept.id}"
-	class="scroll-mt-6 break-inside-avoid rounded-[26px] border bg-card p-5 print:break-after-page print:rounded-none print:border-0 print:p-0"
+	class="scroll-mt-6 break-inside-avoid rounded-2xl border bg-card p-5 print:break-after-page print:rounded-none print:border-0 print:p-0"
 >
 	<header class="flex flex-wrap items-start justify-between gap-3">
 		<div class="min-w-0">
@@ -135,7 +135,7 @@
 					{#if chip}<span class="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">{chip}</span>{/if}
 				{/each}
 			</div>
-			<h3 class="mt-2 font-display text-xl font-bold leading-snug text-brand-green">{concept.invalshoek || '(geen invalshoek)'}</h3>
+			<h3 class="mt-2 font-display text-xl font-medium leading-snug text-brand-green">{concept.invalshoek || '(geen invalshoek)'}</h3>
 			{#if concept.hook}<p class="mt-0.5 text-[13px] text-muted-foreground">Hook: {concept.hook}</p>{/if}
 		</div>
 		<div class="flex flex-wrap gap-2 print:hidden">
@@ -157,10 +157,10 @@
 		</div>
 	</header>
 
-	{#if fout}<p class="mt-3 rounded-[14px] border border-[#F7D2BC] bg-[#FEF0E8] px-3.5 py-2.5 text-[13px] text-[#B8410C] print:hidden">{fout}</p>{/if}
+	{#if fout}<p class="mt-3 rounded-xl border border-[#F7D2BC] bg-[#FEF0E8] px-3.5 py-2.5 text-[13px] text-[#B8410C] print:hidden">{fout}</p>{/if}
 
 	{#if !script}
-		<div class="mt-4 rounded-[18px] border border-dashed px-5 py-8 text-center">
+		<div class="mt-4 rounded-2xl border border-dashed px-5 py-8 text-center">
 			<p class="font-display text-base font-bold text-brand-green">Nog geen script</p>
 			<p class="mx-auto mt-1 max-w-sm text-[13px] text-muted-foreground">Het storyboard bouwt op het script. Schrijf of genereer dat eerst in de Creatie-tab.</p>
 			{#if toonLinks}
@@ -172,7 +172,7 @@
 		{#if soort === 'static'}
 			<div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[minmax(200px,260px)_1fr]">
 				<div
-					class="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] border-[3px] border-brand-green/80"
+					class="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border-[3px] border-brand-green/80"
 					style="background:{VLAK[fase] ?? '#EEF2F0'}"
 				>
 					<span class="absolute left-2.5 top-2.5 rounded-full bg-white/85 px-2 py-0.5 text-[10.5px] font-bold text-brand-green">Eye-catcher</span>
@@ -180,13 +180,13 @@
 				</div>
 				<div class="space-y-3">
 					{#each scenes as s (s.beat)}
-						<div class="rounded-[16px] bg-[#FAFCFB] p-3">
+						<div class="rounded-2xl bg-[#FAFCFB] p-3">
 							<p class={eyebrow}>{s.label}</p>
 							{#if s.tekst}<p class="mt-1 text-[13px] leading-snug">“{s.tekst}”</p>{/if}
 							<label class="mt-2 block">
 								<span class="text-[11px] font-semibold text-muted-foreground">Wat zie je?</span>
 								<textarea
-									class="mt-0.5 block w-full resize-none rounded-[10px] border bg-white px-2.5 py-1.5 text-[12.5px] leading-snug [field-sizing:content] focus:outline-none focus:ring-2 focus:ring-brand-lime print:border-0 print:px-0"
+									class="mt-0.5 block w-full resize-none rounded-lg border bg-white px-2.5 py-1.5 text-[12.5px] leading-snug [field-sizing:content] focus:outline-none focus:ring-2 focus:ring-brand-lime print:border-0 print:px-0"
 									rows="1"
 									placeholder="Compositie, kader, tekst in beeld…"
 									bind:value={beeld[s.beat]}
@@ -204,7 +204,7 @@
 					<div class="relative flex flex-col gap-2">
 						<div
 							class={cn(
-								'relative w-full overflow-hidden rounded-[22px] border-[3px] border-brand-green/80',
+								'relative w-full overflow-hidden rounded-2xl border-[3px] border-brand-green/80',
 								soort === 'video' ? 'aspect-[9/16]' : 'aspect-[4/5]'
 							)}
 							style="background:{VLAK[fase] ?? '#EEF2F0'}"
@@ -212,7 +212,7 @@
 							<span class="absolute left-2 top-2 flex size-6 items-center justify-center rounded-full bg-brand-green text-[11px] font-bold text-white">{s.nummer}</span>
 							<span class="absolute right-2 top-2 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-bold text-brand-green">{s.label}</span>
 							<Icoon class="absolute left-1/2 top-[36%] size-12 -translate-x-1/2 -translate-y-1/2 text-brand-green/25" strokeWidth={1.6} />
-							<div class="absolute inset-x-2 bottom-2 rounded-[14px] bg-white/90 px-2.5 py-2">
+							<div class="absolute inset-x-2 bottom-2 rounded-xl bg-white/90 px-2.5 py-2">
 								{#if s.tekst}
 									<p class="line-clamp-6 text-[11.5px] leading-snug">“{s.tekst}”</p>
 								{:else}
@@ -223,7 +223,7 @@
 						<label class="block">
 							<span class="text-[11px] font-semibold text-muted-foreground">Wat zie je?</span>
 							<textarea
-								class="mt-0.5 block w-full resize-none rounded-[10px] border bg-white px-2.5 py-1.5 text-[12px] leading-snug [field-sizing:content] focus:outline-none focus:ring-2 focus:ring-brand-lime print:border-0 print:px-0"
+								class="mt-0.5 block w-full resize-none rounded-lg border bg-white px-2.5 py-1.5 text-[12px] leading-snug [field-sizing:content] focus:outline-none focus:ring-2 focus:ring-brand-lime print:border-0 print:px-0"
 								rows="2"
 								placeholder="Kader, setting, handeling…"
 								bind:value={beeld[s.beat]}

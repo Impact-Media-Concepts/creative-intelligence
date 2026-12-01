@@ -29,7 +29,7 @@
 <!-- Volgende stap -->
 <a
 	href={`${base}/${data.volgendeStap.tab}`}
-	class="mb-6 flex items-center justify-between gap-4 rounded-[22px] border border-brand-lime/50 bg-brand-mint/50 px-6 py-5 transition-colors hover:bg-brand-mint"
+	class="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-brand-lime/50 bg-brand-mint/50 px-6 py-5 transition-colors hover:bg-brand-mint"
 	data-tour-order="2"
 	data-tour-title="Volgende stap"
 	data-tour-text="Weet je even niet wat te doen? Deze kaart denkt met je mee en wijst steeds de logische vervolgstap aan — van intake tot volgende testronde."
@@ -80,7 +80,7 @@
 	</Card.Content>
 </Card.Root>
 
-<details class="group rounded-[22px] border bg-card">
+<details class="group rounded-2xl border bg-card">
 	<summary class="cursor-pointer list-none px-6 py-4 font-display text-lg font-bold text-brand-green [&::-webkit-details-marker]:hidden">
 		Details en klantbeheer
 		<span class="ml-2 text-sm font-normal text-muted-foreground">intake per bron, status, verwijderen</span>

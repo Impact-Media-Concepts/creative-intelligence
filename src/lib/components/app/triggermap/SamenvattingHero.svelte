@@ -9,7 +9,7 @@
 	const eyebrow = 'text-[11px] font-bold uppercase tracking-[0.14em]';
 </script>
 
-<section class="relative overflow-hidden rounded-[28px] bg-sidebar px-[30px] py-[26px] text-white">
+<section class="relative overflow-hidden rounded-2xl bg-sidebar px-[30px] py-[26px] text-white">
 	<!-- Decoratieve beams (merkvorm), puur sfeer -->
 	<div class="pointer-events-none absolute -top-16 right-6 flex rotate-[14deg] gap-8 opacity-[0.12]" aria-hidden="true">
 		{#each [0, 1, 2] as i (i)}
@@ -23,7 +23,7 @@
 	<div class="relative flex flex-wrap items-center justify-between gap-6">
 		<div class="max-w-[660px]">
 			<span class={eyebrow + ' text-sidebar-primary'}>Trigger map · samenvatting</span>
-			<h2 class="mt-2 font-display text-2xl font-bold leading-[1.3]">{samenvatting}</h2>
+			<h2 class="mt-2 font-display text-2xl font-medium leading-[1.3]">{samenvatting}</h2>
 		</div>
 		<div class="flex items-center gap-4">
 			<div

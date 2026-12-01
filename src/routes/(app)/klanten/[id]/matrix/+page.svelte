@@ -569,7 +569,7 @@
 	<!-- Kop -->
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<div>
-			<h2 class="text-lg font-semibold">Variabelenmatrix</h2>
+			<h2 class="font-display text-lg font-medium">Variabelenmatrix</h2>
 			<p class="text-sm text-muted-foreground">
 				Bouw je concepten en bepaal per concept welke variabele je test.
 			</p>
@@ -621,7 +621,7 @@
 				onclick={() => (toonPlan = !toonPlan)}
 			>
 				<div>
-					<h3 class="text-base font-semibold">
+					<h3 class="font-display text-base font-medium">
 						Plan van aanpak <span class="font-normal text-muted-foreground">— optioneel</span>
 					</h3>
 					<p class="text-sm text-muted-foreground">
@@ -1309,7 +1309,7 @@
 		<div class="space-y-4 border-t pt-6">
 			<div class="flex flex-wrap items-start justify-between gap-3">
 				<div>
-					<h3 class="text-base font-semibold">Testplan</h3>
+					<h3 class="font-display text-base font-medium">Testplan</h3>
 					<p class="text-sm text-muted-foreground">
 						Stap-voor-stap sprintplan op basis van je matrix en persona's — waarom je met welke test
 						begint en wat de vervolgstappen zijn.
@@ -1425,7 +1425,7 @@
 		}}
 	>
 		<div class="w-full max-w-md rounded-xl border bg-background p-5 shadow-xl">
-			<h2 class="text-base font-semibold">Matrix genereren</h2>
+			<h2 class="font-display text-base font-medium">Matrix genereren</h2>
 			<p class="mt-1 text-sm text-muted-foreground">
 				Er staan al concepten in de matrix. Wat wil je doen?
 			</p>

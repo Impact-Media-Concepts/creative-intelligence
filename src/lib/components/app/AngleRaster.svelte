@@ -147,7 +147,7 @@
 	const eyebrow = 'text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground';
 </script>
 
-<div class="mt-4 rounded-[22px] border border-[#D6ECE2] bg-[#EAF5EF] p-5">
+<div class="mt-4 rounded-2xl border border-[#D6ECE2] bg-[#EAF5EF] p-5">
 	<div class="flex items-start justify-between gap-3">
 		<div>
 			<p class="font-display text-lg font-bold text-brand-green">Nieuwe invalshoeken bedenken</p>
@@ -167,7 +167,7 @@
 	</div>
 
 	{#if toegevoegd !== null}
-		<div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-brand-lime px-4 py-3">
+		<div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-lime px-4 py-3">
 			<span class="flex items-center gap-2 text-sm font-semibold text-brand-green">
 				<Check class="size-4" strokeWidth={2.6} />
 				{toegevoegd} {toegevoegd === 1 ? 'invalshoek' : 'invalshoeken'} toegevoegd — ze staan nu hierboven.

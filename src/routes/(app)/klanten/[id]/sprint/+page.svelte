@@ -151,7 +151,7 @@
 			data-tour-title="Meta-koppeling & resultaten"
 			data-tour-text="Hier voer je de resultaten in (hook rate, CTR, ROAS, CPA), laat je Claude de learning bepalen en markeer je de winnaar. Een winnaar zet de bijbehorende invalshoek op 'werkt' — zo sluit de loop. Het testen zelf doe je op het Testbord."
 		>
-			<h2 class="text-lg font-semibold">Meta-koppeling &amp; resultaten</h2>
+			<h2 class="font-display text-lg font-medium">Meta-koppeling &amp; resultaten</h2>
 			<p class="text-sm text-muted-foreground">
 				Koppel Meta of voer per concept de resultaten in, laat Claude de learning bepalen, en markeer de
 				winnaar. Het overzichtelijke testen doe je op het Testbord.

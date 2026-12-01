@@ -740,7 +740,7 @@
 			<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
 				Onderwerp {lijst.indexOf(o) + 1} van {lijst.length}
 			</p>
-			<h3 class="font-display text-xl font-bold text-brand-green">{o.naam}</h3>
+			<h3 class="font-display text-xl font-medium text-brand-green">{o.naam}</h3>
 		</div>
 		{#key reseed}
 			{#each o.vragen as v (v.nummer)}
@@ -1333,7 +1333,7 @@
 		<div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border bg-background shadow-xl">
 			<!-- Header -->
 			<div class="flex items-center justify-between border-b px-5 py-3.5">
-				<h2 class="flex items-center gap-2 text-base font-semibold">
+				<h2 class="font-display flex items-center gap-2 text-base font-medium">
 					<Upload class="size-4 text-brand-green" />
 					Document uploaden
 				</h2>
@@ -1424,7 +1424,7 @@
 						zet op overschrijven als je ze wilt vervangen.
 					</p>
 					{#if voorstel.bron1.length}
-						<h3 class="mb-2 text-sm font-semibold text-brand-green">Klantgesprek (Bron 1)</h3>
+						<h3 class="font-display mb-2 text-sm font-medium text-brand-green">Klantgesprek (Bron 1)</h3>
 						<div class="mb-4 space-y-2">
 							{#each voorstel.bron1 as a (a.vraag_nummer)}
 								{@render regel('bron1', a)}
@@ -1432,7 +1432,7 @@
 						</div>
 					{/if}
 					{#if voorstel.bron2.length}
-						<h3 class="mb-2 text-sm font-semibold text-brand-green">Interne interviews (Bron 2)</h3>
+						<h3 class="font-display mb-2 text-sm font-medium text-brand-green">Interne interviews (Bron 2)</h3>
 						<div class="mb-4 space-y-2">
 							{#each voorstel.bron2 as a (a.vraag_nummer)}
 								{@render regel('bron2', a)}
@@ -1440,7 +1440,7 @@
 						</div>
 					{/if}
 					{#if voorstel.bron3.length}
-						<h3 class="mb-2 text-sm font-semibold text-brand-green">Concurrentie (Bron 3)</h3>
+						<h3 class="font-display mb-2 text-sm font-medium text-brand-green">Concurrentie (Bron 3)</h3>
 						<div class="mb-4 space-y-2">
 							{#each voorstel.bron3 as c, i (i)}
 								{@render regelConcurrent(c, i)}
@@ -1448,7 +1448,7 @@
 						</div>
 					{/if}
 					{#if voorstel.bron4.length}
-						<h3 class="mb-2 text-sm font-semibold text-brand-green">Reviews (Bron 4)</h3>
+						<h3 class="font-display mb-2 text-sm font-medium text-brand-green">Reviews (Bron 4)</h3>
 						<div class="space-y-2">
 							{#each voorstel.bron4 as r, i (i)}
 								{@render regelReview(r, i)}

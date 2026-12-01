@@ -243,8 +243,7 @@
 			data-tour-title="Creatie"
 			data-tour-text="Links zie je alle concepten van de ronde met vier vinkjes: brief, script, advertentietekst en beeld. Kies een concept en loop de stappen langs, of laat de AI alles maken wat er nog ontbreekt."
 		>
-			<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Maken</p>
-			<h1 class="font-display text-3xl font-bold text-brand-green">Creatie</h1>
+			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Creatie</h1>
 			<p class="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
 				<span><span class="font-semibold text-foreground">{klaarAantal}</span> van {totaal} concepten klaar</span>
 				<span class="h-2 w-28 overflow-hidden rounded-full bg-muted"><span class="block h-full rounded-full bg-brand-green" style="width:{totaal ? (klaarAantal / totaal) * 100 : 0}%"></span></span>
@@ -271,7 +270,7 @@
 	</header>
 
 	{#if bulk}
-		<div class="flex flex-wrap items-center gap-3 rounded-[18px] border border-brand-lime bg-brand-lime/20 px-4 py-3">
+		<div class="flex flex-wrap items-center gap-3 rounded-2xl border border-brand-lime bg-brand-lime/20 px-4 py-3">
 			<LoaderCircle class="size-4 animate-spin text-brand-green" />
 			<p class="min-w-0 flex-1 text-[13px]">Bezig met concept <span class="font-semibold">{bulk.nu} van {bulk.van}</span>: {bulk.naam}</p>
 			<button type="button" class="inline-flex items-center gap-1 text-[12px] font-semibold text-brand-green underline" onclick={() => (stopBulk = true)}><X class="size-3" /> Stop na dit concept</button>
@@ -279,13 +278,13 @@
 	{/if}
 
 	{#if fout}
-		<div class="flex items-center gap-2 rounded-[14px] border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">
+		<div class="flex items-center gap-2 rounded-xl border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">
 			<TriangleAlert class="size-4 shrink-0" />{fout}
 		</div>
 	{/if}
 
 	{#if concepten.length === 0}
-		<div class="rounded-[22px] border border-dashed bg-card px-6 py-12 text-center">
+		<div class="rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
 			<p class="font-display text-xl font-bold text-brand-green">Nog geen concepten</p>
 			<p class="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Kies eerst combinaties in de Testruimte. Daarna werk je ze hier uit voor de shoot.</p>
 			<a href="{base}/testruimte" class="mt-4 inline-block rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white">Naar de testruimte</a>
@@ -305,7 +304,7 @@
 										<button
 											type="button"
 											class={cn(
-												'w-full rounded-[16px] border px-3 py-2.5 text-left transition-colors',
+												'w-full rounded-2xl border px-3 py-2.5 text-left transition-colors',
 												gekozen?.id === c.id ? 'border-brand-lime bg-card shadow-[0_6px_18px_rgba(150,210,71,0.2)]' : 'bg-card/60 hover:bg-card'
 											)}
 											onclick={() => (gekozenId = c.id)}
@@ -326,7 +325,7 @@
 					{/each}
 
 					{#if ronde.eerder.length}
-						<details class="rounded-[16px] border bg-card/60 px-3 py-2 text-[12px]">
+						<details class="rounded-2xl border bg-card/60 px-3 py-2 text-[12px]">
 							<summary class="cursor-pointer list-none font-semibold text-muted-foreground [&::-webkit-details-marker]:hidden">Eerdere varianten ({ronde.eerder.length})</summary>
 							<ul class="mt-1.5 space-y-1">
 								{#each ronde.eerder as c (c.id)}
@@ -342,11 +341,11 @@
 			{#if gekozen}
 				{@const c = gekozen}
 				{@const d = gedaan(c)}
-				<section class="min-w-0 space-y-4 rounded-[26px] border bg-card p-5">
+				<section class="min-w-0 space-y-4 rounded-2xl border bg-card p-5">
 					<div class="flex flex-wrap items-start justify-between gap-3">
 						<div class="min-w-0">
 							<span class={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', BEWUSTZIJN_KLEUR[bewustzijnVan(c)])}>{bewustzijnVan(c)}</span>
-							<h2 class="mt-2 font-display text-2xl font-bold leading-snug text-brand-green">{c.invalshoek || '(geen invalshoek)'}</h2>
+							<h2 class="mt-2 font-display text-2xl font-medium leading-snug text-brand-green">{c.invalshoek || '(geen invalshoek)'}</h2>
 							{#if dims(c)}<p class="text-[13px] text-muted-foreground">{dims(c)}</p>{/if}
 						</div>
 						{#if aantalKlaar(c) < STAPPEN.length}
@@ -410,7 +409,7 @@
 									{/each}
 								</div>
 							{:else}
-								<p class="rounded-[16px] border border-dashed px-4 py-6 text-center text-[13px] text-muted-foreground">Nog geen brief. Genereer 'm met de knop hierboven.</p>
+								<p class="rounded-2xl border border-dashed px-4 py-6 text-center text-[13px] text-muted-foreground">Nog geen brief. Genereer 'm met de knop hierboven.</p>
 							{/if}
 						</div>
 

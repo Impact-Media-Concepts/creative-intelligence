@@ -48,7 +48,7 @@
 	const beeldTekst = $derived((hook || titel).trim());
 </script>
 
-<div class="w-full overflow-hidden rounded-[18px] border bg-white text-[#1C1E21] shadow-sm">
+<div class="w-full overflow-hidden rounded-2xl border bg-white text-[#1C1E21] shadow-sm">
 	<div class="flex items-center gap-2 px-3 pt-3">
 		<span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-green text-[10px] font-bold text-white">{initialen}</span>
 		<div class="min-w-0 leading-tight">

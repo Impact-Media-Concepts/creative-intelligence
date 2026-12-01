@@ -15,8 +15,19 @@
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Menu from '@lucide/svelte/icons/menu';
+	import X from '@lucide/svelte/icons/x';
 
 	let { data, children } = $props();
+
+	let menuOpen = $state(false);
+	let accountOpen = $state(false);
+	// Menu en account-menu sluiten zodra je naar een andere pagina gaat.
+	$effect(() => {
+		pad;
+		menuOpen = false;
+		accountOpen = false;
+	});
 
 	let isAdmin = $derived(data.profiel?.rol === 'admin');
 	let pad = $derived(page.url.pathname);
@@ -119,29 +130,104 @@
 
 	function navClass(actief: boolean) {
 		return cn(
-			'flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
+			'flex h-10 items-center gap-3 rounded-xl px-2 text-sm font-medium transition-colors',
 			actief
 				? 'bg-sidebar-accent text-sidebar-accent-foreground'
-				: 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-white'
+				: 'text-sidebar-foreground hover:bg-sidebar-hover hover:text-white'
 		);
 	}
 </script>
 
-<div class="flex min-h-screen">
-	<aside
-		class="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground print:hidden"
+<!-- Bovenbalk: wit, 52 px, over de volle breedte (DESIGN-TOKENS §6) -->
+<header
+	class="sticky top-0 z-40 flex h-[var(--bovenbalk)] items-center gap-3 bg-card px-4 shadow-[0_0_0_1px_rgba(20,35,28,.05),0_1px_2px_rgba(0,0,0,.05)] print:hidden"
+>
+	<button
+		type="button"
+		class="flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted lg:hidden"
+		aria-label={menuOpen ? 'Menu sluiten' : 'Menu openen'}
+		onclick={() => (menuOpen = !menuOpen)}
 	>
-		<!-- Merk -->
-		<a href="/" class="flex flex-col gap-0.5 px-5 py-5">
-			<span class="text-[11px] font-bold uppercase tracking-[0.14em] text-sidebar-primary">
-				{ORGANISATIE}
-			</span>
-			<span class="font-display text-xl font-bold leading-tight text-white">{APP_NAAM}</span>
-		</a>
+		{#if menuOpen}<X class="size-5" />{:else}<Menu class="size-5" />{/if}
+	</button>
+	<a href="/" class="flex items-baseline gap-2 pl-1">
+		<span class="font-display text-lg font-medium leading-none text-kop">{ORGANISATIE}</span>
+		<span class="hidden text-sm text-muted-foreground sm:inline">{APP_NAAM}</span>
+	</a>
+
+	<div class="relative ml-auto">
+		<button
+			type="button"
+			class="flex size-8 items-center justify-center rounded-full bg-brand-action/15 text-xs font-medium text-primary"
+			aria-label="Account"
+			aria-expanded={accountOpen}
+			onclick={() => (accountOpen = !accountOpen)}
+		>
+			{initialen}
+		</button>
+		{#if accountOpen}
+			<button
+				type="button"
+				class="fixed inset-0 z-40 cursor-default"
+				aria-label="Account-menu sluiten"
+				onclick={() => (accountOpen = false)}
+			></button>
+			<div class="absolute right-0 top-11 z-50 w-64 rounded-2xl bg-popover p-2 shadow-pop" role="menu">
+				<div class="px-3 py-2">
+					<p class="truncate text-sm font-medium">{data.profiel?.naam ?? data.user?.email}</p>
+					<p class="text-xs capitalize text-muted-foreground">{data.profiel?.rol ?? ''}</p>
+				</div>
+				<a
+					href="/account"
+					class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-muted"
+				>
+					<KeyRound class="size-4 shrink-0" />
+					Wachtwoord wijzigen
+				</a>
+				<button
+					type="button"
+					onclick={() => {
+						accountOpen = false;
+						rondleidingOpen = true;
+					}}
+					class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-muted"
+				>
+					<HelpCircle class="size-4 shrink-0" />
+					Rondleiding
+				</button>
+				<form method="POST" action="/logout">
+					<button
+						class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-destructive transition-colors hover:bg-muted"
+					>
+						<LogOut class="size-4 shrink-0" />
+						Uitloggen
+					</button>
+				</form>
+			</div>
+		{/if}
+	</div>
+</header>
+
+<div class="flex min-h-[calc(100vh-var(--bovenbalk))]">
+	{#if menuOpen}
+		<button
+			type="button"
+			class="fixed inset-0 top-[var(--bovenbalk)] z-30 bg-[rgba(0,41,28,.5)] lg:hidden print:hidden"
+			aria-label="Menu sluiten"
+			onclick={() => (menuOpen = false)}
+		></button>
+	{/if}
+	<aside
+		class={cn(
+			'fixed bottom-0 left-0 top-[var(--bovenbalk)] z-30 flex w-[var(--menu-breedte)] shrink-0 flex-col bg-sidebar pt-6 text-sidebar-foreground transition-transform print:hidden',
+			'lg:sticky lg:top-[var(--bovenbalk)] lg:h-[calc(100vh-var(--bovenbalk))] lg:translate-x-0',
+			menuOpen ? 'translate-x-0' : '-translate-x-full'
+		)}
+	>
 
 		{#if inKlant && huidigeKlant}
 			<!-- Klantomgeving: geen andere klanten zichtbaar, wel een weg terug -->
-			<nav class="flex flex-col gap-1 px-3">
+			<nav class="flex flex-col gap-1 px-4">
 				<a href="/" class={navClass(false)}>
 					<ArrowLeft class="size-4 shrink-0" />
 					Alle klanten
@@ -154,11 +240,11 @@
 				{/if}
 			</nav>
 
-			<div class="mt-4 flex min-h-0 flex-1 flex-col px-3">
-				<span class="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/60">
+			<div class="mt-7 flex min-h-0 flex-1 flex-col px-4">
+				<span class="px-2 pb-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-sidebar-primary">
 					Klantomgeving
 				</span>
-				<div class="flex items-center gap-2.5 rounded-2xl bg-sidebar-accent px-3.5 py-3">
+				<div class="flex items-center gap-2.5 rounded-xl bg-sidebar-accent px-3 py-2.5">
 					<span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-[11px] font-bold text-sidebar-primary-foreground">
 						{huidigeKlant.naam.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase()}
 					</span>
@@ -168,7 +254,7 @@
 				</div>
 
 				<!-- De loop -->
-				<span class="mt-4 px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/60">
+				<span class="mt-4 px-2 pb-1 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-sidebar-primary">
 					De loop
 				</span>
 				<nav class="flex flex-col gap-0.5 overflow-y-auto">
@@ -199,10 +285,10 @@
 									<a
 										href={sub.href}
 										class={cn(
-											'rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors',
+											'rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors',
 											pad.startsWith(sub.href)
 												? 'bg-sidebar-accent text-sidebar-accent-foreground'
-												: 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-white'
+												: 'text-sidebar-foreground/80 hover:bg-sidebar-hover hover:text-white'
 										)}
 									>
 										{sub.label}
@@ -215,7 +301,7 @@
 					<!-- Voor wie wil finetunen: standaard ingeklapt, opent vanzelf als je er een pagina van bekijkt -->
 					<details class="group mt-3" open={geavanceerdActief || undefined}>
 						<summary
-							class="flex cursor-pointer list-none items-center gap-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground [&::-webkit-details-marker]:hidden"
+							class="flex cursor-pointer list-none items-center gap-2 px-2 py-1.5 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-sidebar-primary transition-colors hover:text-white [&::-webkit-details-marker]:hidden"
 						>
 							<ChevronRight class="size-3.5 transition-transform group-open:rotate-90" />
 							Geavanceerd
@@ -233,7 +319,7 @@
 			</div>
 		{:else}
 			<!-- Hoofdnavigatie -->
-			<nav class="flex flex-col gap-1 px-3">
+			<nav class="flex flex-col gap-1 px-4">
 				<a href="/" class={navClass(pad === '/')}>
 					<Users class="size-4 shrink-0" />
 					Klanten
@@ -247,15 +333,15 @@
 			</nav>
 
 			<!-- Klantenlijst -->
-			<div class="mt-4 flex min-h-0 flex-1 flex-col px-3">
+			<div class="mt-7 flex min-h-0 flex-1 flex-col px-4">
 				<div class="flex items-center justify-between px-2 py-2">
-					<span class="text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/60">
+					<span class="text-[0.7rem] font-medium uppercase tracking-[0.14em] text-sidebar-primary">
 						Klanten
 					</span>
 					<a
 						href="/klanten/nieuw"
 						title="Nieuwe klant"
-						class="flex size-6 items-center justify-center rounded-md text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+						class="flex size-6 items-center justify-center rounded-lg text-sidebar-foreground/70 transition-colors hover:bg-sidebar-hover hover:text-white"
 					>
 						<Plus class="size-4" />
 					</a>
@@ -269,10 +355,10 @@
 							<a
 								href={`/klanten/${klant.id}`}
 								class={cn(
-									'flex items-center gap-2.5 rounded-md px-2 py-2 text-sm transition-colors',
+									'flex h-10 items-center gap-2.5 rounded-xl px-2 text-sm font-medium transition-colors',
 									pad.startsWith(`/klanten/${klant.id}`)
 										? 'bg-sidebar-accent text-sidebar-accent-foreground'
-										: 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
+										: 'text-sidebar-foreground hover:bg-sidebar-hover hover:text-white'
 								)}
 							>
 								<span class={cn('size-2 shrink-0 rounded-full', statusKleur[klant.status])}></span>
@@ -283,44 +369,6 @@
 				</div>
 			</div>
 		{/if}
-
-		<!-- Gebruiker + uitloggen -->
-		<div class="border-t border-sidebar-border p-3">
-			<div class="flex items-center gap-3 px-2 py-2">
-				<div
-					class="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground"
-				>
-					{initialen}
-				</div>
-				<div class="min-w-0 flex-1">
-					<p class="truncate text-sm font-medium">{data.profiel?.naam ?? data.user?.email}</p>
-					<p class="text-xs capitalize text-sidebar-foreground/60">{data.profiel?.rol ?? ''}</p>
-				</div>
-			</div>
-			<a
-				href="/account"
-				class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-			>
-				<KeyRound class="size-4 shrink-0" />
-				Wachtwoord wijzigen
-			</a>
-			<button
-				type="button"
-				onclick={() => (rondleidingOpen = true)}
-				class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-			>
-				<HelpCircle class="size-4 shrink-0" />
-				Rondleiding
-			</button>
-			<form method="POST" action="/logout">
-				<button
-					class="mt-1 flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-				>
-					<LogOut class="size-4 shrink-0" />
-					Uitloggen
-				</button>
-			</form>
-		</div>
 	</aside>
 
 	<main class="min-w-0 flex-1 bg-background print:bg-white">
@@ -333,7 +381,7 @@
 <!-- App-brede indicator voor lopende achtergrondtaken (blijft staan bij navigeren) -->
 {#if taken.lijst.length > 0}
 	<div
-		class="fixed bottom-4 right-4 z-50 flex max-w-xs items-center gap-2.5 rounded-lg border border-brand-lime/40 bg-card px-3.5 py-2.5 text-sm shadow-lg"
+		class="fixed bottom-4 right-4 z-50 flex max-w-xs items-center gap-2.5 rounded-2xl bg-card px-3.5 py-2.5 text-sm shadow-pop"
 	>
 		<LoaderCircle class="size-4 shrink-0 animate-spin text-brand-green" />
 		<div class="min-w-0">
