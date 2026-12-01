@@ -33,6 +33,7 @@
 					[
 						['Overzicht', ''],
 						['Intake', '/intake'],
+						['Positionering', '/positionering'],
 						['Trigger Map', '/triggermap'],
 						['Testruimte', '/testruimte'],
 						['Testbord', '/testbord'],
@@ -48,8 +49,9 @@
 		return href === b ? pad === b : pad.startsWith(href);
 	}
 	// ✓ = echte voortgang van de klant (clients.huidige_fase), niet de pagina waar je nu bent.
-	// Positie van de klantfase in de 8 sidebar-stappen; alles ervoor is afgerond.
-	const FASE_NAAR_STAP: Record<string, number> = { intake: 1, trigger_map: 2, matrix: 4, sprint: 6 };
+	// Positie van de klantfase in de sidebar-stappen; alles ervoor is afgerond. Positionering is een
+	// optionele stap tussen Intake en Trigger Map: wie voorbij de intake is, heeft die gepasseerd.
+	const FASE_NAAR_STAP: Record<string, number> = { intake: 1, trigger_map: 3, matrix: 5, sprint: 7 };
 	let klantStap = $derived(FASE_NAAR_STAP[huidigeKlant?.huidige_fase ?? 'intake'] ?? 1);
 
 	// ---- Rondleiding: auto-start voor nieuwe gebruikers (1×), altijd te heropenen ----

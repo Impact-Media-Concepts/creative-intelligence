@@ -4,6 +4,7 @@ import type { Database } from '$lib/supabase/database.types';
 import { FUNNELFASES, PRIORITEITEN, CONCEPT_STATUSSEN } from '$lib/matrix';
 import { genereerMatrix } from '$lib/server/matrix-ai';
 import { genereerScript, genereerAdvertentie, genereerBeeldaanwijzing } from '$lib/server/productie-ai';
+import { leesCommunicatieContext } from '$lib/server/positionering-ai';
 import { normAdvertentie } from '$lib/productie';
 import { CLAUDE_MODEL } from '$lib/server/claude';
 import { volgendeRonde, plaatsConcepten } from '$lib/server/ronde';
@@ -200,9 +201,13 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 				.eq('id', clientId)
 				.single();
 			const geheugen = clientGeheugen?.loop_geheugen?.trim();
+			const communicatie = await leesCommunicatieContext(supabase, clientId);
 			const richtlijnen = [
 				geheugen
 					? `Loop-geheugen van deze klant (eerdere besluiten en learnings — weeg dit expliciet mee):\n${geheugen}`
+					: '',
+				communicatie
+					? `Communicatiebasis van deze klant (vastgesteld door de strateeg, houd de concepten in lijn met positie en tone of voice):\n${communicatie}`
 					: '',
 				richtlijnenIn
 			]
@@ -428,7 +433,8 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					pijnpunten: (tm?.pijnpunten as string[]) ?? [],
 					wensen: (tm?.wensen as string[]) ?? [],
 					bezwaren: (tm?.bezwaren as string[]) ?? [],
-					taal_doelgroep: (tm?.taal_doelgroep as string[]) ?? []
+					taal_doelgroep: (tm?.taal_doelgroep as string[]) ?? [],
+					communicatie: await leesCommunicatieContext(supabase, concept.client_id, bewustzijnVan(concept))
 				});
 				// Alleen de 5 beats worden opnieuw geschreven; een bestaande advertentietekst blijft staan.
 				const bestaandAd = (concept.script as { advertentie?: unknown } | null)?.advertentie;
@@ -489,7 +495,8 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					pijnpunten: (tm?.pijnpunten as string[]) ?? [],
 					wensen: (tm?.wensen as string[]) ?? [],
 					bezwaren: (tm?.bezwaren as string[]) ?? [],
-					taal_doelgroep: (tm?.taal_doelgroep as string[]) ?? []
+					taal_doelgroep: (tm?.taal_doelgroep as string[]) ?? [],
+					communicatie: await leesCommunicatieContext(supabase, concept.client_id, bewustzijnVan(concept))
 				});
 				await supabase
 					.from('concepts')
@@ -540,7 +547,8 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					pijnpunten: (tm?.pijnpunten as string[]) ?? [],
 					wensen: (tm?.wensen as string[]) ?? [],
 					bezwaren: (tm?.bezwaren as string[]) ?? [],
-					taal_doelgroep: (tm?.taal_doelgroep as string[]) ?? []
+					taal_doelgroep: (tm?.taal_doelgroep as string[]) ?? [],
+					communicatie: await leesCommunicatieContext(supabase, concept.client_id, bewustzijnVan(concept))
 				});
 				// Alleen de advertentietekst wijzigt; de beats van het script blijven staan.
 				const huidig = schoonScript(concept.script);

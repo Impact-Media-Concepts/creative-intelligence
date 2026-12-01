@@ -4,6 +4,8 @@ import type { RequestHandler } from './$types';
 import type { Database, Json } from '$lib/supabase/database.types';
 import { genereerBrief, analyseerResultaat, genereerVolgendeTestronde } from '$lib/server/sprint-ai';
 import { CLAUDE_MODEL } from '$lib/server/claude';
+import { leesCommunicatieContext } from '$lib/server/positionering-ai';
+import { bewustzijnVan } from '$lib/trigger-map';
 import { TESTVOLGORDE } from '$lib/matrix';
 
 type ConceptInsert = Database['public']['Tables']['concepts']['Insert'];
@@ -158,6 +160,7 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					wensen: (tm?.wensen as string[]) ?? [],
 					bezwaren: (tm?.bezwaren as string[]) ?? [],
 					taal_doelgroep: (tm?.taal_doelgroep as string[]) ?? [],
+					communicatie: await leesCommunicatieContext(supabase, concept.client_id, bewustzijnVan(concept)),
 					invalshoeken: (tm?.invalshoeken as Array<{ naam?: string; omschrijving?: string }>) ?? []
 				});
 				await supabase.from('ai_logs').insert({

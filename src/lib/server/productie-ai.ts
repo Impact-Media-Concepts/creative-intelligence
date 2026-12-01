@@ -39,10 +39,19 @@ interface ScriptConcept {
 }
 
 interface TmContext {
+	/** Vastgestelde communicatiebasis (positie, tone of voice, pijlers) als promptblok; leeg = geen. */
+	communicatie?: string;
 	pijnpunten?: string[];
 	wensen?: string[];
 	bezwaren?: string[];
 	taal_doelgroep?: string[];
+}
+
+/** Het promptblok met de vastgestelde communicatiebasis, of '' als die er niet is. */
+function communicatieBlok(tm: TmContext): string {
+	return tm.communicatie?.trim()
+		? `\n\nCommunicatiebasis (vastgesteld door de strateeg, volg toon en positie):\n${tm.communicatie.trim()}`
+		: '';
 }
 
 /** Genereert een 5-beats script voor één concept, met de trigger map als context. */
@@ -61,7 +70,7 @@ export async function genereerScript(concept: ScriptConcept, tm: TmContext) {
 		`- Pijnpunten: ${lijst(tm.pijnpunten)}\n` +
 		`- Wensen: ${lijst(tm.wensen)}\n` +
 		`- Bezwaren: ${lijst(tm.bezwaren)}\n` +
-		`- Taal doelgroep: ${lijst(tm.taal_doelgroep)}`;
+		`- Taal doelgroep: ${lijst(tm.taal_doelgroep)}` + communicatieBlok(tm);
 
 	return claudeJSON<Script>(SYSTEM, prompt, SCHEMA, 1500, 'low');
 }
@@ -135,7 +144,7 @@ Context uit de trigger map:
 ` +
 		`- Bezwaren: ${lijst(tm.bezwaren)}
 ` +
-		`- Taal doelgroep: ${lijst(tm.taal_doelgroep)}`;
+		`- Taal doelgroep: ${lijst(tm.taal_doelgroep)}` + communicatieBlok(tm);
 
 	const res = await claudeJSON<Partial<Advertentie>>(AD_SYSTEM, prompt, AD_SCHEMA, 1500, 'low');
 	// De proxy dwingt het schema niet af → valideren en begrenzen.
@@ -187,7 +196,7 @@ export async function genereerBeeldaanwijzing(concept: ScriptConcept & { script?
 		`- Invalshoek: ${concept.invalshoek || '—'}\n` +
 		`- Format: ${concept.format || '—'} · Structuur: ${concept.structuur || '—'} · Creator: ${concept.creator_type || '—'}\n\n` +
 		`Script:\n- Hook: ${beat('hook')}\n- Probleem: ${beat('probleem')}\n- Oplossing: ${beat('oplossing')}\n- Resultaat: ${beat('resultaat')}\n- CTA: ${beat('cta')}\n\n` +
-		`Context uit de trigger map:\n- Pijnpunten: ${lijst(tm.pijnpunten)}\n- Taal doelgroep: ${lijst(tm.taal_doelgroep)}`;
+		`Context uit de trigger map:\n- Pijnpunten: ${lijst(tm.pijnpunten)}\n- Taal doelgroep: ${lijst(tm.taal_doelgroep)}` + communicatieBlok(tm);
 
 	const res = await claudeJSON<Partial<Beeldaanwijzing>>(BEELD_SYSTEM, prompt, BEELD_SCHEMA, 1800, 'low');
 	// De proxy dwingt het schema niet af → valideren en begrenzen.

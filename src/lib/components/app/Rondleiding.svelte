@@ -24,6 +24,7 @@
 	const SECTIE_SUBS: { label: string; sub: string }[] = [
 		{ label: 'Overzicht', sub: '' },
 		{ label: 'Intake', sub: '/intake' },
+		{ label: 'Positionering', sub: '/positionering' },
 		{ label: 'Trigger Map', sub: '/triggermap' },
 		{ label: 'Testruimte', sub: '/testruimte' },
 		{ label: 'Testbord', sub: '/testbord' },

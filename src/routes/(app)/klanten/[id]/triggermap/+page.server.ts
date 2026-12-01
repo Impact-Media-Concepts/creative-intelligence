@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { bouwIntakeTekst, genereerTriggerMap } from '$lib/server/trigger-map-generator';
 import { genereerInvalshoekScores } from '$lib/server/scoring-ai';
+import { leesCommunicatieContext } from '$lib/server/positionering-ai';
 import { CLAUDE_MODEL } from '$lib/server/claude';
 import { BRON1_DREMPEL } from '$lib/intake-vragen';
 import { heeftInhoud } from '$lib/progress';
@@ -58,7 +59,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const intakeTekst = bouwIntakeTekst({
+		const basisTekst = bouwIntakeTekst({
 			bron1: b1.data ?? [],
 			bron2: b2.data ?? [],
 			bron3: b3.data ?? [],
@@ -66,6 +67,13 @@ export const actions: Actions = {
 			bron5: b5.data ?? null,
 			bron6: b6.data ?? []
 		});
+
+		// Een vastgestelde communicatiebasis (positionering) gaat mee, zodat kansen en invalshoeken bij de
+		// gekozen positie aansluiten. Zonder vastgestelde basis verandert er niets.
+		const communicatie = await leesCommunicatieContext(supabase, id);
+		const intakeTekst = communicatie
+			? `${basisTekst}\n\n## POSITIONERING & COMMUNICATIEBASIS (vastgesteld door de strateeg; houd bij kansen en invalshoeken rekening met deze gekozen positie)\n${communicatie}`
+			: basisTekst;
 
 		try {
 			const res = await genereerTriggerMap(intakeTekst);

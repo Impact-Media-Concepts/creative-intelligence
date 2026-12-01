@@ -14,6 +14,8 @@ interface ConceptContext {
 }
 
 interface TriggerMapContext {
+	/** Vastgestelde communicatiebasis (positie, tone of voice, pijlers) als promptblok; leeg = geen. */
+	communicatie?: string;
 	pijnpunten?: string[];
 	wensen?: string[];
 	bezwaren?: string[];
@@ -163,6 +165,9 @@ export async function genereerBrief(concept: ConceptContext, tm: TriggerMapConte
 		'',
 		`## Formaat-instructie (VOLG DIT strikt)\n${formaatInstructie(concept.format)}`,
 		'',
+		tm.communicatie?.trim()
+			? `## Communicatiebasis (vastgesteld door de strateeg, volg toon en positie)\n${tm.communicatie.trim()}\n`
+			: '',
 		'## Trigger map (context)',
 		tm.pijnpunten?.length ? `Pijnpunten: ${tm.pijnpunten.join('; ')}` : '',
 		tm.wensen?.length ? `Wensen: ${tm.wensen.join('; ')}` : '',

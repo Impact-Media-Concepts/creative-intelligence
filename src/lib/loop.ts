@@ -49,7 +49,7 @@ export function bouwLoop(i: LoopInvoer): LoopStap[] {
 			sleutel: 'begrijpen',
 			nummer: 1,
 			naam: 'Begrijpen',
-			taak: 'Intake en trigger map: wat willen, vrezen en zeggen klanten?',
+			taak: 'Intake, positionering en trigger map: waar staan we, en wat willen, vrezen en zeggen klanten?',
 			stand: i.heeftTriggerMap
 				? meervoud(i.invalshoeken, 'invalshoek', 'invalshoeken')
 				: `Intake ${i.intakePct}% ingevuld`,
