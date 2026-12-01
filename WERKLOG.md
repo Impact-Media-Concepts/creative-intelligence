@@ -71,6 +71,14 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-01 — Intake per onderwerp (Klantgesprek en Interne interviews), geen enkele vraag geschrapt
+- **Aanleiding:** de intake was 5.300 px lang met 43 velden alleen voor het klantgesprek. Een uitgebreide intake blijft juist nodig (alles wat daarna komt is zo scherp als de data die erin gaat), dus de vragen blijven allemaal bestaan; het gaat om hoe je er doorheen loopt. NB: `BRON1_DREMPEL = 8` is het technische minimum waaronder de trigger map niet gegenereerd wordt, géén advies over de omvang van de intake; die drempel is ongewijzigd.
+- **Wat:** Bron 1 (Klantgesprek: 43 vragen in 7 onderwerpen) en Bron 2 (Interne interviews: 16 vragen in 4 onderwerpen) tonen nu één onderwerp tegelijk. Bovenaan een rij onderwerpen met voortgang per onderwerp ("Doelgroep 3/8", ✓ als het onderwerp af is), daaronder het gekozen onderwerp met zijn vragen, onderaan vorige/volgende (het laatste onderwerp eindigt met "Naar de interne interviews" resp. "Naar de concurrentie"). De pagina opent op het eerste onderwerp dat nog niet af is ("hier was je gebleven").
+- **Gedeeld:** één `snippet` (`onderwerpenBlok`) voor beide bronnen. Vragen, volgorde (uit `intake-vragen.ts`), opslaan (`AutoSaveField`), de herlaad na documentupload (`reseed`) en de "niet beschikbaar"-vink van Bron 2 zijn ongewijzigd. De overige bronnen (Concurrentie, Reviews, Eigen data, Overig) zijn niet aangeraakt.
+- **Bestand:** `src/routes/(app)/klanten/[id]/intake/+page.svelte`.
+- **Verificatie:** typecheck 0 errors, 0 waarschuwingen; de bron-tekst is gecontroleerd op beschadigde tekens (geen). **Nog niet gedaan:** live bekeken (lengte per onderwerp meten en doorlopen kan pas na deploy).
+- **Bewust nog niet:** volledigheidsmeter ("hoe voller, hoe scherper"), documentupload prominenter, en de andere bronnen lichter maken; dat zijn aparte vervolgstappen.
+
 ### 2026-12-01 — Positionering in drie stappen (één ding tegelijk)
 - **Aanleiding:** de pagina was 3.942 px lang met 37 invoervelden: kaart, assen, zeven bewijsvelden, positie en de hele communicatiebasis onder elkaar. Voor collega's te veel in één keer.
 - **Nu drie stappen met een stappenbalk (klikbaar zodra de vorige klaar is):**

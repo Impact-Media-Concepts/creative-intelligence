@@ -56,6 +56,44 @@
 
 	let actief = $state<'bron1' | 'bron2' | 'bron3' | 'bron4' | 'bron5' | 'bron6'>('bron1');
 
+	// ---- Onderwerpen: de vragen van Bron 1 en 2 één onderwerp tegelijk ----
+	// Er verdwijnt geen vraag: dit is alleen de weergave. De volgorde blijft die van intake-vragen.ts.
+	interface Onderwerp {
+		naam: string;
+		vragen: typeof BRON1_VRAGEN;
+	}
+	function perOnderwerp(vragen: typeof BRON1_VRAGEN): Onderwerp[] {
+		const uit: Onderwerp[] = [];
+		for (const v of vragen) {
+			const naam = v.categorie ?? 'Overig';
+			const laatste = uit[uit.length - 1];
+			if (laatste && laatste.naam === naam) laatste.vragen.push(v);
+			else uit.push({ naam, vragen: [v] });
+		}
+		return uit;
+	}
+	const B1_ONDERWERPEN = perOnderwerp(BRON1_VRAGEN);
+	const B2_ONDERWERPEN = perOnderwerp(BRON2_VRAGEN);
+	const ingevuld = (o: Onderwerp, antw: Record<number, string>) =>
+		o.vragen.filter((v) => heeftInhoud(antw[v.nummer])).length;
+	/** Het eerste onderwerp dat nog niet af is ("hier was je gebleven"); anders het eerste. */
+	function eersteOnvolledig(lijst: Onderwerp[], antw: Record<number, string>): number {
+		const i = lijst.findIndex((o) => ingevuld(o, antw) < o.vragen.length);
+		return i === -1 ? 0 : i;
+	}
+	// svelte-ignore state_referenced_locally
+	let onderwerp1 = $state(eersteOnvolledig(B1_ONDERWERPEN, bron1Antw));
+	// svelte-ignore state_referenced_locally
+	let onderwerp2 = $state(eersteOnvolledig(B2_ONDERWERPEN, bron2Antw));
+	function kiesOnderwerp1(i: number) {
+		onderwerp1 = i;
+		window.scrollTo({ top: 0, behavior: 'smooth' });
+	}
+	function kiesOnderwerp2(i: number) {
+		onderwerp2 = i;
+		window.scrollTo({ top: 0, behavior: 'smooth' });
+	}
+
 	// ---- live voortgang ----
 	let progress = $derived(
 		berekenIntakeProgress({
@@ -640,6 +678,80 @@
 	}
 </script>
 
+<!-- Eén onderwerp tegelijk: rij met voortgang per onderwerp, de vragen van het gekozen onderwerp en vorige/volgende -->
+{#snippet onderwerpenBlok(
+	lijst: Onderwerp[],
+	antw: Record<number, string>,
+	huidig: number,
+	kies: (i: number) => void,
+	bewaar: (nummer: number, waarde: string) => Promise<unknown>,
+	prefix: string,
+	volgendeLabel: string,
+	naVolgende: () => void
+)}
+	{@const o = lijst[huidig] ?? lijst[0]}
+	<div class="flex flex-wrap gap-2" aria-label="Onderwerpen">
+		{#each lijst as ond, i (ond.naam)}
+			{@const n = ingevuld(ond, antw)}
+			<button
+				type="button"
+				onclick={() => kies(i)}
+				aria-current={i === huidig ? 'step' : undefined}
+				class={cn(
+					'flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors',
+					i === huidig ? 'border-brand-green bg-brand-mint/50 text-brand-green' : 'text-muted-foreground hover:bg-muted'
+				)}
+			>
+				{#if n === ond.vragen.length}<Check class="size-3.5 text-brand-green" strokeWidth={3} />{/if}
+				{ond.naam}
+				<span
+					class={cn(
+						'rounded-full px-1.5 py-0.5 text-[11px]',
+						n === ond.vragen.length ? 'bg-brand-lime/30 text-brand-green' : 'bg-muted text-muted-foreground'
+					)}
+				>
+					{n}/{ond.vragen.length}
+				</span>
+			</button>
+		{/each}
+	</div>
+
+	<div class="mt-6 space-y-5">
+		<div>
+			<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+				Onderwerp {lijst.indexOf(o) + 1} van {lijst.length}
+			</p>
+			<h3 class="font-display text-xl font-bold text-brand-green">{o.naam}</h3>
+		</div>
+		{#key reseed}
+			{#each o.vragen as v (v.nummer)}
+				<div class="space-y-2">
+					<Label for={`${prefix}-${v.nummer}`}>{v.tekst}</Label>
+					<AutoSaveField
+						id={`${prefix}-${v.nummer}`}
+						value={antw[v.nummer] ?? ''}
+						onsave={(w) => bewaar(v.nummer, w)}
+						placeholder="Antwoord…"
+					/>
+				</div>
+			{/each}
+		{/key}
+	</div>
+
+	<div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+		{#if huidig > 0}
+			<Button variant="outline" onclick={() => kies(huidig - 1)}>← {lijst[huidig - 1].naam}</Button>
+		{:else}
+			<span></span>
+		{/if}
+		{#if huidig < lijst.length - 1}
+			<Button onclick={() => kies(huidig + 1)}>{lijst[huidig + 1].naam} →</Button>
+		{:else}
+			<Button onclick={naVolgende}>{volgendeLabel} →</Button>
+		{/if}
+	</div>
+{/snippet}
+
 <!-- Auto-save statusbalk -->
 <div class="mb-4 flex items-center justify-between gap-4">
 	<p class="text-sm text-muted-foreground">
@@ -715,26 +827,19 @@
 <div class="mt-6">
 	<!-- ============ BRON 1 ============ -->
 	{#if actief === 'bron1'}
-		<div class="space-y-6">
-			{#key reseed}
-				{#each BRON1_VRAGEN as v, i (v.nummer)}
-					{#if i === 0 || BRON1_VRAGEN[i - 1].categorie !== v.categorie}
-						<h3 class="border-b pb-1 text-sm font-semibold uppercase tracking-wide text-brand-green">
-							{v.categorie}
-						</h3>
-					{/if}
-					<div class="space-y-2">
-						<Label for={`b1-${v.nummer}`}>{v.tekst}</Label>
-						<AutoSaveField
-							id={`b1-${v.nummer}`}
-							value={bron1Antw[v.nummer] ?? ''}
-							onsave={(w) => bewaarBron1(v.nummer, w)}
-							placeholder="Antwoord…"
-						/>
-					</div>
-				{/each}
-			{/key}
-		</div>
+		{@render onderwerpenBlok(
+			B1_ONDERWERPEN,
+			bron1Antw,
+			onderwerp1,
+			kiesOnderwerp1,
+			bewaarBron1,
+			'b1',
+			'Naar de interne interviews',
+			() => {
+				actief = 'bron2';
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+			}
+		)}
 	{/if}
 
 	<!-- ============ BRON 2 ============ -->
@@ -757,24 +862,19 @@
 					Deze bron is gemarkeerd als niet beschikbaar en telt als afgehandeld.
 				</p>
 			{:else}
-				{#key reseed}
-					{#each BRON2_VRAGEN as v, i (v.nummer)}
-						{#if i === 0 || BRON2_VRAGEN[i - 1].categorie !== v.categorie}
-							<h3 class="border-b pb-1 text-sm font-semibold uppercase tracking-wide text-brand-green">
-								{v.categorie}
-							</h3>
-						{/if}
-						<div class="space-y-2">
-							<Label for={`b2-${v.nummer}`}>{v.tekst}</Label>
-							<AutoSaveField
-								id={`b2-${v.nummer}`}
-								value={bron2Antw[v.nummer] ?? ''}
-								onsave={(w) => bewaarBron2(v.nummer, w)}
-								placeholder="Antwoord…"
-							/>
-						</div>
-					{/each}
-				{/key}
+				{@render onderwerpenBlok(
+					B2_ONDERWERPEN,
+					bron2Antw,
+					onderwerp2,
+					kiesOnderwerp2,
+					bewaarBron2,
+					'b2',
+					'Naar de concurrentie',
+					() => {
+						actief = 'bron3';
+						window.scrollTo({ top: 0, behavior: 'smooth' });
+					}
+				)}
 			{/if}
 		</div>
 	{/if}
