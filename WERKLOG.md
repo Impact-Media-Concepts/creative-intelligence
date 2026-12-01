@@ -71,6 +71,16 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-01 — Positionering in drie stappen (één ding tegelijk)
+- **Aanleiding:** de pagina was 3.942 px lang met 37 invoervelden: kaart, assen, zeven bewijsvelden, positie en de hele communicatiebasis onder elkaar. Voor collega's te veel in één keer.
+- **Nu drie stappen met een stappenbalk (klikbaar zodra de vorige klaar is):**
+  1. **Plaatsen:** alleen de kaart, met de punten sleepbaar. Rechts per punt een inklapbaar bewijsveld (naam + zekerheid zichtbaar, bewijs na een klik) en de assen ingeklapt ("Aanpassen of wisselen", met de alternatieve assen en "Opnieuw plaatsen"). De witte ruimte is hier nog verborgen zodat je eerst alleen de plaatsing controleert.
+  2. **Positie kiezen:** dezelfde kaart, nu met de sleepbare ellips (de punten staan vast), de toelichting en de grootte-schuiven. Heeft de AI geen positie voorgesteld, dan zet "Positie neerzetten" er een neer.
+  3. **Communicatie:** een samenvatting van de gekozen positie met "Wijzig", de kern altijd zichtbaar (positie in één zin, belofte, doelgroepinzicht) en de rest in vijf inklapbare blokken met een voorvertoning van wat erin staat (pijlers, tone of voice, woordkeuze, bewijspunten en pay-off, Touch/Tell/Sell). Vaststellen en opnieuw schrijven staan in de kop.
+- **Gedrag:** wie al een communicatiebasis heeft komt op stap 3 binnen, anders op stap 1; na (opnieuw) plaatsen ga je terug naar stap 1 om de nieuwe plaatsing te controleren. De AI-aanroepen, het slepen en het opslaan zijn ongewijzigd (die werkten live). De kaart is nu één herbruikbaar `snippet` voor stap 1 en 2. De twee tour-annotaties zijn vervangen door één bij de stappenbalk.
+- **Bestand:** `src/routes/(app)/klanten/[id]/positionering/+page.svelte` (herschreven; oude versie niet bewaard in de repo, wel in git-geschiedenis).
+- **Verificatie:** typecheck 0 errors, 0 waarschuwingen. **Nog niet gedaan:** live bekeken (slepen per stap, overgangen en de lengte per stap meten kan pas na deploy).
+
 ### 2026-12-01 — Zijbalk teruggebracht tot de vijf loop-stappen + groep "Geavanceerd"
 - **Aanleiding:** de tool oogt groot en druk voor collega's. De zijbalk toonde 8 genummerde stappen, terwijl het loop-bord op het overzicht er 5 toont: twee modellen van dezelfde loop. Gemeten op de testklant (17 concepten): de herontworpen pagina's zijn rustig (Overzicht 1.068 px, Trigger Map 1.081 px, Creatie 1.341 px); de zwaarste zijn Intake (5.300 px, 43 velden voor alleen het klantgesprek), Positionering (3.942 px), Testbord (3.200 px, 89 velden) en de Matrix-tabel (204 invoervelden, 76 knoppen).
 - **Zijbalk:** Overzicht, daarna dezelfde vijf stappen met dezelfde nummers als het loop-bord: 1 Begrijpen · 2 Bepalen · 3 Maken · 4 Testen · 5 Leren. Begrijpen bundelt Intake, Positionering en Trigger Map; die subpagina's verschijnen alleen onder Begrijpen als je erin zit. Storyboard en Briefing-pakket tellen mee bij Maken. De ✓-logica telt nu vijf stappen (`FASE_NAAR_STAP`: intake 0, trigger_map 0, matrix 2, sprint 3).

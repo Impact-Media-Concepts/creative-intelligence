@@ -4,6 +4,8 @@
 	import { postJSON } from '$lib/saver.svelte';
 	import { LAGEN, type Communicatie, type Positionering, type Punt } from '$lib/positionering';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -23,6 +25,24 @@
 
 	let fout = $state<string | null>(null);
 	let bezig = $state<string | null>(null);
+
+	// --- Stappen: Plaatsen → Positie kiezen → Communicatie ---------------------
+	type Stap = 1 | 2 | 3;
+	const STAPPEN: Array<{ nr: Stap; label: string; hint: string }> = [
+		{ nr: 1, label: 'Plaatsen', hint: 'Waar staan klant en concurrenten?' },
+		{ nr: 2, label: 'Positie kiezen', hint: 'Welke plek neem je in?' },
+		{ nr: 3, label: 'Communicatie', hint: 'Wat betekent dat voor de advertenties?' }
+	];
+	// Wie al een communicatiebasis heeft, komt op stap 3 binnen; anders begint het bij het plaatsen.
+	// svelte-ignore state_referenced_locally
+	let stap = $state<Stap>(data.positionering?.communicatie ? 3 : 1);
+	const kanNaar = (nr: Stap) => (nr === 1 ? !!p?.assen : !!p?.assen && !!p?.positie);
+	function gaNaar(nr: Stap) {
+		if (!kanNaar(nr)) return;
+		stap = nr;
+		window.scrollTo({ top: 0, behavior: 'smooth' });
+	}
+	const stapKlaar = (nr: Stap) => (nr === 3 ? p?.status === 'vastgesteld' : stap > nr);
 
 	function leesFout(e: unknown): string {
 		const ruw = e instanceof Error ? e.message : 'Er ging iets mis';
@@ -68,7 +88,16 @@
 				{ taak: 'Positioneringsmatrix maken', ververs: true }
 			);
 			if (res.positionering) p = res.positionering;
+			// Een nieuwe plaatsing moet je eerst controleren.
+			stap = 1;
 		});
+	}
+
+	/** Zet een beginpositie neer als de AI er geen voorstelde, zodat je hem kunt slepen. */
+	async function zetPositie() {
+		if (!p) return;
+		p.positie = { x: 0, y: 0, rx: 0.3, ry: 0.2, uitleg: '' };
+		await bewaar({ type: 'positie_opslaan', positie: $state.snapshot(p.positie) });
 	}
 
 	// --- Matrix tekenen -------------------------------------------------------
@@ -174,6 +203,7 @@
 	}
 
 	const naarRegels = (s: string) => s.split('\n').map((r) => r.trim()).filter(Boolean);
+	const kort = (s: string, max = 150) => (s.length > max ? s.slice(0, max).trimEnd() + '…' : s);
 	const veld =
 		'w-full rounded-xl border bg-background px-3 py-2 text-sm text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';
 	const kaart = 'rounded-[22px] border bg-card p-5';
@@ -183,16 +213,103 @@
 		'inline-flex items-center gap-2 rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00432E] disabled:cursor-not-allowed disabled:opacity-50';
 	const knopRand =
 		'inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[13px] font-semibold text-brand-green transition-colors hover:bg-brand-mint/50 disabled:opacity-50';
+	const blokKop =
+		'flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden';
 </script>
 
-<div class="space-y-7 pb-16">
+{#snippet kaartSvg()}
+	{#if p?.assen}
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<svg
+			bind:this={svgEl}
+			viewBox="0 0 {VW} {VH}"
+			class="h-auto w-full select-none rounded-2xl"
+			style="background:var(--background); touch-action:none"
+			role="img"
+			aria-label="Positioneringsmatrix"
+			onpointermove={beweeg}
+			onpointerup={eindeSleep}
+			onpointercancel={eindeSleep}
+		>
+			<!-- Assen en kader -->
+			<line x1={CX - HW} y1={CY} x2={CX + HW} y2={CY} style="stroke:var(--border)" stroke-width="2" />
+			<line x1={CX} y1={CY - HH} x2={CX} y2={CY + HH} style="stroke:var(--border)" stroke-width="2" />
+			<rect x={CX - HW} y={CY - HH} width={2 * HW} height={2 * HH} rx="14" fill="none" style="stroke:var(--border)" stroke-width="1.5" />
+			<g style="fill:var(--muted-foreground); font-size:14px; font-weight:600">
+				<!-- Horizontale uiteinden: buiten het kader, verticaal gecentreerd op de as -->
+				<text text-anchor="end" y={CY + 5 - (regels(p.assen.x.links).length - 1) * 8}>
+					{#each regels(p.assen.x.links) as r, i (i)}<tspan x={CX - HW - 10} dy={i === 0 ? 0 : 16}>{r}</tspan>{/each}
+				</text>
+				<text text-anchor="start" y={CY + 5 - (regels(p.assen.x.rechts).length - 1) * 8}>
+					{#each regels(p.assen.x.rechts) as r, i (i)}<tspan x={CX + HW + 10} dy={i === 0 ? 0 : 16}>{r}</tspan>{/each}
+				</text>
+				<!-- Verticale uiteinden: boven en onder het kader -->
+				<text x={CX} y={CY - HH - 12} text-anchor="middle">{p.assen.y.boven}</text>
+				<text x={CX} y={CY + HH + 24} text-anchor="middle">{p.assen.y.onder}</text>
+			</g>
+
+			<!-- Witte ruimte: pas zichtbaar (en sleepbaar) in stap 2 en 3 -->
+			{#if p.positie && stap >= 2}
+				<!-- svelte-ignore a11y_no_static_element_interactions -->
+				<ellipse
+					cx={px(p.positie.x)}
+					cy={py(p.positie.y)}
+					rx={p.positie.rx * HW}
+					ry={p.positie.ry * HH}
+					style="fill:var(--brand-lime); fill-opacity:0.22; stroke:var(--brand-green); cursor:{stap === 2 ? (sleep?.soort === 'positie' ? 'grabbing' : 'grab') : 'default'}"
+					stroke-width="3"
+					stroke-dasharray="9 6"
+					onpointerdown={stap === 2 ? (e) => startSleep(e, 'positie') : undefined}
+				/>
+				<text
+					x={px(p.positie.x)}
+					y={py(p.positie.y) + 4}
+					text-anchor="middle"
+					style="fill:var(--brand-green); font-size:12px; font-weight:700; pointer-events:none"
+				>Gekozen positie</text>
+			{/if}
+
+			<!-- Punten: sleepbaar in stap 1 -->
+			{#each p.punten as pt (pt.id)}
+				{@const l = labelPositie(pt)}
+				<!-- svelte-ignore a11y_no_static_element_interactions -->
+				<g
+					style="cursor:{stap === 1 ? (sleep?.id === pt.id ? 'grabbing' : 'grab') : 'default'}"
+					onpointerdown={stap === 1 ? (e) => startSleep(e, 'punt', pt.id) : undefined}
+				>
+					<circle
+						cx={px(pt.x)}
+						cy={py(pt.y)}
+						r={pt.type === 'klant' ? 10 : 7}
+						style="fill:{pt.type === 'klant' ? 'var(--brand-green)' : 'var(--foreground)'}; fill-opacity:{pt.type === 'klant' ? 1 : 0.72}; stroke:var(--card)"
+						stroke-width="2"
+					/>
+					{#if pt.zekerheid === 'Laag'}
+						<circle cx={px(pt.x)} cy={py(pt.y)} r={pt.type === 'klant' ? 15 : 12} fill="none" style="stroke:var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="3 3" />
+					{/if}
+					<text
+						x={px(pt.x) + l.dx}
+						y={py(pt.y) + 4}
+						text-anchor={l.anker}
+						style="fill:var(--foreground); font-size:{pt.type === 'klant' ? 14 : 13}px; font-weight:{pt.type === 'klant' ? 700 : 600}; paint-order:stroke; stroke:var(--background); stroke-width:4px; pointer-events:none"
+					>{pt.naam}</text>
+				</g>
+			{/each}
+		</svg>
+		<p class="text-[12px] text-muted-foreground">
+			Gestippelde ring = de AI weet dit maar half. Horizontaal: <strong>{p.assen.x.naam || 'as 1'}</strong> · verticaal:
+			<strong>{p.assen.y.naam || 'as 2'}</strong>.
+		</p>
+	{/if}
+{/snippet}
+
+<div class="space-y-6 pb-16">
 	<header>
 		<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Begrijpen</p>
 		<h1 class="font-display text-3xl font-bold text-brand-green">Positionering</h1>
 		<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
 			Waar staat {client.naam} ten opzichte van de concurrenten, en welke plek kies je? Daaruit volgt de
-			communicatiebasis waar alle advertenties op rusten. De AI doet een voorstel op basis van de intake; jij
-			controleert het bewijs en sleept waar het niet klopt.
+			communicatiebasis waar alle advertenties op rusten.
 		</p>
 	</header>
 
@@ -234,258 +351,260 @@
 			{/if}
 		</div>
 	{:else}
-		<!-- De matrix -->
-		<section
-			class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]"
+		<!-- Stappenbalk -->
+		<ol
+			class="grid gap-2 sm:grid-cols-3"
 			data-tour-order="1"
-			data-tour-title="Positioneringsmatrix"
-			data-tour-text="De klant en de concurrenten op twee assen, met de lege plek (groene ellips) als kans om een eigen positie te kiezen. De AI plaatst op basis van de intake en zet bij elk punt het bewijs; jij sleept punten en de ellips waar het niet klopt."
+			data-tour-title="Positionering in drie stappen"
+			data-tour-text="Eerst plaats je klant en concurrenten op een kaart met twee assen (de AI doet een voorstel, jij controleert het bewijs), dan kies je de lege plek die je wilt innemen, en daaruit volgt de communicatiebasis: positie in één zin, tone of voice, pijlers en een taak per laag. Stel de basis vast om hem mee te geven aan trigger map, briefs, scripts en advertentieteksten."
 		>
-			<div class={cn(kaart, 'space-y-3')}>
-				<div class="flex flex-wrap items-center justify-between gap-2">
-					<h2 class={koptekst}>Waar staan we, en waar is ruimte?</h2>
-					<span class="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground"><Move class="size-3.5" /> Sleep punten en de ellips</span>
+			{#each STAPPEN as s (s.nr)}
+				<li>
+					<button
+						type="button"
+						class={cn(
+							'flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+							stap === s.nr ? 'border-brand-green bg-brand-mint/50' : 'bg-card hover:bg-brand-mint/30'
+						)}
+						onclick={() => gaNaar(s.nr)}
+						disabled={!kanNaar(s.nr)}
+						aria-current={stap === s.nr ? 'step' : undefined}
+					>
+						<span
+							class={cn(
+								'flex size-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold',
+								stapKlaar(s.nr) ? 'bg-brand-green text-white' : stap === s.nr ? 'bg-brand-lime text-brand-green' : 'bg-muted text-muted-foreground'
+							)}
+						>
+							{#if stapKlaar(s.nr)}<Check class="size-4" strokeWidth={3} />{:else}{s.nr}{/if}
+						</span>
+						<span class="min-w-0">
+							<span class="block text-[14px] font-semibold text-brand-green">{s.label}</span>
+							<span class="block truncate text-[12px] text-muted-foreground">{s.hint}</span>
+						</span>
+					</button>
+				</li>
+			{/each}
+		</ol>
+
+		<!-- ============ STAP 1: PLAATSEN ============ -->
+		{#if stap === 1}
+			<section class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+				<div class={cn(kaart, 'space-y-3')}>
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<h2 class={koptekst}>Staan ze op de goede plek?</h2>
+						<span class="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground"><Move class="size-3.5" /> Sleep een punt dat niet klopt</span>
+					</div>
+					{@render kaartSvg()}
 				</div>
 
-				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-				<svg
-					bind:this={svgEl}
-					viewBox="0 0 {VW} {VH}"
-					class="h-auto w-full select-none rounded-2xl"
-					style="background:var(--background); touch-action:none"
-					role="img"
-					aria-label="Positioneringsmatrix"
-					onpointermove={beweeg}
-					onpointerup={eindeSleep}
-					onpointercancel={eindeSleep}
-				>
-					<!-- Assen -->
-					<line x1={CX - HW} y1={CY} x2={CX + HW} y2={CY} style="stroke:var(--border)" stroke-width="2" />
-					<line x1={CX} y1={CY - HH} x2={CX} y2={CY + HH} style="stroke:var(--border)" stroke-width="2" />
-					<rect x={CX - HW} y={CY - HH} width={2 * HW} height={2 * HH} rx="14" fill="none" style="stroke:var(--border)" stroke-width="1.5" />
-					<g style="fill:var(--muted-foreground); font-size:14px; font-weight:600">
-						<!-- Horizontale uiteinden: buiten het kader, verticaal gecentreerd op de as -->
-						<text text-anchor="end" y={CY + 5 - (regels(p.assen.x.links).length - 1) * 8}>
-							{#each regels(p.assen.x.links) as r, i (i)}<tspan x={CX - HW - 10} dy={i === 0 ? 0 : 16}>{r}</tspan>{/each}
-						</text>
-						<text text-anchor="start" y={CY + 5 - (regels(p.assen.x.rechts).length - 1) * 8}>
-							{#each regels(p.assen.x.rechts) as r, i (i)}<tspan x={CX + HW + 10} dy={i === 0 ? 0 : 16}>{r}</tspan>{/each}
-						</text>
-						<!-- Verticale uiteinden: boven en onder het kader -->
-						<text x={CX} y={CY - HH - 12} text-anchor="middle">{p.assen.y.boven}</text>
-						<text x={CX} y={CY + HH + 24} text-anchor="middle">{p.assen.y.onder}</text>
-					</g>
-
-					<!-- Witte ruimte (sleepbaar) -->
-					{#if p.positie}
-						<!-- svelte-ignore a11y_no_static_element_interactions -->
-						<ellipse
-							cx={px(p.positie.x)}
-							cy={py(p.positie.y)}
-							rx={p.positie.rx * HW}
-							ry={p.positie.ry * HH}
-							style="fill:var(--brand-lime); fill-opacity:0.22; stroke:var(--brand-green); cursor:{sleep?.soort === 'positie' ? 'grabbing' : 'grab'}"
-							stroke-width="3"
-							stroke-dasharray="9 6"
-							onpointerdown={(e) => startSleep(e, 'positie')}
-						/>
-						<text
-							x={px(p.positie.x)}
-							y={py(p.positie.y) + 4}
-							text-anchor="middle"
-							style="fill:var(--brand-green); font-size:12px; font-weight:700; pointer-events:none"
-						>Gekozen positie</text>
-					{/if}
-
-					<!-- Punten -->
-					{#each p.punten as pt (pt.id)}
-						{@const l = labelPositie(pt)}
-						<!-- svelte-ignore a11y_no_static_element_interactions -->
-						<g
-							style="cursor:{sleep?.id === pt.id ? 'grabbing' : 'grab'}"
-							onpointerdown={(e) => startSleep(e, 'punt', pt.id)}
-						>
-							<circle
-								cx={px(pt.x)}
-								cy={py(pt.y)}
-								r={pt.type === 'klant' ? 10 : 7}
-								style="fill:{pt.type === 'klant' ? 'var(--brand-green)' : 'var(--foreground)'}; fill-opacity:{pt.type === 'klant' ? 1 : 0.72}; stroke:var(--card)"
-								stroke-width="2"
-							/>
-							{#if pt.zekerheid === 'Laag'}
-								<circle cx={px(pt.x)} cy={py(pt.y)} r={pt.type === 'klant' ? 15 : 12} fill="none" style="stroke:var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="3 3" />
-							{/if}
-							<text
-								x={px(pt.x) + l.dx}
-								y={py(pt.y) + 4}
-								text-anchor={l.anker}
-								style="fill:var(--foreground); font-size:{pt.type === 'klant' ? 14 : 13}px; font-weight:{pt.type === 'klant' ? 700 : 600}; paint-order:stroke; stroke:var(--background); stroke-width:4px; pointer-events:none"
-							>{pt.naam}</text>
-						</g>
-					{/each}
-				</svg>
-
-				<p class="text-[12px] text-muted-foreground">
-					Gestippelde ring = de AI weet dit maar half. Horizontaal: <strong>{p.assen.x.naam || 'as 1'}</strong> · verticaal:
-					<strong>{p.assen.y.naam || 'as 2'}</strong>.
-				</p>
-			</div>
-
-			<!-- Zijpaneel: assen, punten -->
-			<div class="space-y-4">
-				<div class={cn(kaart, 'space-y-3')}>
-					<p class={klein}>Assen</p>
-					<div class="grid grid-cols-2 gap-2 text-[12px]">
-						<label class="col-span-2 flex flex-col gap-1 text-muted-foreground">Horizontale as
-							<input class={veld} bind:value={p.assen.x.naam} onchange={bewaarAssen} /></label>
-						<label class="flex flex-col gap-1 text-muted-foreground">Links
-							<input class={veld} bind:value={p.assen.x.links} onchange={bewaarAssen} /></label>
-						<label class="flex flex-col gap-1 text-muted-foreground">Rechts
-							<input class={veld} bind:value={p.assen.x.rechts} onchange={bewaarAssen} /></label>
-						<label class="col-span-2 flex flex-col gap-1 text-muted-foreground">Verticale as
-							<input class={veld} bind:value={p.assen.y.naam} onchange={bewaarAssen} /></label>
-						<label class="flex flex-col gap-1 text-muted-foreground">Onder
-							<input class={veld} bind:value={p.assen.y.onder} onchange={bewaarAssen} /></label>
-						<label class="flex flex-col gap-1 text-muted-foreground">Boven
-							<input class={veld} bind:value={p.assen.y.boven} onchange={bewaarAssen} /></label>
-					</div>
-					{#if p.assen.waarom}<p class="text-[12.5px] text-muted-foreground">{p.assen.waarom}</p>{/if}
-
-					{#if p.alternatieven.length}
-						<p class={cn(klein, 'pt-1')}>Andere assen proberen</p>
+				<div class="space-y-4">
+					<div class={cn(kaart, 'space-y-2')}>
+						<p class={klein}>Punten en bewijs</p>
+						<p class="text-[12.5px] text-muted-foreground">Klik een punt open om te lezen waarom de AI het daar zette, en pas het aan als dat niet klopt.</p>
 						<div class="space-y-1.5">
-							{#each p.alternatieven as alt, i (i)}
-								<button
-									type="button"
-									class="w-full rounded-xl border px-3 py-2 text-left text-[12.5px] transition-colors hover:bg-brand-mint/50 disabled:opacity-50"
-									disabled={bezig !== null}
-									onclick={() => maakMatrix(i)}
-									title={alt.waarom}
-								>
-									<span class="font-semibold text-brand-green">{alt.x.links} ↔ {alt.x.rechts}</span>
-									<span class="text-muted-foreground"> × </span>
-									<span class="font-semibold text-brand-green">{alt.y.onder} ↔ {alt.y.boven}</span>
-								</button>
+							{#each p.punten as pt (pt.id)}
+								<details class="group rounded-xl border px-3 py-2">
+									<summary class="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+										<span class={cn('size-2.5 shrink-0 rounded-full', pt.type === 'klant' ? 'bg-brand-green' : 'bg-foreground/70')}></span>
+										<span class="text-[13px] font-semibold">{pt.naam}{pt.type === 'klant' ? ' (klant)' : ''}</span>
+										<span class={cn('ml-auto rounded-full px-2 py-0.5 text-[10.5px] font-semibold', ZEKER_KLEUR[pt.zekerheid])}>{pt.zekerheid}</span>
+										<ChevronRight class="size-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+									</summary>
+									<textarea
+										class={cn(veld, 'mt-2 min-h-[64px] text-[12.5px]')}
+										rows="3"
+										bind:value={pt.bewijs}
+										onchange={bewaarPunten}
+										placeholder="Waarom staat dit punt hier?"
+									></textarea>
+								</details>
 							{/each}
 						</div>
-					{/if}
-					<button type="button" class={knopRand} onclick={() => maakMatrix()} disabled={bezig !== null}>
-						{#if bezig === 'matrix'}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Opnieuw plaatsen{/if}
-					</button>
-				</div>
-
-				<div class={cn(kaart, 'space-y-3')}>
-					<p class={klein}>Punten en bewijs</p>
-					<ul class="space-y-3">
-						{#each p.punten as pt (pt.id)}
-							<li class="space-y-1">
-								<div class="flex items-center gap-2">
-									<span class={cn('size-2.5 shrink-0 rounded-full', pt.type === 'klant' ? 'bg-brand-green' : 'bg-foreground/70')}></span>
-									<span class="text-[13px] font-semibold">{pt.naam}{pt.type === 'klant' ? ' (klant)' : ''}</span>
-									<span class={cn('ml-auto rounded-full px-2 py-0.5 text-[10.5px] font-semibold', ZEKER_KLEUR[pt.zekerheid])}>{pt.zekerheid}</span>
-								</div>
-								<textarea
-									class={cn(veld, 'min-h-[52px] text-[12.5px]')}
-									rows="2"
-									bind:value={pt.bewijs}
-									onchange={bewaarPunten}
-									placeholder="Waarom staat dit punt hier?"
-								></textarea>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			</div>
-		</section>
-
-		<!-- Gekozen positie -->
-		{#if p.positie}
-			<section class={cn(kaart, 'space-y-3')}>
-				<h2 class={koptekst}>De positie die je kiest</h2>
-				<p class="text-sm text-muted-foreground">
-					De AI stelde deze lege plek voor. Sleep de ellips naar de plek die je wilt innemen en pas hieronder de grootte en de toelichting aan.
-				</p>
-				<div class="grid gap-4 md:grid-cols-[1fr_220px]">
-					<label class="flex flex-col gap-1 text-[12px] text-muted-foreground">Waarom is deze plek kansrijk, en wat moet de klant laten zien?
-						<textarea class={cn(veld, 'min-h-[84px]')} rows="3" bind:value={p.positie.uitleg} onchange={bewaarPositie}></textarea>
-					</label>
-					<div class="space-y-2 text-[12px] text-muted-foreground">
-						<label class="flex flex-col gap-1">Breedte
-							<input type="range" min="0.1" max="0.6" step="0.02" bind:value={p.positie.rx} onchange={bewaarPositie} class="accent-[var(--brand-green)]" />
-						</label>
-						<label class="flex flex-col gap-1">Hoogte
-							<input type="range" min="0.1" max="0.6" step="0.02" bind:value={p.positie.ry} onchange={bewaarPositie} class="accent-[var(--brand-green)]" />
-						</label>
 					</div>
+
+					<details class={cn(kaart, 'group p-0')}>
+						<summary class={blokKop}>
+							<span class="min-w-0 flex-1">
+								<span class={klein}>Assen</span>
+								<span class="block truncate text-[13px] font-semibold text-brand-green">{p.assen.x.naam} × {p.assen.y.naam}</span>
+							</span>
+							<span class="text-[12px] font-semibold text-brand-green">Aanpassen of wisselen</span>
+							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+						</summary>
+						<div class="space-y-3 border-t px-5 pb-5 pt-4">
+							<div class="grid grid-cols-2 gap-2 text-[12px]">
+								<label class="col-span-2 flex flex-col gap-1 text-muted-foreground">Horizontale as
+									<input class={veld} bind:value={p.assen.x.naam} onchange={bewaarAssen} /></label>
+								<label class="flex flex-col gap-1 text-muted-foreground">Links
+									<input class={veld} bind:value={p.assen.x.links} onchange={bewaarAssen} /></label>
+								<label class="flex flex-col gap-1 text-muted-foreground">Rechts
+									<input class={veld} bind:value={p.assen.x.rechts} onchange={bewaarAssen} /></label>
+								<label class="col-span-2 flex flex-col gap-1 text-muted-foreground">Verticale as
+									<input class={veld} bind:value={p.assen.y.naam} onchange={bewaarAssen} /></label>
+								<label class="flex flex-col gap-1 text-muted-foreground">Onder
+									<input class={veld} bind:value={p.assen.y.onder} onchange={bewaarAssen} /></label>
+								<label class="flex flex-col gap-1 text-muted-foreground">Boven
+									<input class={veld} bind:value={p.assen.y.boven} onchange={bewaarAssen} /></label>
+							</div>
+							{#if p.assen.waarom}<p class="text-[12.5px] text-muted-foreground">{p.assen.waarom}</p>{/if}
+
+							{#if p.alternatieven.length}
+								<p class={klein}>Andere assen proberen</p>
+								<div class="space-y-1.5">
+									{#each p.alternatieven as alt, i (i)}
+										<button
+											type="button"
+											class="w-full rounded-xl border px-3 py-2 text-left text-[12.5px] transition-colors hover:bg-brand-mint/50 disabled:opacity-50"
+											disabled={bezig !== null}
+											onclick={() => maakMatrix(i)}
+											title={alt.waarom}
+										>
+											<span class="font-semibold text-brand-green">{alt.x.links} ↔ {alt.x.rechts}</span>
+											<span class="text-muted-foreground"> × </span>
+											<span class="font-semibold text-brand-green">{alt.y.onder} ↔ {alt.y.boven}</span>
+										</button>
+									{/each}
+								</div>
+							{/if}
+							<button type="button" class={knopRand} onclick={() => maakMatrix()} disabled={bezig !== null}>
+								{#if bezig === 'matrix'}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Opnieuw plaatsen{/if}
+							</button>
+						</div>
+					</details>
 				</div>
 			</section>
 
-			<!-- Communicatiebasis -->
-			<section
-				class="space-y-4"
-				data-tour-order="2"
-				data-tour-title="Communicatiebasis"
-				data-tour-text="Uit de gekozen positie volgt waar alle communicatie op rust: positie in één zin, belofte, tone of voice, pijlers en een eigen taak per laag (Touch, Tell, Sell). Stel de basis vast om hem als context mee te geven aan trigger map, briefs, scripts en advertentieteksten."
-			>
-				<div class="flex flex-wrap items-end justify-between gap-3">
-					<div>
-						<h2 class="font-display text-2xl font-bold text-brand-green">Communicatiebasis</h2>
-						<p class="mt-0.5 max-w-2xl text-sm text-muted-foreground">
-							Het uitgangspunt voor alle advertenties van {client.naam}. Alles hieronder kun je aanpassen.
-						</p>
+			<div class="flex justify-end">
+				<button type="button" class={knopPrimair} onclick={() => gaNaar(2)} disabled={!kanNaar(2)}>
+					Klopt: kies je positie <ArrowRight class="size-4" />
+				</button>
+			</div>
+			{#if !p.positie}
+				<p class="text-right text-[12.5px] text-muted-foreground">De AI stelde geen positie voor; je kunt er in de volgende stap zelf een neerzetten.</p>
+			{/if}
+
+			<!-- ============ STAP 2: POSITIE KIEZEN ============ -->
+		{:else if stap === 2}
+			<section class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+				<div class={cn(kaart, 'space-y-3')}>
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<h2 class={koptekst}>Welke plek neem je in?</h2>
+						{#if p.positie}<span class="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground"><Move class="size-3.5" /> Sleep de groene ellips</span>{/if}
 					</div>
-					{#if p.communicatie}
-						<div class="flex flex-wrap items-center gap-2">
-							<span class={cn('rounded-full px-3 py-1 text-[11.5px] font-semibold', p.status === 'vastgesteld' ? 'bg-brand-green text-white' : 'bg-muted text-muted-foreground')}>
-								{p.status === 'vastgesteld' ? 'Vastgesteld' : 'Concept'}
-							</span>
-							<button type="button" class={knopRand} onclick={maakCommunicatie} disabled={bezig !== null}>
-								{#if bezig === 'comm'}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Opnieuw schrijven{/if}
-							</button>
-							{#if p.status === 'vastgesteld'}
-								<button type="button" class={knopRand} onclick={() => zetStatus('concept')} disabled={bezig !== null}>Terug naar concept</button>
-							{:else}
-								<button type="button" class={knopPrimair} onclick={() => zetStatus('vastgesteld')} disabled={bezig !== null}>
-									<Check class="size-4" /> Stel vast
-								</button>
-							{/if}
-						</div>
-					{/if}
+					{@render kaartSvg()}
 				</div>
 
-				{#if !p.communicatie}
-					<div class={cn(kaart, 'space-y-3 py-8 text-center')}>
-						<p class="text-sm text-muted-foreground">Kies eerst je positie (sleep de ellips), en laat de AI daarna de communicatiebasis schrijven.</p>
-						<div>
-							<button type="button" class={knopPrimair} onclick={maakCommunicatie} disabled={bezig !== null}>
-								{#if bezig === 'comm'}<LoaderCircle class="size-4 animate-spin" /> Bezig, dit duurt even…{:else}<Sparkles class="size-4" /> Schrijf de communicatiebasis{/if}
-							</button>
+				<div class={cn(kaart, 'space-y-4 self-start')}>
+					{#if p.positie}
+						<p class="text-[13px] text-muted-foreground">
+							De AI stelde deze lege plek voor. Sleep de ellips naar de plek die je wilt innemen en pas de toelichting aan.
+						</p>
+						<label class="flex flex-col gap-1 text-[12px] text-muted-foreground">Waarom is deze plek kansrijk, en wat moet de klant laten zien?
+							<textarea class={cn(veld, 'min-h-[120px]')} rows="5" bind:value={p.positie.uitleg} onchange={bewaarPositie}></textarea>
+						</label>
+						<div class="grid grid-cols-2 gap-3 text-[12px] text-muted-foreground">
+							<label class="flex flex-col gap-1">Breedte
+								<input type="range" min="0.1" max="0.6" step="0.02" bind:value={p.positie.rx} onchange={bewaarPositie} class="accent-[var(--brand-green)]" />
+							</label>
+							<label class="flex flex-col gap-1">Hoogte
+								<input type="range" min="0.1" max="0.6" step="0.02" bind:value={p.positie.ry} onchange={bewaarPositie} class="accent-[var(--brand-green)]" />
+							</label>
 						</div>
-					</div>
-				{:else}
-					{@const c = p.communicatie}
-					{#if p.status === 'vastgesteld'}
-						<p class="rounded-[16px] bg-brand-lime/30 px-4 py-2.5 text-[13px] font-medium text-brand-green">
-							Vastgesteld: de app geeft deze basis nu mee aan de trigger map, matrix, briefs, scripts en advertentieteksten die je daarna maakt.
-						</p>
 					{:else}
-						<p class="rounded-[16px] bg-muted px-4 py-2.5 text-[13px] text-muted-foreground">
-							Nog een concept: de app gebruikt deze basis pas als je hem vaststelt.
-						</p>
+						<p class="text-[13px] text-muted-foreground">De AI stelde geen lege plek voor. Zet zelf een positie neer en sleep die naar de plek die je wilt innemen.</p>
+						<button type="button" class={knopRand} onclick={zetPositie}>Positie neerzetten</button>
 					{/if}
+				</div>
+			</section>
 
-					<div class={cn(kaart, 'grid gap-4 md:grid-cols-2')}>
-						<label class="flex flex-col gap-1 md:col-span-2 {klein}">Positie in één zin
-							<textarea class={cn(veld, 'text-[15px] font-medium normal-case tracking-normal')} rows="2" bind:value={c.positie_zin} onchange={bewaarComm}></textarea></label>
-						<label class="flex flex-col gap-1 {klein}">Merkbelofte
-							<textarea class={cn(veld, 'normal-case tracking-normal')} rows="3" bind:value={c.merkbelofte} onchange={bewaarComm}></textarea></label>
-						<label class="flex flex-col gap-1 {klein}">Inzicht over de doelgroep
-							<textarea class={cn(veld, 'normal-case tracking-normal')} rows="3" bind:value={c.doelgroep_inzicht} onchange={bewaarComm}></textarea></label>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<button type="button" class={knopRand} onclick={() => gaNaar(1)}><ArrowLeft class="size-3.5" /> Terug naar plaatsen</button>
+				<button type="button" class={knopPrimair} onclick={() => gaNaar(3)} disabled={!kanNaar(3)}>
+					Dit is mijn positie: naar de communicatie <ArrowRight class="size-4" />
+				</button>
+			</div>
+
+			<!-- ============ STAP 3: COMMUNICATIE ============ -->
+		{:else}
+			{#if p.positie}
+				<div class="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border bg-card px-5 py-3">
+					<p class="min-w-0 flex-1 text-[13px] text-muted-foreground">
+						<span class="font-semibold text-brand-green">Gekozen positie:</span>
+						{p.positie.uitleg ? kort(p.positie.uitleg) : 'nog geen toelichting'}
+					</p>
+					<button type="button" class={knopRand} onclick={() => gaNaar(2)}>Wijzig</button>
+				</div>
+			{/if}
+
+			<div class="flex flex-wrap items-end justify-between gap-3">
+				<div>
+					<h2 class="font-display text-2xl font-bold text-brand-green">Communicatiebasis</h2>
+					<p class="mt-0.5 max-w-2xl text-sm text-muted-foreground">
+						Het uitgangspunt voor alle advertenties van {client.naam}. Alles hieronder kun je aanpassen.
+					</p>
+				</div>
+				{#if p.communicatie}
+					<div class="flex flex-wrap items-center gap-2">
+						<span class={cn('rounded-full px-3 py-1 text-[11.5px] font-semibold', p.status === 'vastgesteld' ? 'bg-brand-green text-white' : 'bg-muted text-muted-foreground')}>
+							{p.status === 'vastgesteld' ? 'Vastgesteld' : 'Concept'}
+						</span>
+						<button type="button" class={knopRand} onclick={maakCommunicatie} disabled={bezig !== null}>
+							{#if bezig === 'comm'}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Opnieuw schrijven{/if}
+						</button>
+						{#if p.status === 'vastgesteld'}
+							<button type="button" class={knopRand} onclick={() => zetStatus('concept')} disabled={bezig !== null}>Terug naar concept</button>
+						{:else}
+							<button type="button" class={knopPrimair} onclick={() => zetStatus('vastgesteld')} disabled={bezig !== null}>
+								<Check class="size-4" /> Stel vast
+							</button>
+						{/if}
 					</div>
+				{/if}
+			</div>
 
-					<div class={cn(kaart, 'space-y-3')}>
-						<p class={klein}>Drie pijlers (komen in elke uiting terug)</p>
-						<div class="grid gap-3 md:grid-cols-3">
+			{#if !p.communicatie}
+				<div class={cn(kaart, 'space-y-3 py-8 text-center')}>
+					<p class="text-sm text-muted-foreground">De AI schrijft de communicatiebasis vanuit de positie die je koos. Dat duurt ongeveer een halve minuut.</p>
+					<div>
+						<button type="button" class={knopPrimair} onclick={maakCommunicatie} disabled={bezig !== null}>
+							{#if bezig === 'comm'}<LoaderCircle class="size-4 animate-spin" /> Bezig, dit duurt even…{:else}<Sparkles class="size-4" /> Schrijf de communicatiebasis{/if}
+						</button>
+					</div>
+				</div>
+			{:else}
+				{@const c = p.communicatie}
+				{#if p.status === 'vastgesteld'}
+					<p class="rounded-[16px] bg-brand-lime/30 px-4 py-2.5 text-[13px] font-medium text-brand-green">
+						Vastgesteld: de app geeft deze basis nu mee aan de trigger map, matrix, briefs, scripts en advertentieteksten die je daarna maakt.
+					</p>
+				{:else}
+					<p class="rounded-[16px] bg-muted px-4 py-2.5 text-[13px] text-muted-foreground">
+						Nog een concept: de app gebruikt deze basis pas als je hem vaststelt.
+					</p>
+				{/if}
+
+				<!-- De kern: altijd zichtbaar -->
+				<div class={cn(kaart, 'grid gap-4 md:grid-cols-2')}>
+					<label class="flex flex-col gap-1 md:col-span-2 {klein}">Positie in één zin
+						<textarea class={cn(veld, 'text-[15px] font-medium normal-case tracking-normal')} rows="2" bind:value={c.positie_zin} onchange={bewaarComm}></textarea></label>
+					<label class="flex flex-col gap-1 {klein}">Merkbelofte
+						<textarea class={cn(veld, 'normal-case tracking-normal')} rows="3" bind:value={c.merkbelofte} onchange={bewaarComm}></textarea></label>
+					<label class="flex flex-col gap-1 {klein}">Inzicht over de doelgroep
+						<textarea class={cn(veld, 'normal-case tracking-normal')} rows="3" bind:value={c.doelgroep_inzicht} onchange={bewaarComm}></textarea></label>
+				</div>
+
+				<!-- De rest: ingeklapt, met een voorvertoning van wat erin staat -->
+				<div class="space-y-3">
+					<details class="group rounded-[22px] border bg-card">
+						<summary class={blokKop}>
+							<span class="min-w-0 flex-1">
+								<span class="block font-display text-base font-bold text-brand-green">Drie pijlers</span>
+								<span class="block truncate text-[12.5px] text-muted-foreground">{c.pijlers.map((x) => x.naam).join(' · ') || 'nog leeg'}</span>
+							</span>
+							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+						</summary>
+						<div class="grid gap-3 border-t px-5 pb-5 pt-4 md:grid-cols-3">
 							{#each c.pijlers as pijler, i (i)}
 								<div class="space-y-1.5 rounded-2xl bg-muted/40 p-3">
 									<input class={cn(veld, 'font-semibold')} bind:value={pijler.naam} onchange={bewaarComm} />
@@ -493,75 +612,106 @@
 								</div>
 							{/each}
 						</div>
-					</div>
+					</details>
 
-					<div class="grid gap-4 md:grid-cols-2">
-						<div class={cn(kaart, 'space-y-1.5')}>
-							<p class={klein}>Tone of voice: wel</p>
-							<textarea class={veld} rows="6" value={c.tone_is.join('\n')} onchange={(e) => { c.tone_is = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
-							<p class="text-[11.5px] text-muted-foreground">Eén eigenschap per regel.</p>
+					<details class="group rounded-[22px] border bg-card">
+						<summary class={blokKop}>
+							<span class="min-w-0 flex-1">
+								<span class="block font-display text-base font-bold text-brand-green">Tone of voice</span>
+								<span class="block truncate text-[12.5px] text-muted-foreground">{c.tone_is.map((t) => t.split(/\s[—–-]\s/)[0]).slice(0, 4).join(' · ') || 'nog leeg'}</span>
+							</span>
+							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+						</summary>
+						<div class="grid gap-4 border-t px-5 pb-5 pt-4 md:grid-cols-2">
+							<label class="flex flex-col gap-1 {klein}">Wel
+								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="6" value={c.tone_is.join('\n')} onchange={(e) => { c.tone_is = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
+								<span class="text-[11.5px] font-normal normal-case tracking-normal">Eén eigenschap per regel.</span></label>
+							<label class="flex flex-col gap-1 {klein}">Niet
+								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="6" value={c.tone_is_niet.join('\n')} onchange={(e) => { c.tone_is_niet = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
+								<span class="text-[11.5px] font-normal normal-case tracking-normal">Wat het merk nadrukkelijk niet is.</span></label>
 						</div>
-						<div class={cn(kaart, 'space-y-1.5')}>
-							<p class={klein}>Tone of voice: niet</p>
-							<textarea class={veld} rows="6" value={c.tone_is_niet.join('\n')} onchange={(e) => { c.tone_is_niet = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
-							<p class="text-[11.5px] text-muted-foreground">Wat het merk nadrukkelijk niet is.</p>
-						</div>
-						<div class={cn(kaart, 'space-y-1.5')}>
-							<p class={klein}>Woorden die we gebruiken</p>
-							<textarea class={veld} rows="5" value={c.woordkeuze_gebruik.join('\n')} onchange={(e) => { c.woordkeuze_gebruik = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
-						</div>
-						<div class={cn(kaart, 'space-y-1.5')}>
-							<p class={klein}>Woorden die we vermijden</p>
-							<textarea class={veld} rows="5" value={c.woordkeuze_vermijd.join('\n')} onchange={(e) => { c.woordkeuze_vermijd = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
-						</div>
-						<div class={cn(kaart, 'space-y-1.5')}>
-							<p class={klein}>Bewijspunten (alleen uit de data)</p>
-							<textarea class={veld} rows="5" value={c.bewijspunten.join('\n')} onchange={(e) => { c.bewijspunten = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
-						</div>
-						<div class={cn(kaart, 'space-y-1.5')}>
-							<p class={klein}>Pay-off opties</p>
-							<textarea class={veld} rows="5" value={c.payoff_opties.join('\n')} onchange={(e) => { c.payoff_opties = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
-						</div>
-					</div>
+					</details>
 
-					<div class={cn(kaart, 'space-y-3')}>
-						<div>
-							<p class={klein}>Touch · Tell · Sell: een eigen taak per laag</p>
-							<p class="mt-0.5 text-[12.5px] text-muted-foreground">
-								De lagen volgen de bewustzijnsfases van de loop. Plak het volle merkkarakter niet klakkeloos in elke aanbod-uiting: houd Sell helder en herkenbaar via merkelementen.
+					<details class="group rounded-[22px] border bg-card">
+						<summary class={blokKop}>
+							<span class="min-w-0 flex-1">
+								<span class="block font-display text-base font-bold text-brand-green">Woordkeuze</span>
+								<span class="block truncate text-[12.5px] text-muted-foreground">{c.woordkeuze_gebruik.length} woorden om te gebruiken · {c.woordkeuze_vermijd.length} te vermijden</span>
+							</span>
+							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+						</summary>
+						<div class="grid gap-4 border-t px-5 pb-5 pt-4 md:grid-cols-2">
+							<label class="flex flex-col gap-1 {klein}">Gebruiken
+								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="5" value={c.woordkeuze_gebruik.join('\n')} onchange={(e) => { c.woordkeuze_gebruik = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
+							<label class="flex flex-col gap-1 {klein}">Vermijden
+								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="5" value={c.woordkeuze_vermijd.join('\n')} onchange={(e) => { c.woordkeuze_vermijd = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
+						</div>
+					</details>
+
+					<details class="group rounded-[22px] border bg-card">
+						<summary class={blokKop}>
+							<span class="min-w-0 flex-1">
+								<span class="block font-display text-base font-bold text-brand-green">Bewijspunten en pay-off</span>
+								<span class="block truncate text-[12.5px] text-muted-foreground">{c.bewijspunten.length} bewijspunten · {c.payoff_opties.length} pay-off-opties</span>
+							</span>
+							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+						</summary>
+						<div class="grid gap-4 border-t px-5 pb-5 pt-4 md:grid-cols-2">
+							<label class="flex flex-col gap-1 {klein}">Bewijspunten (alleen uit de data)
+								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="5" value={c.bewijspunten.join('\n')} onchange={(e) => { c.bewijspunten = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
+							<label class="flex flex-col gap-1 {klein}">Pay-off opties
+								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="5" value={c.payoff_opties.join('\n')} onchange={(e) => { c.payoff_opties = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
+						</div>
+					</details>
+
+					<details class="group rounded-[22px] border bg-card">
+						<summary class={blokKop}>
+							<span class="min-w-0 flex-1">
+								<span class="block font-display text-base font-bold text-brand-green">Touch · Tell · Sell</span>
+								<span class="block truncate text-[12.5px] text-muted-foreground">Een eigen taak per laag, gekoppeld aan de bewustzijnsfases</span>
+							</span>
+							<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+						</summary>
+						<div class="space-y-3 border-t px-5 pb-5 pt-4">
+							<p class="text-[12.5px] text-muted-foreground">
+								Plak het volle merkkarakter niet klakkeloos in elke aanbod-uiting: houd Sell helder en herkenbaar via merkelementen.
 							</p>
-						</div>
-						<div class="grid gap-3 md:grid-cols-3">
-							{#each c.lagen as laag (laag.laag)}
-								<div class="space-y-2 rounded-2xl bg-muted/40 p-3">
-									<p class="font-display text-base font-bold text-brand-green">{laag.laag}</p>
-									<p class="text-[11.5px] text-muted-foreground">{LAGEN.find((l) => l.laag === laag.laag)?.uitleg}</p>
-									<div class="flex flex-wrap gap-1">
-										{#each laag.bewustzijn as b (b)}
-											<span title={bewustzijnTaak(b)} class={cn('rounded-full border px-2 py-0.5 text-[10.5px] font-semibold', BEWUSTZIJN_KLEUR[b])}>{b}</span>
-										{/each}
+							<div class="grid gap-3 md:grid-cols-3">
+								{#each c.lagen as laag (laag.laag)}
+									<div class="space-y-2 rounded-2xl bg-muted/40 p-3">
+										<p class="font-display text-base font-bold text-brand-green">{laag.laag}</p>
+										<p class="text-[11.5px] text-muted-foreground">{LAGEN.find((l) => l.laag === laag.laag)?.uitleg}</p>
+										<div class="flex flex-wrap gap-1">
+											{#each laag.bewustzijn as b (b)}
+												<span title={bewustzijnTaak(b)} class={cn('rounded-full border px-2 py-0.5 text-[10.5px] font-semibold', BEWUSTZIJN_KLEUR[b])}>{b}</span>
+											{/each}
+										</div>
+										<label class="flex flex-col gap-1 text-[11.5px] text-muted-foreground">Taak
+											<textarea class={cn(veld, 'text-[12.5px]')} rows="2" bind:value={laag.taak} onchange={bewaarComm}></textarea></label>
+										<label class="flex flex-col gap-1 text-[11.5px] text-muted-foreground">Aanpak
+											<textarea class={cn(veld, 'text-[12.5px]')} rows="4" bind:value={laag.aanpak} onchange={bewaarComm}></textarea></label>
 									</div>
-									<label class="flex flex-col gap-1 text-[11.5px] text-muted-foreground">Taak
-										<textarea class={cn(veld, 'text-[12.5px]')} rows="2" bind:value={laag.taak} onchange={bewaarComm}></textarea></label>
-									<label class="flex flex-col gap-1 text-[11.5px] text-muted-foreground">Aanpak
-										<textarea class={cn(veld, 'text-[12.5px]')} rows="4" bind:value={laag.aanpak} onchange={bewaarComm}></textarea></label>
-								</div>
-							{/each}
+								{/each}
+							</div>
 						</div>
-					</div>
+					</details>
+				</div>
 
-					<div class="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-brand-lime/50 bg-brand-mint/50 px-6 py-5">
-						<div>
-							<p class="text-xs font-bold uppercase tracking-[0.14em] text-brand-green">Volgende stap</p>
-							<p class="mt-0.5 font-display text-lg font-bold text-brand-green">Maak de trigger map</p>
-							<p class="text-sm text-muted-foreground">Met een vastgestelde basis houdt de trigger map rekening met je gekozen positie.</p>
-						</div>
-						<a href="{base}/triggermap" class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white">
-							Naar de trigger map <ArrowRight class="size-4" />
-						</a>
+				<div class="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-brand-lime/50 bg-brand-mint/50 px-6 py-5">
+					<div>
+						<p class="text-xs font-bold uppercase tracking-[0.14em] text-brand-green">Volgende stap</p>
+						<p class="mt-0.5 font-display text-lg font-bold text-brand-green">Maak de trigger map</p>
+						<p class="text-sm text-muted-foreground">Met een vastgestelde basis houdt de trigger map rekening met je gekozen positie.</p>
 					</div>
-				{/if}
-			</section>
+					<a href="{base}/triggermap" class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white">
+						Naar de trigger map <ArrowRight class="size-4" />
+					</a>
+				</div>
+			{/if}
+
+			<div>
+				<button type="button" class={knopRand} onclick={() => gaNaar(2)}><ArrowLeft class="size-3.5" /> Terug naar positie kiezen</button>
+			</div>
 		{/if}
 	{/if}
 </div>
