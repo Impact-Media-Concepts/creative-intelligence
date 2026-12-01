@@ -1049,7 +1049,7 @@
 							<select
 								value={r.platform ?? ''}
 								onchange={(e) => bewaarBron4(r, 'platform', e.currentTarget.value)}
-								class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+								class="flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
 							>
 								<option value="" disabled>Kies platform…</option>
 								{#each BRON4_PLATFORMS as p (p)}

@@ -197,7 +197,7 @@
 				<div class="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 p-2">
 					<select
 						bind:value={gekozenAccount}
-						class="h-9 rounded-md border border-input bg-background px-2 text-sm"
+						class="h-9 rounded-md border border-input bg-card px-2 text-sm"
 					>
 						{#each accounts as a (a.id)}
 							<option value={a.id}>{a.naam} ({a.currency}) — {a.id}</option>

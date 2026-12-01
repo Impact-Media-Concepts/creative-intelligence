@@ -98,10 +98,10 @@
 	let archief = $derived(concepten.filter((c) => c.gearchiveerd));
 
 	const veldClass =
-		'h-8 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
+		'h-8 w-full rounded-md border border-input bg-card px-2 text-sm focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
 	// Zelfde stijl, maar meegroeiend en met tekst-ombreking (geen h-8, geen resize-handle).
 	const veldClassTa =
-		'w-full resize-none rounded-md border border-input bg-background px-2 py-1.5 text-sm leading-snug focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
+		'w-full resize-none rounded-md border border-input bg-card px-2 py-1.5 text-sm leading-snug focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 	/**
 	 * Meegroeiend tekstveld dat compact blijft (max. hoogte, dan intern scrollen) zolang het geen
@@ -998,7 +998,7 @@
 													<select
 														value={inv.score?.[f.key] ?? ''}
 														onchange={(e) => setInvScore(inv, f.key, e.currentTarget.value as ScoreNiveau)}
-														class="h-8 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+														class="h-8 w-full rounded-md border border-input bg-card px-2 text-sm focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
 													>
 														<option value="" disabled>—</option>
 														{#each SCORE_NIVEAUS as n (n)}<option value={n}>{n}</option>{/each}
