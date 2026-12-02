@@ -214,12 +214,14 @@ export async function genereerBeeldaanwijzing(concept: ScriptConcept & { script?
 
 const BEELDIDEE_SYSTEM = `Je bent een art director bij een Social Ads bureau. Je bedenkt bij één concept voor een STATISCHE advertentie (één afbeelding, geen video) een beeldidee, zodat een designer zonder verdere uitleg weet wat er op het beeld komt.
 
-Geef UITSLUITEND JSON: {"beeldidee":"..."}
+Geef UITSLUITEND JSON: {"beeldidee":"...","beeldtekst":"..."}
 
 Het beeldidee is 50 tot 90 woorden, in lopende tekst of korte regels, Nederlands, en beschrijft:
 - de compositie en het kader (wat staat waar, close-up of totaalbeeld, verhouding 4:5 of 1:1),
 - wie of wat er te zien is (persoon, product, setting) en de sfeer en kleur,
-- de tekst op het beeld (kop of korte boodschap), afgestemd op de advertentietekst als die er al is.
+- waar boven- of onderin rustige ruimte blijft voor tekst.
+
+De beeldtekst is APART: de korte copy die de designer op de banner zet (kop, eventueel een korte regel eronder), maximaal 20 woorden, afgestemd op de advertentietekst als die er al is. Zet die tekst NIET in het beeldidee.
 
 Regels:
 - Gebruik de invalshoek, het aanbod, de creator en de advertentietekst. Verzin GEEN feiten, cijfers, kortingen, locaties of merkclaims die niet in de aangeleverde data staan.
@@ -244,14 +246,15 @@ export async function genereerBeeldidee(concept: ScriptConcept & { script?: unkn
 		`Context uit de trigger map:\n- Pijnpunten: ${lijst(tm.pijnpunten)}\n- Taal doelgroep: ${lijst(tm.taal_doelgroep)}` +
 		communicatieBlok(tm);
 
-	const res = await claudeJSON<{ beeldidee?: string }>(
+	const res = await claudeJSON<{ beeldidee?: string; beeldtekst?: string }>(
 		BEELDIDEE_SYSTEM,
 		prompt,
-		{ type: 'object', additionalProperties: false, properties: { beeldidee: { type: 'string' } }, required: ['beeldidee'] },
+		{ type: 'object', additionalProperties: false, properties: { beeldidee: { type: 'string' }, beeldtekst: { type: 'string' } }, required: ['beeldidee', 'beeldtekst'] },
 		1200,
 		'low'
 	);
 	// De proxy dwingt het schema niet af → valideren en begrenzen.
 	const beeldidee = String(res.data.beeldidee ?? '').trim().slice(0, 1200);
-	return { ...res, beeldidee };
+	const beeldtekst = String(res.data.beeldtekst ?? '').trim().slice(0, 600);
+	return { ...res, beeldidee, beeldtekst };
 }

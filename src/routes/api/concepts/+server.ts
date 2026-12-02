@@ -35,6 +35,8 @@ function schoonScript(v: unknown): Record<string, unknown> {
 		// En voor het beeldidee van een statisch format.
 		const idee = (v as Record<string, unknown>).beeldidee;
 		if (idee != null && String(idee).trim()) uit.beeldidee = String(idee).slice(0, 1200);
+		const btekst = (v as Record<string, unknown>).beeldtekst;
+		if (btekst != null && String(btekst).trim()) uit.beeldtekst = String(btekst).slice(0, 600);
 		// Idem voor de beeldaanwijzingen per scène (storyboard).
 		const beeld = (v as Record<string, unknown>).beeld;
 		if (beeld && typeof beeld === 'object') {
@@ -549,7 +551,7 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 				`Maak een realistische advertentiefoto voor een social media-advertentie, staand in de verhouding 4:5.\n\n` +
 				`Beeldidee: ${idee}\n\n` +
 				`Regels: een natuurlijke, geloofwaardige foto zonder studio-gloed. Verzin geen logo's, watermerken of merknamen. ` +
-				`Eventuele tekst op het beeld staat letterlijk zoals hierboven beschreven, in correct Nederlands en goed leesbaar.`;
+				`Zet GEEN tekst, letters, cijfers of iconen in het beeld: de designer voegt de tekst later toe. Laat boven- of onderin wat rustige ruimte vrij voor die tekst.`;
 
 			try {
 				const beeld = await genereerBeeld(prompt);
@@ -611,7 +613,7 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 				if (!res.beeldidee) error(502, 'De AI gaf geen beeldidee terug. Probeer het opnieuw.');
 				await supabase
 					.from('concepts')
-					.update({ script: { ...huidig, beeldidee: res.beeldidee } as never })
+					.update({ script: { ...huidig, beeldidee: res.beeldidee, beeldtekst: res.beeldtekst } as never })
 					.eq('id', id);
 				await supabase.from('ai_logs').insert({
 					client_id: concept.client_id,
@@ -624,7 +626,7 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					tokens_output: res.tokensOutput,
 					duur_ms: res.duurMs
 				});
-				return json({ beeldidee: res.beeldidee });
+				return json({ beeldidee: res.beeldidee, beeldtekst: res.beeldtekst });
 			} catch (e) {
 				if (e && typeof e === 'object' && 'status' in e) throw e; // al een HTTP-fout van hierboven
 				const msg = e instanceof Error ? e.message : 'onbekende fout';

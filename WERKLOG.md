@@ -71,6 +71,12 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Beeldgeneratie leest nu het beeldidee; tekst-op-banner apart; eigen invalshoek met eigen fase
+- **Beeld:** oorzaak gevonden door de proxy rechtstreeks te testen: met `payload: { prompt }` negeert het beeldmodel de tekst en maakt een willekeurig beeld (input_tokens 1). Met Gemini-vorm (`contents` + `generationConfig`) komt er wel het gevraagde beeld (appel op witte tafel) en in 4:5 (928×1152). `beeld.ts` gebruikt nu die vorm. De prompt vraagt om een beeld zonder tekst, met rustige ruimte voor tekst.
+- **Tekst op de banner:** statische concepten hebben naast het beeldidee een apart veld "Tekst op de banner (voor de designer)" (`script.beeldtekst`, geen migratie). De AI vult het in samen met het beeldidee.
+- **Testruimte:** eigen invalshoek krijgt een door jou gekozen fase (keuzemenu naast het veld, met fasebadge); eerder werd stilzwijgend Probleembewust gebruikt. "× 3 hooks = 18 test-varianten" is groter, in dezelfde stijl als het aantal concepten.
+- **Verificatie:** svelte-check 0 fouten; proxy-test met appel-prompt; live nog na te lopen.
+
 ### 2026-12-02 — Verhoudingen hersteld (100%, vaste werkbreedte)
 - **Wat:** standaard weergave weer 100% (was 90%; 90% en 80% blijven te kiezen onder Weergave in het accountmenu). Pagina's binnen een klant weer op `max-w-7xl`, Instellingen op `max-w-6xl`; alleen de klantenlijst vult het scherm. Matrixhoogte op positionering iets ruimer begrensd. Trigger-map-hero zonder samenvatting is compact (geen leeg vlak).
 - **Waarom:** volle breedte plus 90% maakte korte inhoud op brede schermen te klein en te ver uit elkaar; de eerder goedgekeurde verhoudingen waren 1280px op 100%.

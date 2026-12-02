@@ -31,7 +31,14 @@ export async function genereerBeeld(prompt: string): Promise<BeeldResultaat> {
 		res = await fetch(PROXY_URL, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', 'X-API-Usage-Key': PROXY_KEY },
-			body: JSON.stringify({ connection_id: CONNECTIE_BEELD, payload: { prompt } }),
+			// Gemini-vorm: de proxy leest de tekst alleen uit `contents` (met `{ prompt }` negeert hij hem en komt er een willekeurig beeld).
+			body: JSON.stringify({
+				connection_id: CONNECTIE_BEELD,
+				payload: {
+					contents: [{ role: 'user', parts: [{ text: prompt }] }],
+					generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '4:5' } }
+				}
+			}),
 			signal: ctrl.signal
 		});
 	} catch (e) {

@@ -43,6 +43,7 @@
 			advertentie: normAdvertentie(s.advertentie),
 			beeld,
 			beeldidee: String(s.beeldidee ?? ''),
+			beeldtekst: String(s.beeldtekst ?? ''),
 			beeldafbeelding: String(s.beeldafbeelding ?? '')
 		};
 	}
@@ -140,8 +141,9 @@
 		bezig[c.id + 'beeld'] = true;
 		fout = null;
 		try {
-			const { beeldidee } = await postJSON<{ beeldidee: string }>('/api/concepts', { type: 'beeldidee_gen', id: c.id }, { taak: 'Beeldidee bedenken', geenOpslagStatus: true });
+			const { beeldidee, beeldtekst } = await postJSON<{ beeldidee: string; beeldtekst: string }>('/api/concepts', { type: 'beeldidee_gen', id: c.id }, { taak: 'Beeldidee bedenken', geenOpslagStatus: true });
 			c._script.beeldidee = beeldidee;
+				c._script.beeldtekst = beeldtekst;
 			return true;
 		} catch (e) {
 			fout = leesFout(e, 'Beeldidee bedenken mislukt');
@@ -434,7 +436,7 @@
 										{#if isStatisch(c)}
 											<div class="space-y-2">
 												<div class="flex flex-wrap items-center justify-between gap-2">
-													<p class="text-[13px] text-muted-foreground">Eén beeld: wat staat er op, en welke tekst staat in beeld?</p>
+													<p class="text-[13px] text-muted-foreground">Eén beeld: wat staat er op? De tekst voor op de banner staat apart eronder.</p>
 													<button type="button" class={cn(knop, 'border bg-card text-brand-green hover:bg-brand-mint/50')} onclick={() => genBeeldidee(c)} disabled={bezig[c.id + 'beeld']}>
 														{#if bezig[c.id + 'beeld']}<LoaderCircle class="size-3.5 animate-spin" /> Bedenken…{:else}<Sparkles class="size-3.5" /> {c._script.beeldidee ? 'Opnieuw' : 'Bedenk beeldidee'}{/if}
 													</button>
@@ -443,9 +445,19 @@
 													bind:value={c._script.beeldidee}
 													onblur={() => saveScript(c)}
 													rows={6}
-													placeholder="Compositie, wie of wat je ziet, sfeer en kleur, en de tekst op het beeld."
+													placeholder="Compositie, wie of wat je ziet, sfeer en kleur."
 													class="text-sm [field-sizing:content]"
 												/>
+												<div class="space-y-1">
+													<span class="text-xs font-medium text-muted-foreground">Tekst op de banner (voor de designer)</span>
+													<Textarea
+														bind:value={c._script.beeldtekst}
+														onblur={() => saveScript(c)}
+														rows={2}
+														placeholder="Kop en eventueel een korte regel die op het beeld mag staan."
+														class="text-sm [field-sizing:content]"
+													/>
+												</div>
 												<div class="flex flex-wrap items-start gap-4 pt-2">
 													{#if afbUrl(c)}
 														<a href={afbUrl(c)} target="_blank" rel="noopener noreferrer" title="Open het beeld op ware grootte">

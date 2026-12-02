@@ -65,6 +65,8 @@
 		creator: [...CREATORS_DEFAULT]
 	});
 	let extraAngles = $state<string[]>([]); // eigen invalshoeken (naast de trigger map)
+	let extraFase = $state<Record<string, string>>({}); // de fase die jij zelf aan een eigen invalshoek geeft
+	let nieuweFase = $state('');
 	let sel = $state<Record<Dim, string[]>>({ aanbod: [], angle: [], format: [], structuur: [], creator: [] });
 	let nieuw = $state<Record<Dim, string>>({ aanbod: '', angle: '', format: '', structuur: '', creator: '' });
 
@@ -115,6 +117,12 @@
 		const v = nieuw[key].trim();
 		if (!v) return;
 		if (key === 'angle') {
+			if (!nieuweFase && !angles.some((a) => a.naam === v)) {
+				fout = 'Kies eerst bij welke fase je eigen invalshoek hoort (het keuzemenu naast het veld).';
+				return;
+			}
+			fout = null;
+			if (!extraAngles.includes(v) && !angles.some((a) => a.naam === v)) extraFase[v] = nieuweFase;
 			if (!extraAngles.includes(v) && !angles.some((a) => a.naam === v)) extraAngles.push(v);
 		} else if (!opts[key].includes(v)) {
 			opts[key].push(v);
@@ -155,7 +163,7 @@
 	const aantalInLaag = (l: (typeof ADVIES_LAGEN)[number]) =>
 		sel.angle.filter((naam) => {
 			const a = angleByName(naam);
-			return a ? l.fases.includes(faseVan(a)) : false;
+			return l.fases.includes(a ? faseVan(a) : (extraFase[naam] ?? ''));
 		}).length;
 
 	const n = (k: Dim) => sel[k].length;
@@ -179,7 +187,7 @@
 				for (const f of sel.format)
 					for (const st of structs)
 						for (const cr of sel.creator)
-							out.push({ aanbod: a, angle: g, format: f, structuur: st, creator: cr, bewustzijn: inv ? faseVan(inv) : 'Probleembewust', score: sc });
+							out.push({ aanbod: a, angle: g, format: f, structuur: st, creator: cr, bewustzijn: inv ? faseVan(inv) : (extraFase[g] ?? 'Probleembewust'), score: sc });
 			}
 		return out.sort((x, y) => y.score - x.score);
 	});
@@ -352,9 +360,11 @@
 					<span class="font-display text-[40px] font-bold leading-none text-sidebar-primary">{lines}</span>
 					<span class="text-[15px] font-medium">concepten</span>
 				</span>
-				<span class="ml-auto whitespace-nowrap text-[13px] text-sidebar-foreground">
-					× {hooksN} hooks = <strong class="font-semibold text-white">{lines * hooksN} test-varianten</strong>
-				</span>
+				<span class="ml-auto inline-flex items-baseline gap-2 whitespace-nowrap">
+						<span class="text-lg font-light text-sidebar-foreground/70">× {hooksN} hooks =</span>
+						<span class="font-display text-[40px] font-bold leading-none text-white">{lines * hooksN}</span>
+						<span class="text-[15px] font-medium">test-varianten</span>
+					</span>
 			</div>
 		</section>
 
@@ -403,6 +413,9 @@
 									onclick={() => toggle(d.key, o)}
 								>
 									{#if aan}<Check class="size-[13px]" strokeWidth={3} />{/if}
+									{#if d.key === 'angle' && !inv && extraFase[o]}
+										<span class={cn('shrink-0 whitespace-nowrap rounded-full border px-[7px] py-px text-[10px] font-bold tracking-[0.02em]', aan ? 'border-white/30 bg-white/20 text-white' : BEWUSTZIJN_KLEUR[extraFase[o] as Bewustzijn])}>{extraFase[o]}</span>
+									{/if}
 									{#if inv}
 										{@const fase = faseVan(inv)}
 										<span
@@ -421,6 +434,16 @@
 							{/each}
 							{#if d.key === 'aanbod' && optiesVan('aanbod').length === 0}
 								<span class="text-xs text-muted-foreground">Nog geen aanbod bekend — voeg toe.</span>
+							{/if}
+							{#if d.key === 'angle'}
+								<select
+									bind:value={nieuweFase}
+									aria-label="Fase van je eigen invalshoek"
+									class="rounded-full border border-dashed border-[#C6D5CC] bg-[#FAFCFB] px-3 py-2 text-[13px] outline-none focus:border-solid focus:border-brand-action"
+								>
+									<option value="">Fase…</option>
+									{#each BEWUSTZIJN_FASEN as f (f.label)}<option value={f.label}>{f.label}</option>{/each}
+								</select>
 							{/if}
 							<input
 								type="text"
