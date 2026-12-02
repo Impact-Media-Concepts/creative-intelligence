@@ -6,6 +6,7 @@ import { genereerMatrix } from '$lib/server/matrix-ai';
 import { genereerScript, genereerAdvertentie, genereerBeeldaanwijzing, genereerBeeldidee } from '$lib/server/productie-ai';
 import { BEELD_MODEL, bewaarBeeld, beeldLinks, genereerBeeld } from '$lib/server/beeld';
 import { leesCommunicatieContext } from '$lib/server/positionering-ai';
+import { laadEigenTests } from '$lib/server/eigen-tests';
 import { normAdvertentie } from '$lib/productie';
 import { CLAUDE_MODEL } from '$lib/server/claude';
 import { volgendeRonde, plaatsConcepten } from '$lib/server/ronde';
@@ -249,7 +250,7 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 				.from('concepts')
 				.select('invalshoek, funnelfase, awareness, format, structuur, creator_type, is_winnaar, ai_analyse, observatie')
 				.eq('client_id', clientId);
-			const winnaars = (eerdere ?? [])
+			const loopWinnaars = (eerdere ?? [])
 				.filter((c) => c.is_winnaar)
 				.map((c) => {
 					const a = (c.ai_analyse as { wat_werkte?: string; volgende_stap?: string } | null) ?? null;
@@ -264,6 +265,23 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 						observatie: c.observatie
 					};
 				});
+			// Eigen tests (advertenties buiten de loop) met een leider tellen mee als learning, zolang het verschil niet "te vroeg" is.
+			const eigenWinnaars = (await laadEigenTests(supabase, clientId))
+				.filter((t) => t.groep?.leiderId && t.groep.zekerheid && t.groep.zekerheid !== 'te_vroeg')
+				.map((t) => {
+					const leider = t.groep!.leden.find((l) => l.id === t.groep!.leiderId);
+					return {
+						invalshoek: leider?.naam ?? t.naam,
+						bewustzijn: t.fase,
+						format: null,
+						structuur: null,
+						creator_type: null,
+						wat_werkte: `Eigen test "${t.naam}" (vergeleken: ${t.variabele}): ${leider?.naam ?? 'de leider'} leidde ${t.groep!.zekerheid === 'zeker' ? 'met duidelijke zekerheid' : 'waarschijnlijk'}. ${t.groep!.uitleg}`,
+						volgende_stap: null,
+						observatie: null
+					};
+				});
+			const winnaars = [...loopWinnaars, ...eigenWinnaars];
 			const invLijst = (tm.invalshoeken as Array<{ naam?: string; status?: string }> | null) ?? [];
 			const werkt = invLijst
 				.filter((i) => i.status === 'Getest — werkt')
