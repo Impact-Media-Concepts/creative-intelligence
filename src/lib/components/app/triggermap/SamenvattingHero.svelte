@@ -9,7 +9,7 @@
 	const eyebrow = 'text-[11px] font-bold uppercase tracking-[0.14em]';
 </script>
 
-<section class={`relative overflow-hidden rounded-2xl bg-sidebar px-[30px] text-white ${samenvatting ? 'py-[26px]' : 'py-5'}`}>
+<section class={`relative overflow-hidden rounded-2xl bg-sidebar px-[30px] text-white ${samenvatting ? 'py-[26px]' : 'py-3'}`}>
 	<!-- Decoratieve beams (merkvorm), puur sfeer -->
 	<div class="pointer-events-none absolute -top-16 right-6 flex rotate-[14deg] gap-8 opacity-[0.12]" aria-hidden="true">
 		{#each [0, 1, 2] as i (i)}
@@ -29,12 +29,12 @@
 		</div>
 		<div class="flex items-center gap-4">
 			<div
-				class="flex size-24 shrink-0 items-center justify-center rounded-full"
+				class={`flex shrink-0 items-center justify-center rounded-full ${samenvatting ? 'size-24' : 'size-[84px]'}`}
 				style="background: conic-gradient(#96D247 0 {pct}%, rgba(255,255,255,.14) {pct}% 100%)"
 				role="img"
 				aria-label="{pct}% compleet"
 			>
-				<div class="flex size-[74px] flex-col items-center justify-center rounded-full bg-sidebar">
+				<div class={`flex flex-col items-center justify-center rounded-full bg-sidebar ${samenvatting ? 'size-[74px]' : 'size-[64px]'}`}>
 					<span class="font-display text-[22px] font-bold leading-none text-sidebar-primary">{pct}%</span>
 					<span class="mt-0.5 text-[10px] text-sidebar-foreground">compleet</span>
 				</div>
