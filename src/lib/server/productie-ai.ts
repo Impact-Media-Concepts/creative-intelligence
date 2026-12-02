@@ -210,3 +210,48 @@ export async function genereerBeeldaanwijzing(concept: ScriptConcept & { script?
 	};
 	return { ...res, beeld };
 }
+
+
+const BEELDIDEE_SYSTEM = `Je bent een art director bij een Social Ads bureau. Je bedenkt bij één concept voor een STATISCHE advertentie (één afbeelding, geen video) een beeldidee, zodat een designer zonder verdere uitleg weet wat er op het beeld komt.
+
+Geef UITSLUITEND JSON: {"beeldidee":"..."}
+
+Het beeldidee is 50 tot 90 woorden, in lopende tekst of korte regels, Nederlands, en beschrijft:
+- de compositie en het kader (wat staat waar, close-up of totaalbeeld, verhouding 4:5 of 1:1),
+- wie of wat er te zien is (persoon, product, setting) en de sfeer en kleur,
+- de tekst op het beeld (kop of korte boodschap), afgestemd op de advertentietekst als die er al is.
+
+Regels:
+- Gebruik de invalshoek, het aanbod, de creator en de advertentietekst. Verzin GEEN feiten, cijfers, kortingen, locaties of merkclaims die niet in de aangeleverde data staan.
+- Geen gesproken tekst of scènes: het is één beeld.
+- Beschrijf wat je ZIET, niet wat de kijker moet voelen.`;
+
+/** Schrijft één beeldidee bij een concept met een statisch format. */
+export async function genereerBeeldidee(concept: ScriptConcept & { script?: unknown }, tm: TmContext) {
+	const lijst = (v?: string[]) => (v && v.length ? v.join('; ') : '—');
+	const s = (concept.script && typeof concept.script === 'object' ? concept.script : {}) as Record<string, unknown>;
+	const ad = (s.advertentie && typeof s.advertentie === 'object' ? s.advertentie : {}) as Record<string, unknown>;
+	const fase = concept.funnelfase || concept.awareness ? bewustzijnVan(concept) : '—';
+	const prompt =
+		`Bedenk het beeldidee voor dit concept:\n` +
+		`- Bewustzijnsfase: ${fase}\n` +
+		`- Aanbod: ${concept.aanbod || '—'}\n` +
+		`- Invalshoek: ${concept.invalshoek || '—'}\n` +
+		`- Format: ${concept.format || '—'} · Structuur: ${concept.structuur || '—'} · Creator: ${concept.creator_type || '—'}\n` +
+		`- Hook (concept): ${concept.hook || '—'}\n` +
+		`- Hypothese: ${concept.hypothese || '—'}\n\n` +
+		`Advertentietekst (als die er al is):\n- Primair: ${ad.primair ? String(ad.primair) : '—'}\n- Kop: ${ad.kop ? String(ad.kop) : '—'}\n\n` +
+		`Context uit de trigger map:\n- Pijnpunten: ${lijst(tm.pijnpunten)}\n- Taal doelgroep: ${lijst(tm.taal_doelgroep)}` +
+		communicatieBlok(tm);
+
+	const res = await claudeJSON<{ beeldidee?: string }>(
+		BEELDIDEE_SYSTEM,
+		prompt,
+		{ type: 'object', additionalProperties: false, properties: { beeldidee: { type: 'string' } }, required: ['beeldidee'] },
+		1200,
+		'low'
+	);
+	// De proxy dwingt het schema niet af → valideren en begrenzen.
+	const beeldidee = String(res.data.beeldidee ?? '').trim().slice(0, 1200);
+	return { ...res, beeldidee };
+}

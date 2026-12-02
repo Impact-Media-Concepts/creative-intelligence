@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import type { Database } from '$lib/supabase/database.types';
 import { FUNNELFASES, PRIORITEITEN, CONCEPT_STATUSSEN } from '$lib/matrix';
 import { genereerMatrix } from '$lib/server/matrix-ai';
-import { genereerScript, genereerAdvertentie, genereerBeeldaanwijzing } from '$lib/server/productie-ai';
+import { genereerScript, genereerAdvertentie, genereerBeeldaanwijzing, genereerBeeldidee } from '$lib/server/productie-ai';
 import { leesCommunicatieContext } from '$lib/server/positionering-ai';
 import { normAdvertentie } from '$lib/productie';
 import { CLAUDE_MODEL } from '$lib/server/claude';
@@ -28,6 +28,9 @@ function schoonScript(v: unknown): Record<string, unknown> {
 		// De advertentietekst leeft in hetzelfde JSON-veld en mag nooit stilletjes verdwijnen.
 		const ad = (v as Record<string, unknown>).advertentie;
 		if (ad && typeof ad === 'object') uit.advertentie = normAdvertentie(ad);
+		// En voor het beeldidee van een statisch format.
+		const idee = (v as Record<string, unknown>).beeldidee;
+		if (idee != null && String(idee).trim()) uit.beeldidee = String(idee).slice(0, 1200);
 		// Idem voor de beeldaanwijzingen per scène (storyboard).
 		const beeld = (v as Record<string, unknown>).beeld;
 		if (beeld && typeof beeld === 'object') {
@@ -524,6 +527,61 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					response: 'FOUT: ' + msg
 				});
 				error(500, 'Beeldaanwijzing maken mislukt: ' + msg);
+			}
+			break;
+		}
+
+		// Creatie: één beeldidee voor een statisch format. Anders dan de beeldaanwijzing hoeft er geen script te zijn.
+		case 'beeldidee_gen': {
+			const id = String(body.id ?? '');
+			if (!id) error(400, 'Ontbrekend id');
+			const { data: concept } = await supabase.from('concepts').select('*').eq('id', id).single();
+			if (!concept) error(404, 'Concept niet gevonden');
+			const huidig = schoonScript(concept.script);
+
+			const { data: tm } = await supabase
+				.from('trigger_map_versions')
+				.select('pijnpunten, wensen, bezwaren, taal_doelgroep')
+				.eq('client_id', concept.client_id)
+				.eq('is_actief', true)
+				.maybeSingle();
+
+			try {
+				const res = await genereerBeeldidee(concept, {
+					pijnpunten: (tm?.pijnpunten as string[]) ?? [],
+					wensen: (tm?.wensen as string[]) ?? [],
+					bezwaren: (tm?.bezwaren as string[]) ?? [],
+					taal_doelgroep: (tm?.taal_doelgroep as string[]) ?? [],
+					communicatie: await leesCommunicatieContext(supabase, concept.client_id, bewustzijnVan(concept))
+				});
+				if (!res.beeldidee) error(502, 'De AI gaf geen beeldidee terug. Probeer het opnieuw.');
+				await supabase
+					.from('concepts')
+					.update({ script: { ...huidig, beeldidee: res.beeldidee } as never })
+					.eq('id', id);
+				await supabase.from('ai_logs').insert({
+					client_id: concept.client_id,
+					gebruiker_id: user.id,
+					module: 'beeldidee',
+					model: res.model,
+					prompt: res.prompt,
+					response: res.response,
+					tokens_input: res.tokensInput,
+					tokens_output: res.tokensOutput,
+					duur_ms: res.duurMs
+				});
+				return json({ beeldidee: res.beeldidee });
+			} catch (e) {
+				if (e && typeof e === 'object' && 'status' in e) throw e; // al een HTTP-fout van hierboven
+				const msg = e instanceof Error ? e.message : 'onbekende fout';
+				await supabase.from('ai_logs').insert({
+					client_id: concept.client_id,
+					gebruiker_id: user.id,
+					module: 'beeldidee',
+					model: CLAUDE_MODEL,
+					response: 'FOUT: ' + msg
+				});
+				error(500, 'Beeldidee maken mislukt: ' + msg);
 			}
 			break;
 		}

@@ -11,6 +11,8 @@ export interface Script {
 	advertentie?: Advertentie;
 	/** Beeldaanwijzing per scène (wat zie je in beeld?); optioneel, bewaard in hetzelfde JSON-veld. */
 	beeld?: Partial<Record<ScriptBeat, string>>;
+	/** Eén beeldidee voor een statisch format (in plaats van een scène per beat); bewaard in hetzelfde JSON-veld. */
+	beeldidee?: string;
 }
 
 /** De drie tekstvelden van een Meta-advertentie. */
@@ -54,7 +56,7 @@ export const LEEG_SCRIPT: Script = {
 };
 
 /** De vijf beats van het script (zonder de advertentietekst). */
-export type ScriptBeat = Exclude<keyof Script, 'advertentie' | 'beeld'>;
+export type ScriptBeat = Exclude<keyof Script, 'advertentie' | 'beeld' | 'beeldidee'>;
 
 /** Labels + rendervolgorde van de script-beats. */
 export const SCRIPT_BEATS: Array<{ key: ScriptBeat; label: string; hint: string }> = [

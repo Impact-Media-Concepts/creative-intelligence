@@ -71,6 +71,12 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Beeldidee voor statische formats (feedback 24)
+- **Wat:** bij Maken, tabblad Beeld, krijgt een statisch format één beeldidee (compositie, wie of wat je ziet, sfeer en kleur, tekst op het beeld) in plaats van het scènebord met vijf beats. Video, UGC en carousel houden hun scènebord. Er is geen script meer nodig voor een static.
+- **Hoe:** nieuwe AI-stap `beeldidee_gen` (`genereerBeeldidee` in `productie-ai.ts`, gelogd als `beeldidee`), opslag als `script.beeldidee` in hetzelfde JSON-veld (geen migratie). `schoonScript` en `normScript` behouden het veld bij elke andere opslag. "Maak alles wat nog ontbreekt" en de voortgang tellen het beeldidee als beeld.
+- **Nog niet:** de Storyboard-pagina toont voor een static nog geen beeldidee (daar staat het scènebord of "nog geen script").
+- **Verificatie:** `npm run check` 1206 bestanden, 0 fouten. Live controle volgt na deploy.
+
 ### 2026-12-02 — Golf 4c: bestaande klant — verkorte intake en Ads Manager-export (feedback 3, 7; keuze 3)
 - **Migratie 0020** (`supabase/migrations/0020_bestaande_klant.sql`, nog te draaien): `clients.bestaande_klant` en de tabel `ads_exports` (rijen, herkende kolommen, AI-analyse). Zonder migratie werkt alles door; het vakje en de upload melden dan dat de migratie nodig is.
 - **Klantformulier:** vakje "Deze klant draait al ads" bij aanmaken en bewerken. Zet je het aan zonder migratie, dan volgt een duidelijke melding in plaats van een stille fout.

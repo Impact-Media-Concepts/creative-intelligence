@@ -7,6 +7,7 @@
 	import type { Concept } from '$lib/supabase/database.types';
 	import { SCRIPT_BEATS, ADVERTENTIE_VELDEN, normAdvertentie, type Script, type Advertentie, type ScriptBeat } from '$lib/productie';
 	import { splitsRonde } from '$lib/testbord';
+	import { bladSoort } from '$lib/storyboard';
 	import { page } from '$app/state';
 	import AdMockup from '$lib/components/app/AdMockup.svelte';
 	import StoryboardBlad from '$lib/components/app/StoryboardBlad.svelte';
@@ -40,7 +41,8 @@
 			resultaat: String(s.resultaat ?? ''),
 			cta: String(s.cta ?? ''),
 			advertentie: normAdvertentie(s.advertentie),
-			beeld
+			beeld,
+			beeldidee: String(s.beeldidee ?? '')
 		};
 	}
 	type Rij = Concept & { _script: ScriptMetBeeld; ronde?: number | null };
@@ -61,7 +63,9 @@
 
 	const heeftScript = (c: Rij) => SCRIPT_BEATS.some((b) => c._script[b.key].trim());
 	const heeftTekst = (c: Rij) => !!c._script.advertentie?.primair.trim();
-	const heeftBeeld = (c: Rij) => SCRIPT_BEATS.some((b) => (c._script.beeld[b.key] ?? '').trim());
+	const isStatisch = (c: Rij) => bladSoort(c.format) === 'static';
+	const heeftBeeld = (c: Rij) =>
+		isStatisch(c) ? !!(c._script.beeldidee ?? '').trim() : SCRIPT_BEATS.some((b) => (c._script.beeld[b.key] ?? '').trim());
 	const gedaan = (c: Rij): Record<StapKey, boolean> => ({
 		tekst: heeftTekst(c),
 		beeld: heeftBeeld(c)
@@ -131,7 +135,23 @@
 			bezig[c.id + 'tekst'] = false;
 		}
 	}
+	async function genBeeldidee(c: Rij): Promise<boolean> {
+		bezig[c.id + 'beeld'] = true;
+		fout = null;
+		try {
+			const { beeldidee } = await postJSON<{ beeldidee: string }>('/api/concepts', { type: 'beeldidee_gen', id: c.id }, { taak: 'Beeldidee bedenken', geenOpslagStatus: true });
+			c._script.beeldidee = beeldidee;
+			return true;
+		} catch (e) {
+			fout = leesFout(e, 'Beeldidee bedenken mislukt');
+			return false;
+		} finally {
+			bezig[c.id + 'beeld'] = false;
+		}
+	}
 	async function genBeeld(c: Rij): Promise<boolean> {
+		// Een statisch format krijgt één beeldidee; de scènes (en dus het script) zijn dan niet nodig.
+		if (isStatisch(c)) return genBeeldidee(c);
 		// De beeldaanwijzing bouwt op het script voort. Dat schrijven we op de achtergrond als het er nog niet is.
 		if (!heeftScript(c) && !(await genScript(c))) return false;
 		bezig[c.id + 'beeld'] = true;
@@ -390,6 +410,23 @@
 												<Input bind:value={c.props} onblur={() => saveVeld(c, 'props')} placeholder="Bijv. sjaal, fiets, pet…" class="h-9" />
 											</div>
 										</div>
+										{#if isStatisch(c)}
+											<div class="space-y-2">
+												<div class="flex flex-wrap items-center justify-between gap-2">
+													<p class="text-[13px] text-muted-foreground">Eén beeld: wat staat er op, en welke tekst staat in beeld?</p>
+													<button type="button" class={cn(knop, 'border bg-card text-brand-green hover:bg-brand-mint/50')} onclick={() => genBeeldidee(c)} disabled={bezig[c.id + 'beeld']}>
+														{#if bezig[c.id + 'beeld']}<LoaderCircle class="size-3.5 animate-spin" /> Bedenken…{:else}<Sparkles class="size-3.5" /> {c._script.beeldidee ? 'Opnieuw' : 'Bedenk beeldidee'}{/if}
+													</button>
+												</div>
+												<Textarea
+													bind:value={c._script.beeldidee}
+													onblur={() => saveScript(c)}
+													rows={6}
+													placeholder="Compositie, wie of wat je ziet, sfeer en kleur, en de tekst op het beeld."
+													class="text-sm [field-sizing:content]"
+												/>
+											</div>
+										{:else}
 										{#key c.id}
 											<StoryboardBlad
 												concept={{ ...c, script: c._script }}
@@ -399,6 +436,7 @@
 												onBeeld={(b) => (c._script.beeld = { ...b })}
 											/>
 										{/key}
+										{/if}
 									</div>
 								{/if}
 							</div>
