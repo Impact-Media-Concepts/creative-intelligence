@@ -16,7 +16,9 @@ export const GET: RequestHandler = async ({ locals: { user } }) => {
 		omgeving: env.VERCEL_ENV ?? 'lokaal',
 		api_usage_key_aanwezig: key.length > 0,
 		api_usage_key_lengte: key.length,
+		api_usage_conn_claude_sonnet_5_5_aanwezig: !!env.API_USAGE_CONN_CLAUDE_SONNET_5_5,
 		api_usage_connection_id_aanwezig: !!env.API_USAGE_CONNECTION_ID,
+		api_usage_conn_nano_banana_2_aanwezig: !!env.API_USAGE_CONN_NANO_BANANA_2,
 		api_usage_url_gezet: !!env.API_USAGE_URL,
 		api_usage_url: env.API_USAGE_URL ?? '(default in code)'
 	});

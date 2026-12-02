@@ -15,8 +15,10 @@ import { DEFAULT_CLAUDE_MODEL } from '$lib/config';
  */
 const PROXY_URL = env.API_USAGE_URL || 'https://api-usage.onlineklik.dev/api/v1/proxy';
 const PROXY_KEY = env.API_USAGE_KEY || '';
-// connection_id is niet geheim (staat in de UI); env-overschrijfbaar met de huidige als default.
-const CONNECTION_ID = env.API_USAGE_CONNECTION_ID || 'ce36da4e-4795-408b-86db-0b625553b7cf';
+// connection_id is niet geheim (staat in de UI). De proxy kiest per connectie het model: de Claude Sonnet 5.5-connectie.
+// Volgorde: de nieuwe variabele van de proxy, daarna de oude naam, daarna de huidige connectie als vangnet.
+const CONNECTION_ID =
+	env.API_USAGE_CONN_CLAUDE_SONNET_5_5 || env.API_USAGE_CONNECTION_ID || '013cece3-623f-4016-a172-37f346efbc0e';
 
 /** Actief model (label; de connectie bepaalt het echte model). */
 export const CLAUDE_MODEL = env.ANTHROPIC_MODEL || DEFAULT_CLAUDE_MODEL;

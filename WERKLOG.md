@@ -71,6 +71,12 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Nieuwe usage-proxy-instelling: connectie per model
+- **Nieuw bij de proxy:** een nieuwe sleutel en één connectie per model: `API_USAGE_CONN_CLAUDE_SONNET_5_5` (chat) en `API_USAGE_CONN_NANO_BANANA_2` (beeld, gemini-3.1-flash-image). De oude connectie is inactief (`ASSIGNMENT_INACTIVE`).
+- **Code:** `claude.ts` leest nu eerst `API_USAGE_CONN_CLAUDE_SONNET_5_5`, dan de oude `API_USAGE_CONNECTION_ID`, met de Sonnet 5.5-connectie als vangnet. `.env.example` en `/api/health/proxy` kennen de nieuwe namen. Nano Banana 2 is nog niet in gebruik (beeldgeneratie wacht op besluit).
+- **Vercel:** `API_USAGE_KEY` moet de nieuwe sleutel zijn en er moet een nieuwe deploy volgen. De sleutel staat nooit in de code of in git.
+- **Nog te bekijken (niet gedaan):** de proxy ondersteunt nu `response_format` (echte JSON), prompt-caching (`cache: true`) en `output_config.effort`; de app dwingt JSON nog via de prompt af en stuurt geen effort.
+
 ### 2026-12-02 — Model Sonnet 5 → Sonnet 5.5 in de usage-proxy
 - **Aanleiding:** de AI gaf `403 ASSIGNMENT_INACTIVE (Tool is niet gekoppeld aan deze connectie)` nadat de koppeling in de usage-proxy van model was gewisseld. Niet het budget (€ 0,61 van € 20).
 - **Code:** de app stuurt geen model mee; de connectie bepaalt het model. Alleen het label in `ai_logs` (`DEFAULT_CLAUDE_MODEL`) staat nu op `claude-sonnet-5-5`. Env-wijzigingen in Vercel werken pas na een nieuwe deploy.
