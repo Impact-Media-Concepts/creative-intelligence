@@ -51,6 +51,8 @@ export interface Database {
 					loop_geheugen: string | null;
 					/** Bestaat pas na migratie 0020. */
 					bestaande_klant?: boolean;
+					/** Bestaat pas na migratie 0021. */
+					logo?: string | null;
 					created_at: string;
 					updated_at: string;
 				};
@@ -64,6 +66,7 @@ export interface Database {
 					testplan?: Json | null;
 					loop_geheugen?: string | null;
 					bestaande_klant?: boolean;
+					logo?: string | null;
 					created_at?: string;
 					updated_at?: string;
 				};
@@ -77,6 +80,7 @@ export interface Database {
 					testplan?: Json | null;
 					loop_geheugen?: string | null;
 					bestaande_klant?: boolean;
+					logo?: string | null;
 					created_at?: string;
 					updated_at?: string;
 				};

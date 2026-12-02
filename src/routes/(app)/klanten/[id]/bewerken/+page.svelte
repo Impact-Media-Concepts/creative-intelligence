@@ -17,6 +17,7 @@
 			sector={form?.sector ?? client.sector ?? ''}
 			status={form?.status ?? client.status}
 			bestaandeKlant={client.bestaande_klant ?? false}
+			logo={client.logo ?? null}
 			foutmelding={form?.foutmelding ?? ''}
 			verzendLabel="Wijzigingen opslaan"
 			annulerenHref={`/klanten/${client.id}`}

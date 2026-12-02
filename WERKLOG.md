@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Klantenlijst rustiger: logo, kleine kaarten, Jouw klanten
+- **Kaarten:** logo (of initialen), naam, sector en de huidige fase op één compacte regel; een status alleen als die niet "actief" is. De intake-voortgang en de fase-stappenbalk zijn van de lijst gehaald (de voortgang staat op de klantpagina). De pagina laadt daardoor ook vijf queries minder.
+- **Logo:** nieuw veld in het klantformulier (kiezen, in de browser verkleind tot max. 128 px, opgeslagen als kleine data-URL in `clients.logo`, migratie 0021). Zonder migratie toont de lijst initialen en meldt het formulier dat de migratie nodig is.
+- **Jouw klanten:** de lijst opent op je eigen klanten (`eigenaar_id`), met een schakelaar naar "Alle klanten", een zoekveld, en onthoudt je keuze per apparaat. Het menu links toont alleen "Jouw klanten"; alle klanten staan achter "Klanten" bovenaan.
+- **Let op, toegangsmodel:** de database laat een gewone gebruiker nu alleen de eigen klanten zien (RLS: eigenaar of admin). "Alle klanten" werkt dus alleen voor admins. Dat is een bewuste keuze om te maken voordat collega's elkaars klanten moeten kunnen openen.
+- **Verificatie:** `npm run check` 1209 bestanden, 0 fouten. Live controle volgt na deploy; het logo kan pas na migratie 0021 getest worden.
+
 ### 2026-12-02 — Beeldidee voor statische formats (feedback 24)
 - **Wat:** bij Maken, tabblad Beeld, krijgt een statisch format één beeldidee (compositie, wie of wat je ziet, sfeer en kleur, tekst op het beeld) in plaats van het scènebord met vijf beats. Video, UGC en carousel houden hun scènebord. Er is geen script meer nodig voor een static.
 - **Hoe:** nieuwe AI-stap `beeldidee_gen` (`genereerBeeldidee` in `productie-ai.ts`, gelogd als `beeldidee`), opslag als `script.beeldidee` in hetzelfde JSON-veld (geen migratie). `schoonScript` en `normScript` behouden het veld bij elke andere opslag. "Maak alles wat nog ontbreekt" en de voortgang tellen het beeldidee als beeld.

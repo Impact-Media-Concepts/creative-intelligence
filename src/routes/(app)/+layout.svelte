@@ -29,6 +29,9 @@
 		accountOpen = false;
 	});
 
+	// Links alleen je eigen klanten; alle klanten staan achter "Klanten" bovenaan.
+	let mijnKlanten = $derived(data.clients.filter((k) => k.eigenaar_id === data.user?.id));
+
 	let isAdmin = $derived(data.profiel?.rol === 'admin');
 	let pad = $derived(page.url.pathname);
 
@@ -346,7 +349,7 @@
 			<div class="mt-7 flex min-h-0 flex-1 flex-col px-4">
 				<div class="flex items-center justify-between px-2 py-2">
 					<span class="text-[0.7rem] font-medium uppercase tracking-[0.14em] text-sidebar-primary">
-						Klanten
+						Jouw klanten
 					</span>
 					<a
 						href="/klanten/nieuw"
@@ -358,10 +361,10 @@
 				</div>
 
 				<div class="min-h-0 flex-1 space-y-0.5 overflow-y-auto pb-2">
-					{#if data.clients.length === 0}
-						<p class="px-2 py-1 text-sm text-sidebar-foreground/50">Nog geen klanten</p>
+					{#if mijnKlanten.length === 0}
+						<p class="px-2 py-1 text-sm text-sidebar-foreground/50">Je hebt nog geen eigen klanten</p>
 					{:else}
-						{#each data.clients as klant (klant.id)}
+						{#each mijnKlanten as klant (klant.id)}
 							<a
 								href={`/klanten/${klant.id}`}
 								class={cn(
