@@ -22,6 +22,24 @@ export const STRUCTUREN = [
 	'Benefit bullets',
 	'Anders'
 ] as const;
+/** Uitleg in gewone taal, voor wie de vaktermen niet kent. */
+export const STRUCTUUR_UITLEG: Record<string, string> = {
+	GRWM: 'Get Ready With Me: iemand maakt zich klaar en laat onderweg het product zien. Past goed bij kleding en beauty.',
+	'Probleem-oplossing': 'Begint bij het probleem van de kijker en laat zien hoe het product dat oplost.',
+	POV: 'Point of view: je kijkt mee door de ogen van de klant, in de ik-vorm. Voelt als een echte ervaring.',
+	Testimonial: 'Een klant of creator vertelt in eigen woorden wat het product voor hem of haar deed.',
+	'Dag-in-het-leven': 'Het product in een gewone dag, van opstaan tot avond. Laat zien hoe het in het leven van de doelgroep past.',
+	'Benefit bullets': 'Drie of vier korte voordelen onder elkaar. Snel te lezen, vooral handig bij een statisch beeld.'
+};
+export const FORMAT_UITLEG: Record<string, string> = {
+	'Video UGC': 'Video die eruitziet alsof een gewone klant of creator hem zelf maakte.',
+	Video: 'Een geproduceerde video.',
+	'AI video': 'Video die met AI gemaakt is.',
+	Static: 'Eén stilstaand beeld met tekst.',
+	'AI static': 'Eén stilstaand beeld dat met AI gemaakt is.',
+	'Motion graphic': 'Bewegende tekst en vormen, zonder mensen in beeld.',
+	Carousel: 'Meerdere beelden om doorheen te swipen.'
+};
 // Welke variabele je test is vrij te kiezen — geen opgelegde volgorde meer.
 export const TEST_VARIABELEN = [
 	'Invalshoek',

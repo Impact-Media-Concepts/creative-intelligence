@@ -191,21 +191,27 @@
 				p.communicatie = res.communicatie;
 				p.status = 'concept';
 			}
+			commOverride = null;
 		});
 	}
 	const bewaarComm = () => p?.communicatie && bewaar({ type: 'communicatie_opslaan', communicatie: $state.snapshot(p.communicatie) });
+
+	// Vastgesteld = ingeklapt (alleen de kop met de status), concept = open. Handmatig klikken wint.
+	let commOverride = $state<boolean | null>(null);
+	const commOpen = $derived(commOverride ?? p?.status !== 'vastgesteld');
 
 	async function zetStatus(status: 'concept' | 'vastgesteld') {
 		await doe('status', async () => {
 			await postJSON('/api/positionering', { type: 'status', clientId: client.id, status });
 			if (p) p.status = status;
+			commOverride = null;
 		});
 	}
 
 	const naarRegels = (s: string) => s.split('\n').map((r) => r.trim()).filter(Boolean);
 	const kort = (s: string, max = 150) => (s.length > max ? s.slice(0, max).trimEnd() + '…' : s);
 	const veld =
-		'w-full rounded-xl border bg-background px-3 py-2 text-sm text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';
+		'w-full rounded-xl border bg-card px-3 py-2 text-sm text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';
 	const kaart = 'rounded-2xl border bg-card p-5';
 	const koptekst = 'font-display text-lg font-bold text-brand-green';
 	const klein = 'text-[12px] font-semibold uppercase tracking-wider text-muted-foreground';
@@ -500,7 +506,7 @@
 							De AI stelde deze lege plek voor. Sleep de ellips naar de plek die je wilt innemen en pas de toelichting aan.
 						</p>
 						<label class="flex flex-col gap-1 text-[12px] text-muted-foreground">Waarom is deze plek kansrijk, en wat moet de klant laten zien?
-							<textarea class={cn(veld, 'min-h-[120px]')} rows="5" bind:value={p.positie.uitleg} onchange={bewaarPositie}></textarea>
+							<textarea class={cn(veld, 'field-sizing-content', 'min-h-[120px]')} rows="5" bind:value={p.positie.uitleg} onchange={bewaarPositie}></textarea>
 						</label>
 						<div class="grid grid-cols-2 gap-3 text-[12px] text-muted-foreground">
 							<label class="flex flex-col gap-1">Breedte
@@ -536,28 +542,40 @@
 				</div>
 			{/if}
 
-			<div class="flex flex-wrap items-end justify-between gap-3">
-				<div>
-					<h2 class="font-display text-2xl font-medium text-brand-green">Communicatiebasis</h2>
-					<p class="mt-0.5 max-w-2xl text-sm text-muted-foreground">
-						Het uitgangspunt voor alle advertenties van {client.naam}. Alles hieronder kun je aanpassen.
-					</p>
-				</div>
+			<div class="flex flex-wrap items-center justify-between gap-3">
 				{#if p.communicatie}
-					<div class="flex flex-wrap items-center gap-2">
+					<button
+						type="button"
+						class="flex items-center gap-3 text-left"
+						aria-expanded={commOpen}
+						onclick={() => (commOverride = !commOpen)}
+					>
+						<h2 class="font-display text-2xl font-medium text-brand-green">Communicatiebasis</h2>
 						<span class={cn('rounded-full px-3 py-1 text-[11.5px] font-semibold', p.status === 'vastgesteld' ? 'bg-brand-green text-white' : 'bg-muted text-muted-foreground')}>
 							{p.status === 'vastgesteld' ? 'Vastgesteld' : 'Concept'}
 						</span>
-						<button type="button" class={knopRand} onclick={maakCommunicatie} disabled={bezig !== null}>
-							{#if bezig === 'comm'}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Opnieuw schrijven{/if}
-						</button>
-						{#if p.status === 'vastgesteld'}
-							<button type="button" class={knopRand} onclick={() => zetStatus('concept')} disabled={bezig !== null}>Terug naar concept</button>
-						{:else}
-							<button type="button" class={knopPrimair} onclick={() => zetStatus('vastgesteld')} disabled={bezig !== null}>
-								<Check class="size-4" /> Stel vast
+						<ChevronRight class={cn('size-5 shrink-0 text-muted-foreground transition-transform', commOpen && 'rotate-90')} />
+					</button>
+					{#if commOpen}
+						<div class="flex flex-wrap items-center gap-2">
+							<button type="button" class={knopRand} onclick={maakCommunicatie} disabled={bezig !== null}>
+								{#if bezig === 'comm'}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Opnieuw schrijven{/if}
 							</button>
-						{/if}
+							{#if p.status === 'vastgesteld'}
+								<button type="button" class={knopRand} onclick={() => zetStatus('concept')} disabled={bezig !== null}>Terug naar concept</button>
+							{:else}
+								<button type="button" class={knopPrimair} onclick={() => zetStatus('vastgesteld')} disabled={bezig !== null}>
+									<Check class="size-4" /> Stel vast
+								</button>
+							{/if}
+						</div>
+					{/if}
+				{:else}
+					<div>
+						<h2 class="font-display text-2xl font-medium text-brand-green">Communicatiebasis</h2>
+						<p class="mt-0.5 max-w-2xl text-sm text-muted-foreground">
+							Het uitgangspunt voor alle advertenties van {client.naam}.
+						</p>
 					</div>
 				{/if}
 			</div>
@@ -573,6 +591,7 @@
 				</div>
 			{:else}
 				{@const c = p.communicatie}
+				{#if commOpen}
 				{#if p.status === 'vastgesteld'}
 					<p class="rounded-2xl bg-brand-lime/30 px-4 py-2.5 text-[13px] font-medium text-brand-green">
 						Vastgesteld: de app geeft deze basis nu mee aan de trigger map, matrix, briefs, scripts en advertentieteksten die je daarna maakt.
@@ -586,11 +605,11 @@
 				<!-- De kern: altijd zichtbaar -->
 				<div class={cn(kaart, 'grid gap-4 md:grid-cols-2')}>
 					<label class="flex flex-col gap-1 md:col-span-2 {klein}">Positie in één zin
-						<textarea class={cn(veld, 'text-[15px] font-medium normal-case tracking-normal')} rows="2" bind:value={c.positie_zin} onchange={bewaarComm}></textarea></label>
+						<textarea class={cn(veld, 'field-sizing-content', 'text-[15px] font-medium normal-case tracking-normal')} rows="2" bind:value={c.positie_zin} onchange={bewaarComm}></textarea></label>
 					<label class="flex flex-col gap-1 {klein}">Merkbelofte
-						<textarea class={cn(veld, 'normal-case tracking-normal')} rows="3" bind:value={c.merkbelofte} onchange={bewaarComm}></textarea></label>
+						<textarea class={cn(veld, 'field-sizing-content', 'normal-case tracking-normal')} rows="3" bind:value={c.merkbelofte} onchange={bewaarComm}></textarea></label>
 					<label class="flex flex-col gap-1 {klein}">Inzicht over de doelgroep
-						<textarea class={cn(veld, 'normal-case tracking-normal')} rows="3" bind:value={c.doelgroep_inzicht} onchange={bewaarComm}></textarea></label>
+						<textarea class={cn(veld, 'field-sizing-content', 'normal-case tracking-normal')} rows="3" bind:value={c.doelgroep_inzicht} onchange={bewaarComm}></textarea></label>
 				</div>
 
 				<!-- De rest: ingeklapt, met een voorvertoning van wat erin staat -->
@@ -607,7 +626,7 @@
 							{#each c.pijlers as pijler, i (i)}
 								<div class="space-y-1.5 rounded-2xl bg-muted/40 p-3">
 									<input class={cn(veld, 'font-semibold')} bind:value={pijler.naam} onchange={bewaarComm} />
-									<textarea class={cn(veld, 'text-[12.5px]')} rows="3" bind:value={pijler.uitleg} onchange={bewaarComm}></textarea>
+									<textarea class={cn(veld, 'field-sizing-content', 'text-[13.5px] leading-relaxed')} rows="7" bind:value={pijler.uitleg} onchange={bewaarComm}></textarea>
 								</div>
 							{/each}
 						</div>
@@ -623,10 +642,10 @@
 						</summary>
 						<div class="grid gap-4 border-t px-5 pb-5 pt-4 md:grid-cols-2">
 							<label class="flex flex-col gap-1 {klein}">Wel
-								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="6" value={c.tone_is.join('\n')} onchange={(e) => { c.tone_is = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
+								<textarea class={cn(veld, 'field-sizing-content', 'normal-case tracking-normal')} rows="6" value={c.tone_is.join('\n')} onchange={(e) => { c.tone_is = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
 								<span class="text-[11.5px] font-normal normal-case tracking-normal">Eén eigenschap per regel.</span></label>
 							<label class="flex flex-col gap-1 {klein}">Niet
-								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="6" value={c.tone_is_niet.join('\n')} onchange={(e) => { c.tone_is_niet = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
+								<textarea class={cn(veld, 'field-sizing-content', 'normal-case tracking-normal')} rows="6" value={c.tone_is_niet.join('\n')} onchange={(e) => { c.tone_is_niet = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea>
 								<span class="text-[11.5px] font-normal normal-case tracking-normal">Wat het merk nadrukkelijk niet is.</span></label>
 						</div>
 					</details>
@@ -641,9 +660,9 @@
 						</summary>
 						<div class="grid gap-4 border-t px-5 pb-5 pt-4 md:grid-cols-2">
 							<label class="flex flex-col gap-1 {klein}">Gebruiken
-								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="5" value={c.woordkeuze_gebruik.join('\n')} onchange={(e) => { c.woordkeuze_gebruik = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
+								<textarea class={cn(veld, 'field-sizing-content', 'normal-case tracking-normal')} rows="5" value={c.woordkeuze_gebruik.join('\n')} onchange={(e) => { c.woordkeuze_gebruik = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
 							<label class="flex flex-col gap-1 {klein}">Vermijden
-								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="5" value={c.woordkeuze_vermijd.join('\n')} onchange={(e) => { c.woordkeuze_vermijd = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
+								<textarea class={cn(veld, 'field-sizing-content', 'normal-case tracking-normal')} rows="5" value={c.woordkeuze_vermijd.join('\n')} onchange={(e) => { c.woordkeuze_vermijd = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
 						</div>
 					</details>
 
@@ -657,9 +676,9 @@
 						</summary>
 						<div class="grid gap-4 border-t px-5 pb-5 pt-4 md:grid-cols-2">
 							<label class="flex flex-col gap-1 {klein}">Bewijspunten (alleen uit de data)
-								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="5" value={c.bewijspunten.join('\n')} onchange={(e) => { c.bewijspunten = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
+								<textarea class={cn(veld, 'field-sizing-content', 'normal-case tracking-normal')} rows="5" value={c.bewijspunten.join('\n')} onchange={(e) => { c.bewijspunten = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
 							<label class="flex flex-col gap-1 {klein}">Pay-off opties
-								<textarea class={cn(veld, 'normal-case tracking-normal')} rows="5" value={c.payoff_opties.join('\n')} onchange={(e) => { c.payoff_opties = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
+								<textarea class={cn(veld, 'field-sizing-content', 'normal-case tracking-normal')} rows="5" value={c.payoff_opties.join('\n')} onchange={(e) => { c.payoff_opties = naarRegels(e.currentTarget.value); bewaarComm(); }}></textarea></label>
 						</div>
 					</details>
 
@@ -686,15 +705,16 @@
 											{/each}
 										</div>
 										<label class="flex flex-col gap-1 text-[11.5px] text-muted-foreground">Taak
-											<textarea class={cn(veld, 'text-[12.5px]')} rows="2" bind:value={laag.taak} onchange={bewaarComm}></textarea></label>
+											<textarea class={cn(veld, 'field-sizing-content', 'text-[12.5px]')} rows="2" bind:value={laag.taak} onchange={bewaarComm}></textarea></label>
 										<label class="flex flex-col gap-1 text-[11.5px] text-muted-foreground">Aanpak
-											<textarea class={cn(veld, 'text-[12.5px]')} rows="4" bind:value={laag.aanpak} onchange={bewaarComm}></textarea></label>
+											<textarea class={cn(veld, 'field-sizing-content', 'text-[12.5px]')} rows="4" bind:value={laag.aanpak} onchange={bewaarComm}></textarea></label>
 									</div>
 								{/each}
 							</div>
 						</div>
 					</details>
 				</div>
+				{/if}
 
 				<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-lime/50 bg-brand-mint/50 px-6 py-5">
 					<div>

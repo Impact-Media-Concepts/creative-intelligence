@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { BEWUSTZIJN_KLEUR } from '$lib/trigger-map';
 	import { cn } from '$lib/utils';
+	import { page } from '$app/state';
 	import { groepeerPerFase, type PakketConcept } from '$lib/pakket';
 	import { leesScriptMetBeeld } from '$lib/storyboard';
 	import StoryboardBlad from '$lib/components/app/StoryboardBlad.svelte';
 	import Printer from '@lucide/svelte/icons/printer';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import FileStack from '@lucide/svelte/icons/file-stack';
 
 	let { data } = $props();
@@ -19,6 +21,7 @@
 <div class="space-y-8 pb-16">
 	<header class="flex flex-wrap items-end justify-between gap-3 print:hidden">
 		<div>
+			<a href={`/klanten/${page.params.id}/productie`} class="mb-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-green hover:underline"><ArrowLeft class="size-3.5" /> Terug naar Creatie</a>
 			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Storyboard</h1>
 			<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
 				De briefing als beeld: per concept zie je scène voor scène wat er gezegd wordt en wat er in beeld moet

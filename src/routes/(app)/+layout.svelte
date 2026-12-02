@@ -65,7 +65,16 @@
 							]
 						},
 						{ label: 'Bepalen', href: `${b}/testruimte`, paden: [`${b}/testruimte`] },
-						{ label: 'Maken', href: `${b}/productie`, paden: [`${b}/productie`, `${b}/storyboard`, `${b}/pakket`] },
+						{
+								label: 'Maken',
+								href: `${b}/productie`,
+								paden: [`${b}/productie`, `${b}/storyboard`, `${b}/pakket`],
+								subs: [
+									{ label: 'Creatie', href: `${b}/productie` },
+									{ label: 'Storyboard', href: `${b}/storyboard` },
+									{ label: 'Briefing-pakket', href: `${b}/pakket` }
+								]
+							},
 						{ label: 'Testen', href: `${b}/testbord`, paden: [`${b}/testbord`] },
 						{ label: 'Leren', href: `${b}/learnings`, paden: [`${b}/learnings`] }
 					];

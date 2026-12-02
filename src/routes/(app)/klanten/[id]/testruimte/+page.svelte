@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { postJSON } from '$lib/saver.svelte';
-	import { FORMATS, STRUCTUREN, CTA_SUGGESTIES } from '$lib/matrix';
+	import { FORMATS, STRUCTUREN, CTA_SUGGESTIES, STRUCTUUR_UITLEG, FORMAT_UITLEG } from '$lib/matrix';
 	import {
 		riceScore,
 		afgeleidePrioriteit,
@@ -20,6 +20,7 @@
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import Minus from '@lucide/svelte/icons/minus';
 	import AngleRaster from '$lib/components/app/AngleRaster.svelte';
+	import FasesInfo from '$lib/components/app/FasesInfo.svelte';
 	import Plus from '@lucide/svelte/icons/plus';
 
 	let { data } = $props();
@@ -47,9 +48,9 @@
 		rolCls: string;
 	}[] = [
 		{ key: 'aanbod', label: 'Aanbod', kort: 'aanbod', as: 'Aanbod', rol: 'multiplier', uitleg: 'Elke extra keuze vermenigvuldigt alles. Kies bewust.', accent: 'bg-brand-orange text-white border-brand-orange', rolCls: 'bg-[#FEF0E8] text-[#B8410C]' },
-		{ key: 'angle', label: 'Invalshoek', kort: 'invalshoeken', as: 'Invalshoek', rol: 'strategisch', uitleg: 'De trigger per persona, uit je trigger map.', accent: 'bg-brand-green text-white border-brand-green', rolCls: 'bg-brand-mint text-brand-green' },
+		{ key: 'angle', label: 'Invalshoek', kort: 'invalshoeken', as: 'Invalshoek', rol: 'strategisch', uitleg: 'De trigger per persona, uit je trigger map. Het cijfer is de prioriteit: hoger = eerder testen.', accent: 'bg-brand-green text-white border-brand-green', rolCls: 'bg-brand-mint text-brand-green' },
 		{ key: 'format', label: 'Format', kort: 'formats', as: 'Format', rol: 'productie', uitleg: 'Hoe de creative eruitziet.', accent: 'bg-brand-action text-white border-brand-action', rolCls: 'bg-muted text-muted-foreground' },
-		{ key: 'structuur', label: 'Structuur', kort: 'structuur', as: 'Structuur', rol: 'optioneel', uitleg: 'Leeg laten = niet variëren. Kies er meer om ook dit te testen.', accent: 'bg-brand-grass text-white border-brand-grass', rolCls: 'bg-muted text-muted-foreground' },
+		{ key: 'structuur', label: 'Structuur', kort: 'structuur', as: 'Structuur', rol: 'optioneel', uitleg: 'Leeg laten = niet variëren. Twijfel je? Laat leeg, dan test je eerst alleen de rest. Kies er meer om ook dit te vergelijken.', accent: 'bg-brand-grass text-white border-brand-grass', rolCls: 'bg-muted text-muted-foreground' },
 		{ key: 'creator', label: 'Creator', kort: 'creators', as: 'Creator', rol: 'productie', uitleg: 'Wie er in beeld staat.', accent: 'bg-brand-lime text-brand-green border-brand-lime', rolCls: 'bg-muted text-muted-foreground' }
 	];
 
@@ -133,12 +134,13 @@
 	);
 	const meterKleur = { leeg: 'bg-border', strak: 'bg-brand-action', ruim: 'bg-brand-lime', teveel: 'bg-brand-orange' };
 	const oordeelBg = { leeg: 'bg-muted', strak: 'bg-brand-mint', ruim: 'bg-[#F4FAE8]', teveel: 'bg-[#FEF0E8]' };
+	const horizonLabel = $derived((HORIZONS.find((h) => h.n === horizon)?.label ?? '').toLowerCase());
 	const oordeel = $derived(
 		{
-			leeg: 'Kies per dimensie minstens één optie.',
-			strak: `Strak. ${lines} lijnen past binnen je horizon van ${horizon}.`,
-			ruim: `Ruim: ${lines} lijnen tegen een streef van ${horizon}. Prima als je verder vooruit shoot.`,
-			teveel: `Te veel: ${lines} lijnen tegen ${horizon}. Test minder assen tegelijk of kies de startset.`
+			leeg: 'Kies per onderdeel minstens één optie.',
+			strak: `Past: ${lines} concepten is haalbaar voor ${horizonLabel} (richtlijn ${horizon}).`,
+			ruim: `Iets veel: ${lines} concepten, de richtlijn voor ${horizonLabel} is ${horizon}. Kan als je wat meer tijd of productiecapaciteit hebt.`,
+			teveel: `Te veel: ${lines} concepten, de richtlijn voor ${horizonLabel} is ${horizon}. Kies minder opties, of gebruik de aanbevolen startset hieronder.`
 		}[niveau]
 	);
 
@@ -274,7 +276,7 @@
 				{/each}
 				<span class="ml-1 inline-flex items-baseline gap-2">
 					<span class="font-display text-[40px] font-bold leading-none text-sidebar-primary">{lines}</span>
-					<span class="text-[15px] font-medium">lijnen</span>
+					<span class="text-[15px] font-medium">concepten</span>
 				</span>
 				<span class="ml-auto whitespace-nowrap text-[13px] text-sidebar-foreground">
 					× {hooksN} hooks = <strong class="font-semibold text-white">{lines * hooksN} test-varianten</strong>
@@ -297,6 +299,7 @@
 								</div>
 								<p class="mt-0.5 text-[13px] text-muted-foreground">{d.uitleg}</p>
 							</div>
+							{#if d.key === 'angle'}<FasesInfo />{/if}
 							<span
 								class={cn(
 									'inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-3 py-[5px] text-xs font-semibold transition-all',
@@ -317,6 +320,7 @@
 								{@const inv = d.key === 'angle' ? angleByName(o) : undefined}
 								<button
 									type="button"
+									title={d.key === 'structuur' ? STRUCTUUR_UITLEG[o] : d.key === 'format' ? FORMAT_UITLEG[o] : undefined}
 									class={cn(
 										'inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-left text-[13.5px]',
 										lift,
@@ -334,7 +338,10 @@
 									{/if}
 									{o || '(naamloos)'}
 									{#if inv?.score}
-										<span class={cn('text-[11px] font-semibold', aan ? 'text-sidebar-primary' : 'text-muted-foreground/70')}>{score1(riceScore(inv.score))}</span>
+										<span
+												title={`Prioriteit ${score1(riceScore(inv.score))} (max. 27): hoe kansrijk deze invalshoek is. Hoger = eerder testen.`}
+												class={cn('text-[11px] font-semibold', aan ? 'text-sidebar-primary' : 'text-muted-foreground/70')}>{score1(riceScore(inv.score))}</span
+											>
 									{/if}
 								</button>
 							{/each}
@@ -350,7 +357,23 @@
 							/>
 						</div>
 
-						{#if d.key === 'angle' && data.versieId}
+													{#if d.key === 'structuur'}
+								<details class="group mt-3">
+									<summary class="cursor-pointer list-none text-[13px] font-medium text-brand-green hover:underline [&::-webkit-details-marker]:hidden">
+										Wat betekent elke structuur?
+									</summary>
+									<dl class="mt-2 grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-2">
+										{#each Object.entries(STRUCTUUR_UITLEG) as [naam, tekst] (naam)}
+											<div>
+												<dt class="font-semibold">{naam}</dt>
+												<dd class="text-muted-foreground">{tekst}</dd>
+											</div>
+										{/each}
+									</dl>
+								</details>
+							{/if}
+
+							{#if d.key === 'angle' && data.versieId}
 							{#if toonRaster}
 								<AngleRaster
 									versieId={data.versieId}
@@ -390,7 +413,7 @@
 						</div>
 					</div>
 					<div class={cn(kaart, 'px-[22px] py-5')}>
-						<p class={cn(eyebrow, 'text-muted-foreground')}>Hooks per lijn</p>
+						<p class={cn(eyebrow, 'text-muted-foreground')}>Hooks per concept</p>
 						<div class="flex items-center gap-3.5 pt-2.5">
 							<button type="button" aria-label="Minder hooks" class="flex size-10 items-center justify-center rounded-full border bg-card text-brand-green transition-all hover:-translate-y-0.5 hover:border-brand-action motion-reduce:hover:translate-y-0" onclick={() => (hooks = Math.max(1, hooksN - 1))}><Minus class="size-4" /></button>
 							<span class="min-w-9 text-center font-display text-[32px] font-bold leading-none text-brand-green">{hooksN}</span>
@@ -406,12 +429,12 @@
 				class="flex flex-col gap-3.5 lg:sticky lg:top-5"
 				data-tour-order="2"
 				data-tour-title="Meter, startset & acties"
-				data-tour-text="Zie of je set past bij je horizon, en welke lijnen de tool op RICE als startset aanraadt. Klik 'Maak je testset' om ze als concepten klaar te zetten op het Testbord."
+				data-tour-text="Zie of je set past bij je horizon, en welke concepten de tool op prioriteit als startset aanraadt. Klik 'Maak je testset' om ze als concepten klaar te zetten op het Testbord."
 			>
 				<div class={cn(kaart, 'p-[22px]')}>
 					<div class="flex items-baseline justify-between gap-2.5">
-						<p class={cn(eyebrow, 'text-muted-foreground')}>Past dit bij je horizon?</p>
-						<span class="text-xs text-muted-foreground">streef {horizon}</span>
+						<p class={cn(eyebrow, 'text-muted-foreground')}>Past dit bij je planning?</p>
+						<span class="text-xs text-muted-foreground">richtlijn {horizon} concepten</span>
 					</div>
 					<div class="relative mt-4 h-3 rounded-full bg-muted">
 						<div class={cn('h-3 rounded-full transition-all duration-[350ms]', meterKleur[niveau])} style="width:{meterPct}%"></div>
@@ -425,7 +448,7 @@
 						<span class="text-[13.5px] font-medium leading-snug">{oordeel}</span>
 					</div>
 					<div class="flex flex-wrap items-center gap-1.5 pt-3.5">
-						<span class="text-[12.5px] text-muted-foreground">Je test:</span>
+						<span class="text-[12.5px] text-muted-foreground">Je vergelijkt op:</span>
 						{#each testAssen as d (d.key)}
 							<span class={cn('rounded-full px-[11px] py-1 text-xs font-semibold', d.accent)}>{d.as}</span>
 						{/each}
@@ -439,7 +462,7 @@
 					<div class="flex items-center justify-between gap-2.5">
 						<div>
 							<p class="font-display text-lg font-bold text-brand-green">Aanbevolen startset</p>
-							<p class="mt-0.5 text-[12.5px] text-muted-foreground">Kansrijkste lijnen bovenaan, op RICE</p>
+							<p class="mt-0.5 text-[12.5px] text-muted-foreground">Kansrijkste concepten bovenaan, op prioriteit</p>
 						</div>
 						<span class="rounded-full bg-brand-mint px-[11px] py-1 text-xs font-bold text-brand-green">{focus.length}</span>
 					</div>
@@ -462,7 +485,7 @@
 						{/if}
 					</div>
 					{#if combos.length > horizon}
-						<p class="mt-2.5 text-center text-xs text-muted-foreground">+{combos.length - horizon} lijnen buiten focus, bewaard voor een volgende ronde</p>
+						<p class="mt-2.5 text-center text-xs text-muted-foreground">+{combos.length - horizon} concepten buiten focus, bewaard voor een volgende ronde</p>
 					{/if}
 				</div>
 
