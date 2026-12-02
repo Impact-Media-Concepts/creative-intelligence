@@ -12,6 +12,7 @@
 
 import { GUARDRAIL, type MetaMetrics } from './meta';
 import { bewustzijnVan, type Bewustzijn } from './trigger-map';
+import { TESTVOLGORDE } from './matrix';
 
 export interface ResConcept {
 	id: string;
@@ -62,7 +63,19 @@ export interface LidResultaat {
 	autoWinnaar: boolean;
 }
 
+/** Wat de tool de strateeg adviseert te doen met deze test. Alles is een advies: er wordt nooit iets gesloten of gewijzigd. */
+export type AdviesSoort = 'sluit_winnaar' | 'sluit_geen_winnaar' | 'wacht' | 'beslist' | 'geen_data';
+export interface TestAdvies {
+	soort: AdviesSoort;
+	/** Korte kop, bv. "Sluit de test: X wint". */
+	kop: string;
+	/** Uitleg en de volgende stap in gewone taal. */
+	tekst: string;
+}
+
 export interface GroepResultaat {
+	/** Het advies bij deze test: sluiten met winnaar, sluiten zonder winnaar, wachten of al beslist. */
+	advies: TestAdvies;
 	sleutel: string;
 	fase: Bewustzijn;
 	variabele: string;
@@ -178,6 +191,31 @@ function groepVoortgang(leden: LidResultaat[], status: GroepStatus): number | nu
 	return Math.min(95, Math.round(p * 100));
 }
 
+/** De variabele die in de volgende test aan de beurt is (invalshoek, format, structuur, creator). */
+function volgendeVariabele(variabele: string): string | null {
+	const i = (TESTVOLGORDE as readonly string[]).indexOf(variabele);
+	return i >= 0 && i < TESTVOLGORDE.length - 1 ? TESTVOLGORDE[i + 1] : null;
+}
+
+/**
+ * Een leerpunt voor een winnaar, afgeleid van de cijfers, voor als er geen AI-analyse is.
+ * Geen verzonnen oorzaken: alleen wat de cijfers laten zien en de eerstvolgende stap.
+ */
+export function leerpuntVoorWinnaar(groep: GroepResultaat, winnaarId: string): { wat_werkte: string; volgende_stap: string } | null {
+	const lid = groep.leden.find((l) => l.id === winnaarId);
+	if (!lid || lid.waarde == null || !groep.metric) return null;
+	const andere = groep.leden.filter((l) => l.id !== winnaarId && l.waarde != null).sort((a, b) => (b.waarde ?? 0) - (a.waarde ?? 0))[0];
+	const verschil =
+		andere && andere.waarde && andere.waarde > 0
+			? `, ${Math.round(((lid.waarde - andere.waarde) / andere.waarde) * 100)}% beter dan "${andere.naam}" (${andere.waardeLabel})`
+			: '';
+	const volgende = volgendeVariabele(groep.variabele);
+	return {
+		wat_werkte: `In de test op ${groep.variabele.toLowerCase()} (${groep.fase}) won deze variant op ${groep.metricLabel}: ${lid.waardeLabel}${verschil}.`,
+		volgende_stap: volgende ? `Bouw voort op deze winnaar en test nu ${volgende.toLowerCase()}.` : 'Bouw voort op deze winnaar, bijvoorbeeld met een nieuwe hook of een nieuw aanbod.'
+	};
+}
+
 /** Rekent alle testgroepen door. Groepen met minstens één cijfer komen bovenaan. */
 export function berekenResultaten(concepten: ResConcept[]): GroepResultaat[] {
 	const groepen = new Map<string, ResConcept[]>();
@@ -226,6 +264,7 @@ export function berekenResultaten(concepten: ResConcept[]): GroepResultaat[] {
 		// Geen enkel cijfer in de groep.
 		if (!metric) {
 			uit.push({
+				advies: { soort: 'geen_data', kop: 'Nog geen cijfers', tekst: 'Koppel de advertenties aan Meta of vul de cijfers in om te vergelijken.' },
 				sleutel,
 				fase,
 				variabele,
@@ -352,7 +391,34 @@ export function berekenResultaten(concepten: ResConcept[]): GroepResultaat[] {
 			uitleg = 'Er is maar één variant met een cijfer. Zodra een tweede variant resultaten heeft, verschijnt hier de stand.';
 		}
 
+		// Advies: sluiten met winnaar, sluiten zonder winnaar (genoeg data, geen verschil) of wachten.
+		const volgende = volgendeVariabele(variabele);
+		const beideHard = !!lm && !!tm && haaltAlles(drempels(lm, metric)) && haaltAlles(drempels(tm, metric));
+		let advies: TestAdvies;
+		if (winnaar) {
+			advies = {
+				soort: 'beslist',
+				kop: 'Beslist',
+				tekst: `Zet de andere varianten uit in Meta en laat de winnaar doorlopen. Bouw voort op de winnaar${volgende ? ` met een test op ${volgende.toLowerCase()}` : ''} in de volgende ronde.`
+			};
+		} else if (klaar && leider) {
+			advies = {
+				soort: 'sluit_winnaar',
+				kop: `Sluit de test: ${leider.invalshoek ?? 'de leider'} wint`,
+				tekst: `Zet de andere varianten uit in Meta en laat ${leider.invalshoek ?? 'de leider'} doorlopen. Markeer de winnaar, dan bouwt de volgende ronde erop voort${volgende ? ` (volgende test: ${volgende.toLowerCase()})` : ''}.`
+			};
+		} else if (beideHard && leider && tweede) {
+			advies = {
+				soort: 'sluit_geen_winnaar',
+				kop: 'Sluit de test zonder winnaar',
+				tekst: `Beide varianten hebben genoeg data (${METRIC_LABEL[metric]} ${formatWaarde(metric, leiderWaarde)} tegen ${formatWaarde(metric, waardeVan(tweede, metric))}), maar het verschil is te klein of te onzeker. Er is meer te halen met een nieuwe test op een andere variabele${volgende ? `, bijvoorbeeld ${volgende.toLowerCase()}` : ''}.`
+			};
+		} else {
+			advies = { soort: 'wacht', kop: 'Nog te vroeg', tekst: uitleg };
+		}
+
 		uit.push({
+			advies,
 			sleutel,
 			fase,
 			variabele,

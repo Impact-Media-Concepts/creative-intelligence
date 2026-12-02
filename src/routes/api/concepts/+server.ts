@@ -11,6 +11,7 @@ import { normAdvertentie } from '$lib/productie';
 import { CLAUDE_MODEL } from '$lib/server/claude';
 import { volgendeRonde, plaatsConcepten } from '$lib/server/ronde';
 import { afgeleidePrioriteit, bewustzijnVan, type InvalshoekScore } from '$lib/trigger-map';
+import { berekenResultaten, leerpuntVoorWinnaar, type ResConcept } from '$lib/resultaten';
 
 type ConceptInsert = Database['public']['Tables']['concepts']['Insert'];
 
@@ -248,12 +249,16 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 			// concepten bouwen voort op winnaars en vermijden ontkrachte invalshoeken.
 			const { data: eerdere } = await supabase
 				.from('concepts')
-				.select('invalshoek, funnelfase, awareness, format, structuur, creator_type, is_winnaar, ai_analyse, observatie')
+				.select('*')
 				.eq('client_id', clientId);
+			const groepen = berekenResultaten((eerdere ?? []) as unknown as ResConcept[]);
 			const loopWinnaars = (eerdere ?? [])
 				.filter((c) => c.is_winnaar)
 				.map((c) => {
-					const a = (c.ai_analyse as { wat_werkte?: string; volgende_stap?: string } | null) ?? null;
+					const eigen = (c.ai_analyse as { wat_werkte?: string; volgende_stap?: string } | null) ?? null;
+					// Zonder AI-analyse een leerpunt uit de cijfers, zodat de volgende ronde weet waarom dit won.
+					const groep = groepen.find((g) => g.leden.some((l) => l.id === c.id));
+					const a = eigen?.wat_werkte ? eigen : groep ? leerpuntVoorWinnaar(groep, c.id) : null;
 					return {
 						invalshoek: c.invalshoek,
 						bewustzijn: bewustzijnVan(c),

@@ -369,7 +369,7 @@
 								{@const leider = test.varianten.find((v) => v.concept.id === g.leiderId)}
 								<div class="flex flex-wrap items-center gap-3 rounded-2xl border border-brand-lime bg-brand-lime/20 px-4 py-3">
 									<Trophy class="size-5 shrink-0 text-brand-green" />
-									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{leider ? naamVan(leider) : 'De leider'}</span> lijkt te winnen. {g.uitleg}</p>
+									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{leider ? naamVan(leider) : 'De leider'}</span> lijkt te winnen. {g.uitleg}<span class="mt-1 block"><span class="font-semibold text-brand-green">{g.advies.kop}.</span> {g.advies.tekst}</span></p>
 									<button
 										type="button"
 										class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#00432E] disabled:opacity-60"
@@ -382,7 +382,7 @@
 							{:else if g.status === 'winnaar' && winnaar}
 								<div class="flex flex-wrap items-center gap-3 rounded-2xl border border-brand-green/30 bg-brand-mint/50 px-4 py-3">
 									<Trophy class="size-5 shrink-0 text-brand-green" />
-									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{naamVan(winnaar)}</span> heeft gewonnen. Bouw voort op de winnaar in de volgende ronde.</p>
+									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{naamVan(winnaar)}</span> heeft gewonnen. {g.advies.tekst}</p>
 									<button
 										type="button"
 										class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#00432E] disabled:opacity-60"
@@ -391,6 +391,12 @@
 									>
 										{#if bezig['v' + winnaar.concept.id]}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Volgende ronde{/if}
 									</button>
+								</div>
+							{:else if g.advies.soort === 'sluit_geen_winnaar'}
+								<div class="flex flex-wrap items-center gap-3 rounded-2xl border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3">
+									<OctagonX class="size-5 shrink-0 text-[#B8410C]" />
+									<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-[#B8410C]">{g.advies.kop}.</span> {g.advies.tekst}</p>
+									<a href="{base}/testruimte" class="inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[12.5px] font-semibold text-brand-green transition-colors hover:bg-brand-mint/50">Nieuwe test samenstellen</a>
 								</div>
 							{/if}
 
@@ -554,6 +560,11 @@
 							<div class="flex items-center gap-3 rounded-2xl border border-brand-lime bg-brand-lime/20 px-4 py-3">
 								<Trophy class="size-5 shrink-0 text-brand-green" />
 								<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{leider?.naam || 'De leider'}</span> lijkt te winnen. {g.uitleg}</p>
+							</div>
+						{:else if g && g.advies.soort === 'sluit_geen_winnaar'}
+							<div class="flex items-center gap-3 rounded-2xl border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3">
+								<OctagonX class="size-5 shrink-0 text-[#B8410C]" />
+								<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-[#B8410C]">{g.advies.kop}.</span> {g.advies.tekst}</p>
 							</div>
 						{:else if g && g.voortgangPct != null && g.status === 'loopt'}
 							<p class="text-[12.5px] text-muted-foreground">{g.uitleg}</p>

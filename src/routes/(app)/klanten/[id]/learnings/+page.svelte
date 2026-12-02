@@ -8,6 +8,7 @@
 	import type { Analyse } from '$lib/sprint';
 	import { METRIC_VELDEN } from '$lib/sprint';
 	import { invalshoekStatus } from '$lib/trigger-map';
+	import { berekenResultaten, leerpuntVoorWinnaar, type ResConcept } from '$lib/resultaten';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import Brain from '@lucide/svelte/icons/brain';
 	import ThumbsUp from '@lucide/svelte/icons/thumbs-up';
@@ -40,6 +41,14 @@
 	let invWerktNiet = $derived(
 		data.invalshoeken.filter((i) => invalshoekStatus(i) === 'Getest — werkt niet')
 	);
+
+	// Een winnaar zonder AI-analyse krijgt een leerpunt uit de cijfers, zodat Leren nooit leeg blijft bij een winnaar.
+	const groepen = $derived(berekenResultaten(data.concepten as unknown as ResConcept[]));
+	function afgeleid(c: Concept) {
+		if (!c.is_winnaar || c.ai_analyse) return null;
+		const g = groepen.find((x) => x.leden.some((l) => l.id === c.id));
+		return g ? leerpuntVoorWinnaar(g, c.id) : null;
+	}
 
 	function analyseVan(c: Concept): Analyse | null {
 		return (c.ai_analyse as Analyse | null) ?? null;
@@ -234,6 +243,20 @@
 										<span><span class="font-medium">Volgende stap:</span> {a.volgende_stap}</span>
 									</p>
 								{/if}
+							</div>
+						{/if}
+
+						{#if afgeleid(c)}
+							{@const lp = afgeleid(c)}
+							<div class="space-y-1.5 rounded-md border border-brand-lime/40 bg-brand-mint/30 p-3 text-sm">
+								<p class="flex items-start gap-1.5">
+									<Brain class="mt-0.5 size-4 shrink-0 text-brand-green" />
+									<span><span class="font-medium">Wat werkte:</span> {lp?.wat_werkte}</span>
+								</p>
+								<p class="flex items-start gap-1.5">
+									<ArrowRight class="mt-0.5 size-4 shrink-0 text-brand-green" />
+									<span><span class="font-medium">Volgende stap:</span> {lp?.volgende_stap}</span>
+								</p>
 							</div>
 						{/if}
 					</Card.Content>

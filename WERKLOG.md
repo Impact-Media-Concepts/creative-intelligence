@@ -71,6 +71,12 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Testadvies: sluiten met winnaar, sluiten zonder winnaar, of wachten; leerpunt vanzelf
+- **Wat:** elke test (loop en eigen test) krijgt een advies (`GroepResultaat.advies`): "Sluit de test: X wint" (zet de andere varianten uit, markeer de winnaar), "Sluit de test zonder winnaar" (beide varianten hebben genoeg data maar het verschil is te klein of te onzeker; start een nieuwe test op de volgende variabele), "Nog te vroeg" (wat er nog ontbreekt) of "Beslist". Het Testbord toont dit in de bestaande banners, plus een nieuwe banner bij "zonder winnaar" met een link naar de Testruimte.
+- **Leerpunt:** een winnaar zonder AI-analyse krijgt in Leren een "Wat werkte / Volgende stap" uit de cijfers (`leerpuntVoorWinnaar`), en dezelfde tekst gaat mee naar Bepalen. Alleen wat de cijfers laten zien; geen verzonnen oorzaken.
+- **Regels:** de bestaande drempels (spend, vertoningen, dagen, aankopen, voorsprong, zekerheid). Geen streefwaarde per klant; "opschalen" is dus nog geen aparte uitkomst. Alles is advies: er wordt niets gesloten of gewijzigd in Meta.
+- **Verificatie:** svelte-check 0 fouten; de beslislogica is niet los getest en moet bij echte data worden bekeken.
+
 ### 2026-12-02 — Eigen tests op het Testbord (bestaande Meta-advertenties buiten de loop)
 - **Wat:** onderaan het Testbord staat "Eigen test toevoegen": naam, fase, wat je vergelijkt en twee of meer advertenties uit het gekoppelde Meta-account (zoeken, miniatuur). Het resultaat is een pil onder "Eigen tests · buiten de loop", met echte afbeelding, cijfers uit Meta, oordeel (leidt, achter, te vroeg) en advies als er een duidelijke leider is. Verwijderen kan (de advertenties in Meta blijven ongemoeid).
 - **Hoe:** aparte tabellen `eigen_tests` en `eigen_test_ads` (migratie 0025, RLS via `can_access_client`) en een eigen route `/api/eigen-test`. Er is geen concept uit de loop achter, dus Maken, Storyboard, matrix, Matrix-overzicht en de rest zien deze tests niet. De uitslag gebruikt dezelfde rekenregels als de loop-tests (`berekenResultaten`).
