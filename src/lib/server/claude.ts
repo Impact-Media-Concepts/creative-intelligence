@@ -13,8 +13,8 @@ import { DEFAULT_CLAUDE_MODEL } from '$lib/config';
  * De proxy ondersteunt GEEN output_config (json_schema) of thinking; JSON dwingen we
  * af via de system-prompt + een robuuste parser.
  */
-const PROXY_URL = env.API_USAGE_URL || 'https://api-usage.onlineklik.dev/api/v1/proxy';
-const PROXY_KEY = env.API_USAGE_KEY || '';
+export const PROXY_URL = env.API_USAGE_URL || 'https://api-usage.onlineklik.dev/api/v1/proxy';
+export const PROXY_KEY = env.API_USAGE_KEY || '';
 // connection_id is niet geheim (staat in de UI). De proxy kiest per connectie het model: de Claude Sonnet 5.5-connectie.
 // Volgorde: de nieuwe variabele van de proxy, daarna de oude naam, daarna de huidige connectie als vangnet.
 const CONNECTION_ID =
@@ -80,7 +80,7 @@ export interface ChatBericht {
 }
 
 /** Vertaalt een proxy-/providerfout naar een begrijpelijke, actiegerichte melding. */
-function proxyFoutmelding(status: number, bodyTekst: string): string {
+export function proxyFoutmelding(status: number, bodyTekst: string): string {
 	let code = '';
 	let msg = '';
 	try {

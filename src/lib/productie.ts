@@ -13,6 +13,8 @@ export interface Script {
 	beeld?: Partial<Record<ScriptBeat, string>>;
 	/** Eén beeldidee voor een statisch format (in plaats van een scène per beat); bewaard in hetzelfde JSON-veld. */
 	beeldidee?: string;
+	/** Pad van het door AI gemaakte beeld in de opslag (bucket concept-beelden). */
+	beeldafbeelding?: string;
 }
 
 /** De drie tekstvelden van een Meta-advertentie. */
@@ -56,7 +58,7 @@ export const LEEG_SCRIPT: Script = {
 };
 
 /** De vijf beats van het script (zonder de advertentietekst). */
-export type ScriptBeat = Exclude<keyof Script, 'advertentie' | 'beeld' | 'beeldidee'>;
+export type ScriptBeat = Exclude<keyof Script, 'advertentie' | 'beeld' | 'beeldidee' | 'beeldafbeelding'>;
 
 /** Labels + rendervolgorde van de script-beats. */
 export const SCRIPT_BEATS: Array<{ key: ScriptBeat; label: string; hint: string }> = [

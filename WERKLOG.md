@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Beeldgeneratie voor statische advertenties (Nano Banana 2 via de proxy)
+- **Wat:** bij Maken, tabblad Beeld, krijgt een statisch concept naast "Bedenk beeldidee" de knop "Genereer beeld". Het AI-beeldmodel (Nano Banana 2, gemini-3.1-flash-image, via de usage-proxy) maakt een afbeelding op basis van het beeldidee. Het beeld staat daarna in het advertentievoorbeeld links en groter in het tabblad, met "Nieuw beeld genereren" (met bevestiging, want het kost opnieuw tegoed).
+- **Hoe:** `lib/server/beeld.ts` roept de proxy aan met connectie `API_USAGE_CONN_NANO_BANANA_2` (alleen een prompt; proxy-fouten worden vertaald zoals bij de tekst-AI), bewaart het resultaat als bestand in een privé Supabase Storage-bucket `concept-beelden` (de server maakt die zelf aan; geen SQL nodig) en de pagina krijgt tijdelijke links van 1 uur. Het pad staat als `script.beeldafbeelding` in hetzelfde JSON-veld (geen migratie). Elke generatie wordt gelogd in `ai_logs` (module `beeld_generatie`, zonder de afbeelding zelf; met de kosten in eurocent).
+- **Bewust niet:** niet opgenomen in "Maak alles wat nog ontbreekt" (kost per beeld), alleen voor statische formats, en geen anonimisering (de prompt bevat geen persoonsgegevens).
+- **Onzeker tot de eerste echte generatie:** welke extra parameters de gemini-connectie accepteert (we sturen alleen `prompt`; beeldverhouding staat in de tekst), en hoe lang een generatie duurt.
+- **Verificatie:** `npm run check` 1209 bestanden, 0 fouten. Live test na deploy.
+
 ### 2026-12-02 — Nieuwe usage-proxy-instelling: connectie per model
 - **Nieuw bij de proxy:** een nieuwe sleutel en één connectie per model: `API_USAGE_CONN_CLAUDE_SONNET_5_5` (chat) en `API_USAGE_CONN_NANO_BANANA_2` (beeld, gemini-3.1-flash-image). De oude connectie is inactief (`ASSIGNMENT_INACTIVE`).
 - **Code:** `claude.ts` leest nu eerst `API_USAGE_CONN_CLAUDE_SONNET_5_5`, dan de oude `API_USAGE_CONNECTION_ID`, met de Sonnet 5.5-connectie als vangnet. `.env.example` en `/api/health/proxy` kennen de nieuwe namen. Nano Banana 2 is nog niet in gebruik (beeldgeneratie wacht op besluit).

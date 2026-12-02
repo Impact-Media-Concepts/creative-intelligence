@@ -17,7 +17,8 @@
 		cta = '',
 		format = '',
 		fase = '',
-		titel = ''
+		titel = '',
+		afbeelding = ''
 	}: {
 		merknaam: string;
 		hook?: string;
@@ -28,6 +29,8 @@
 		fase?: string;
 		/** Terugval voor het beeldvlak als er nog geen hook of tekst is (bv. de invalshoek). */
 		titel?: string;
+		/** Link naar een door AI gemaakt beeld; zonder dat tonen we de tekst in de kleur van de fase. */
+		afbeelding?: string;
 	} = $props();
 
 	const VLAK: Record<string, string> = {
@@ -64,13 +67,17 @@
 	{/if}
 
 	<div class="relative mt-2 aspect-[4/5] w-full overflow-hidden" style="background:{VLAK[fase] ?? 'linear-gradient(160deg,#F2F4F3,#DDE3E0)'}">
-		<span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-brand-green">
+		<span class="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-brand-green">
 			{#if isCarousel}<Images class="size-3" />{:else if isVideo}<Play class="size-3" />{:else}<ImageIcon class="size-3" />{/if}
 			{format || 'Format?'}
 		</span>
+		{#if afbeelding}
+			<img src={afbeelding} alt="" class="absolute inset-0 size-full object-cover" />
+		{:else}
 		<p class="absolute inset-0 flex items-center justify-center px-5 text-center font-display text-[17px] font-bold leading-tight text-brand-green">
 			{beeldTekst}
 		</p>
+		{/if}
 		{#if isVideo}
 			<span class="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-brand-green/90 text-white">
 				<Play class="size-4 fill-current" />

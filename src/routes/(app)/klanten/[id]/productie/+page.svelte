@@ -42,7 +42,8 @@
 			cta: String(s.cta ?? ''),
 			advertentie: normAdvertentie(s.advertentie),
 			beeld,
-			beeldidee: String(s.beeldidee ?? '')
+			beeldidee: String(s.beeldidee ?? ''),
+			beeldafbeelding: String(s.beeldafbeelding ?? '')
 		};
 	}
 	type Rij = Concept & { _script: ScriptMetBeeld; ronde?: number | null };
@@ -147,6 +148,25 @@
 			return false;
 		} finally {
 			bezig[c.id + 'beeld'] = false;
+		}
+	}
+	// Door AI gemaakte beelden: een tijdelijke link per concept (de server geeft ze mee, nieuwe komen hier bij).
+	let beeldUrl = $state<Record<string, string>>({});
+	const afbUrl = (c: Rij) => beeldUrl[c.id] ?? data.beeldUrls?.[c.id] ?? '';
+	async function genBeeldAfbeelding(c: Rij): Promise<boolean> {
+		if (afbUrl(c) && !confirm('Een nieuw beeld vervangt het huidige beeld en kost opnieuw AI-tegoed. Doorgaan?')) return false;
+		bezig[c.id + 'afb'] = true;
+		fout = null;
+		try {
+			const { pad, url } = await postJSON<{ pad: string; url: string | null }>('/api/concepts', { type: 'beeld_afbeelding_gen', id: c.id }, { taak: 'Beeld genereren', geenOpslagStatus: true });
+			if (url) beeldUrl[c.id] = url;
+			c._script.beeldafbeelding = pad;
+			return true;
+		} catch (e) {
+			fout = leesFout(e, 'Beeld maken mislukt');
+			return false;
+		} finally {
+			bezig[c.id + 'afb'] = false;
 		}
 	}
 	async function genBeeld(c: Rij): Promise<boolean> {
@@ -324,6 +344,7 @@
 									format={c.format ?? ''}
 									fase={bewustzijnVan(c)}
 									titel={c.invalshoek ?? ''}
+									afbeelding={afbUrl(c)}
 								/>
 							</div>
 
@@ -425,6 +446,19 @@
 													placeholder="Compositie, wie of wat je ziet, sfeer en kleur, en de tekst op het beeld."
 													class="text-sm [field-sizing:content]"
 												/>
+												<div class="flex flex-wrap items-start gap-4 pt-2">
+													{#if afbUrl(c)}
+														<a href={afbUrl(c)} target="_blank" rel="noopener noreferrer" title="Open het beeld op ware grootte">
+															<img src={afbUrl(c)} alt="Door AI gemaakt beeld bij dit concept" class="aspect-[4/5] w-[220px] rounded-2xl object-cover shadow-card" />
+														</a>
+													{/if}
+													<div class="space-y-1.5">
+														<button type="button" class={cn(knop, 'bg-brand-green text-white hover:bg-[#00432E]')} onclick={() => genBeeldAfbeelding(c)} disabled={bezig[c.id + 'afb'] || !(c._script.beeldidee ?? '').trim()}>
+															{#if bezig[c.id + 'afb']}<LoaderCircle class="size-3.5 animate-spin" /> Beeld maken, dit duurt even…{:else}<Sparkles class="size-3.5" /> {afbUrl(c) ? 'Nieuw beeld genereren' : 'Genereer beeld'}{/if}
+														</button>
+														<p class="max-w-xs text-xs text-muted-foreground">Het beeld wordt gemaakt op basis van het beeldidee hierboven. Het kost AI-tegoed en kan tot een minuut duren.</p>
+													</div>
+												</div>
 											</div>
 										{:else}
 										{#key c.id}

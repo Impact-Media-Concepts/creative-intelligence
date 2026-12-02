@@ -4,6 +4,7 @@ import type { Database } from '$lib/supabase/database.types';
 import { FUNNELFASES, PRIORITEITEN, CONCEPT_STATUSSEN } from '$lib/matrix';
 import { genereerMatrix } from '$lib/server/matrix-ai';
 import { genereerScript, genereerAdvertentie, genereerBeeldaanwijzing, genereerBeeldidee } from '$lib/server/productie-ai';
+import { BEELD_MODEL, bewaarBeeld, beeldLinks, genereerBeeld } from '$lib/server/beeld';
 import { leesCommunicatieContext } from '$lib/server/positionering-ai';
 import { normAdvertentie } from '$lib/productie';
 import { CLAUDE_MODEL } from '$lib/server/claude';
@@ -28,6 +29,9 @@ function schoonScript(v: unknown): Record<string, unknown> {
 		// De advertentietekst leeft in hetzelfde JSON-veld en mag nooit stilletjes verdwijnen.
 		const ad = (v as Record<string, unknown>).advertentie;
 		if (ad && typeof ad === 'object') uit.advertentie = normAdvertentie(ad);
+		// En voor het pad van het gegenereerde beeld.
+		const afb = (v as Record<string, unknown>).beeldafbeelding;
+		if (afb != null && String(afb).trim()) uit.beeldafbeelding = String(afb).slice(0, 300);
 		// En voor het beeldidee van een statisch format.
 		const idee = (v as Record<string, unknown>).beeldidee;
 		if (idee != null && String(idee).trim()) uit.beeldidee = String(idee).slice(0, 1200);
@@ -527,6 +531,56 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					response: 'FOUT: ' + msg
 				});
 				error(500, 'Beeldaanwijzing maken mislukt: ' + msg);
+			}
+			break;
+		}
+
+		// Creatie: het beeld zelf laten maken (AI-beeldmodel via de proxy) op basis van het beeldidee.
+		case 'beeld_afbeelding_gen': {
+			const id = String(body.id ?? '');
+			if (!id) error(400, 'Ontbrekend id');
+			const { data: concept } = await supabase.from('concepts').select('*').eq('id', id).single();
+			if (!concept) error(404, 'Concept niet gevonden');
+			const huidig = schoonScript(concept.script);
+			const idee = String(huidig.beeldidee ?? '').trim();
+			if (!idee) error(400, 'Bedenk eerst een beeldidee; het beeld wordt daarop gemaakt.');
+
+			const prompt =
+				`Maak een realistische advertentiefoto voor een social media-advertentie, staand in de verhouding 4:5.\n\n` +
+				`Beeldidee: ${idee}\n\n` +
+				`Regels: een natuurlijke, geloofwaardige foto zonder studio-gloed. Verzin geen logo's, watermerken of merknamen. ` +
+				`Eventuele tekst op het beeld staat letterlijk zoals hierboven beschreven, in correct Nederlands en goed leesbaar.`;
+
+			try {
+				const beeld = await genereerBeeld(prompt);
+				const pad = await bewaarBeeld(concept.client_id, id, beeld, String(huidig.beeldafbeelding ?? '') || undefined);
+				await supabase
+					.from('concepts')
+					.update({ script: { ...huidig, beeldafbeelding: pad } as never })
+					.eq('id', id);
+				await supabase.from('ai_logs').insert({
+					client_id: concept.client_id,
+					gebruiker_id: user.id,
+					module: 'beeld_generatie',
+					model: BEELD_MODEL,
+					prompt,
+					response: `Afbeelding opgeslagen: ${pad} (${Math.round(beeld.bytes.length / 1024)} kB, kosten ${beeld.kostenCent ?? 'onbekend'} eurocent)`,
+					tokens_input: 0,
+					tokens_output: 0,
+					duur_ms: beeld.duurMs
+				});
+				const links = await beeldLinks([pad]);
+				return json({ pad, url: links[pad] ?? null });
+			} catch (e) {
+				const msg = e instanceof Error ? e.message : 'onbekende fout';
+				await supabase.from('ai_logs').insert({
+					client_id: concept.client_id,
+					gebruiker_id: user.id,
+					module: 'beeld_generatie',
+					model: BEELD_MODEL,
+					response: 'FOUT: ' + msg
+				});
+				error(500, 'Beeld maken mislukt: ' + msg);
 			}
 			break;
 		}
