@@ -12,12 +12,11 @@
 	let { data } = $props();
 
 	const mijn = $derived(data.clients.filter((c) => c.eigenaar_id === data.user?.id));
-	// Alleen een keuze tonen als er klanten zijn die niet van jou zijn (voor een admin; collega's zien alleen hun eigen klanten).
-	const heeftAndere = $derived(data.clients.length > mijn.length);
+	// De schakelaar staat er altijd: alle collega's mogen alle klanten openen, "Jouw klanten" is gewoon het handige begin.
 
 	type Weergave = 'mijn' | 'alle';
 	let gekozen = $state<Weergave | null>(null);
-	const weergave = $derived<Weergave>(!heeftAndere ? 'alle' : (gekozen ?? (mijn.length > 0 ? 'mijn' : 'alle')));
+	const weergave = $derived<Weergave>(gekozen ?? (mijn.length > 0 ? 'mijn' : 'alle'));
 	$effect(() => {
 		// Onthoud je keuze op dit apparaat.
 		if (gekozen === null) {
@@ -67,16 +66,14 @@
 
 	{#if data.clients.length > 0}
 		<div class="mt-5 flex flex-wrap items-center gap-3">
-			{#if heeftAndere}
-				<div class="flex gap-1 rounded-xl bg-card p-1 shadow-[var(--ring-shadow)]">
-					<button type="button" class={cn(knop, weergave === 'mijn' ? 'bg-card-2 text-foreground shadow-[var(--ring-shadow)]' : 'text-muted-foreground hover:text-foreground')} onclick={() => kies('mijn')}>
-						Jouw klanten <span class="ml-1.5 text-xs text-muted-foreground">{mijn.length}</span>
-					</button>
-					<button type="button" class={cn(knop, weergave === 'alle' ? 'bg-card-2 text-foreground shadow-[var(--ring-shadow)]' : 'text-muted-foreground hover:text-foreground')} onclick={() => kies('alle')}>
-						Alle klanten <span class="ml-1.5 text-xs text-muted-foreground">{data.clients.length}</span>
-					</button>
-				</div>
-			{/if}
+			<div class="flex gap-1 rounded-xl bg-card p-1 shadow-[var(--ring-shadow)]">
+				<button type="button" class={cn(knop, weergave === 'mijn' ? 'bg-card-2 text-foreground shadow-[var(--ring-shadow)]' : 'text-muted-foreground hover:text-foreground')} onclick={() => kies('mijn')}>
+					Jouw klanten <span class="ml-1.5 text-xs text-muted-foreground">{mijn.length}</span>
+				</button>
+				<button type="button" class={cn(knop, weergave === 'alle' ? 'bg-card-2 text-foreground shadow-[var(--ring-shadow)]' : 'text-muted-foreground hover:text-foreground')} onclick={() => kies('alle')}>
+					Alle klanten <span class="ml-1.5 text-xs text-muted-foreground">{data.clients.length}</span>
+				</button>
+			</div>
 			<div class="relative min-w-[200px] flex-1 sm:max-w-xs">
 				<Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 				<input
@@ -104,7 +101,7 @@
 			<p class="rounded-2xl bg-card px-6 py-10 text-center text-sm text-muted-foreground shadow-card">
 				{#if zoek.trim()}
 					Geen klant gevonden voor "{zoek.trim()}".
-					{#if weergave === 'mijn' && heeftAndere}<button type="button" class="font-medium text-brand-green underline" onclick={() => kies('alle')}>Zoek in alle klanten</button>{/if}
+					{#if weergave === 'mijn'}<button type="button" class="font-medium text-brand-green underline" onclick={() => kies('alle')}>Zoek in alle klanten</button>{/if}
 				{:else}
 					Je hebt nog geen eigen klanten. <button type="button" class="font-medium text-brand-green underline" onclick={() => kies('alle')}>Bekijk alle klanten</button>
 				{/if}

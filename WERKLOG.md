@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Toegang: alle collega's mogen alle klanten openen (migratie 0022)
+- **Besluit:** op verzoek van Jari mogen alle collega's alle klanten openen; het toegangsmodel (ook per klant) wordt later verder verfijnd.
+- **Wat:** `can_access_client()` geeft nu toegang aan elke ingelogde gebruiker, en de policies `clients_select` en `clients_update` staan open voor alle ingelogde gebruikers. Verwijderen en aanmaken blijven zoals ze waren (eigenaar of admin, en een nieuwe klant krijgt jou als eigenaar). Alle klantgebonden tabellen volgen vanzelf, omdat hun policies `can_access_client()` gebruiken.
+- **Veiligheid:** gecontroleerd dat zelf registreren uit staat (`disable_signup: true`, geen anonieme gebruikers), dus alleen door de beheerder aangemaakte accounts komen erbij.
+- **Bekend:** een collega kan technisch ook de eigenaar van een klant wijzigen (update-policy zonder kolombeperking). Hoort bij het verfijnen van het toegangsmodel.
+- **Overzicht:** de schakelaar "Jouw klanten / Alle klanten" staat er nu altijd (eerder alleen als er klanten van anderen waren).
+
 ### 2026-12-02 — Klantenoverzicht volgens ontwerp A (kaarten met logo)
 - **Ontwerp:** na goedkeuring van voorstel A (canvas "Ontwerp klantenoverzicht"): kaart met een logo van 56 px (initialen zolang er geen logo is), naam en sector, en onderaan één regel met de fase, een status alleen als die niet "actief" is, en wanneer het laatst is bijgewerkt. Geen intake-voortgang en geen stappenbalk meer. Raster en lettergroottes zoals de oude lijst (drie kolommen, naam `text-base`, sector `text-sm`); kaart is alleen compacter doordat de voortgang weg is.
 - **Daarbij:** "Jouw klanten" als standaard met schakelaar naar "Alle klanten" (alleen zichtbaar als er klanten van anderen zijn) en zoekveld; het menu links toont "Jouw klanten". Logo's worden pas getoond na migratie 0021.
