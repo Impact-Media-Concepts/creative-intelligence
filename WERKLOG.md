@@ -9,7 +9,7 @@ Dit bestand houdt bij **wat er gebouwd is, waarom, en hoe het geverifieerd is**.
 ## Architectuur in het kort
 
 - **Stack:** SvelteKit + TypeScript, Tailwind v4 + shadcn-svelte, Supabase (auth + Postgres, RLS), Anthropic Claude API, Vercel.
-- **Model:** `claude-sonnet-5` (env `ANTHROPIC_MODEL` overschrijft; default in `src/lib/config.ts`).
+- **Model:** `claude-sonnet-5-5` (label; de usage-proxy-connectie bepaalt het echte model; env `ANTHROPIC_MODEL` overschrijft het label; default in `src/lib/config.ts`).
 - **De keten (Creative Loop):** Intake (5 bronnen + document-upload + "Overig") → Trigger Map → Matrix → Brief → Sprint → (winnaar) → volgende matrix-ronde.
 - **Principes:** AI draait nooit automatisch (altijd expliciete knop); alle invoer auto-save; trigger map-versies worden nooit overschreven (nieuwe generatie = nieuwe versie); elke AI-call wordt gelogd in `ai_logs`; werkt met gedeeltelijke intake.
 
@@ -70,6 +70,10 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 ---
 
 ## Wijzigingen (nieuwste boven)
+
+### 2026-12-02 — Model Sonnet 5 → Sonnet 5.5 in de usage-proxy
+- **Aanleiding:** de AI gaf `403 ASSIGNMENT_INACTIVE (Tool is niet gekoppeld aan deze connectie)` nadat de koppeling in de usage-proxy van model was gewisseld. Niet het budget (€ 0,61 van € 20).
+- **Code:** de app stuurt geen model mee; de connectie bepaalt het model. Alleen het label in `ai_logs` (`DEFAULT_CLAUDE_MODEL`) staat nu op `claude-sonnet-5-5`. Env-wijzigingen in Vercel werken pas na een nieuwe deploy.
 
 ### 2026-12-02 — Fix: prijsveld bij concurrenten werd niet bewaard
 - **Oorzaak:** de intake-API (`/api/intake`) laat per concurrent alleen een vaste lijst velden door (`BRON3_VELDEN`). Het nieuwe veld `prijs` stond er niet in en werd stilletjes weggefilterd, dus na verversen was de invoer weg. De SQL (migratie 0023) was niet het probleem.

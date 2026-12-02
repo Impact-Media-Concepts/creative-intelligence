@@ -4,7 +4,7 @@ export const APP_NAAM = 'Creative Intelligence';
 export const ORGANISATIE = 'Online Klik';
 
 /** Standaard Claude-model; overschrijfbaar via ANTHROPIC_MODEL env var. */
-export const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-5';
+export const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-5-5';
 
 /** Klantfases (komt overeen met clients.huidige_fase in de database). */
 export const FASES = ['intake', 'trigger_map', 'matrix', 'sprint'] as const;
