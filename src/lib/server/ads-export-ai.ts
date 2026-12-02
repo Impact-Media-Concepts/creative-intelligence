@@ -76,7 +76,7 @@ export interface ExportLezing {
 export async function leesLaatsteExport(sb: SupabaseClient, clientId: string): Promise<ExportLezing> {
 	const { data, error } = await (sb as unknown as Db)
 		.from('ads_exports')
-		.select('id, bestandsnaam, niveau, periode_van, periode_tot, rijen, analyse, created_at')
+		.select('id, bestandsnaam, niveau, periode_van, periode_tot, rijen, ai_analyse, created_at')
 		.eq('client_id', clientId)
 		.order('created_at', { ascending: false })
 		.limit(1)
@@ -93,7 +93,7 @@ export async function leesLaatsteExport(sb: SupabaseClient, clientId: string): P
 			periode_van: (r.periode_van as string | null) ?? null,
 			periode_tot: (r.periode_tot as string | null) ?? null,
 			rijen: schoneExportRijen(r.rijen),
-			analyse: schoneAnalyse(r.analyse),
+			analyse: schoneAnalyse(r.ai_analyse),
 			created_at: String(r.created_at ?? '')
 		}
 	};

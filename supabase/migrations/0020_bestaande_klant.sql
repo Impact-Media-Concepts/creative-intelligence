@@ -26,9 +26,10 @@ create table if not exists public.ads_exports (
 	-- welke kolommen uit het bestand we herkend hebben: { veld: 'kolomnaam in het bestand' }
 	kolommen jsonb,
 	-- genormaliseerde rijen (max. 2000): [{ campagne, advertentieset, advertentie, uitgaven, vertoningen, ... }]
-	rijen jsonb not null default '[]'::jsonb,
-	-- AI-analyse: { samenvatting, wat_werkte[], wat_niet[], patronen[], advies[] }
-	analyse jsonb,
+	rijen jsonb not null,
+	-- AI-analyse: { samenvatting, wat_werkte[], wat_niet[], patronen[], hypotheses_voor_loop[], open_vragen[] }
+	-- (niet "analyse": dat is in PostgreSQL een gereserveerd woord)
+	ai_analyse jsonb,
 	geupload_door uuid references public.profiles(id),
 	created_at timestamptz not null default now()
 );

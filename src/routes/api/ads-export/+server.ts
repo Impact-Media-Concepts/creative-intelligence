@@ -86,7 +86,7 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					duur_ms: res.meta.duurMs
 				});
 				if (!res.analyse) error(502, 'De AI gaf geen bruikbare analyse terug. Probeer het opnieuw.');
-				const { error: dbFout } = await db.from('ads_exports').update({ analyse: res.analyse }).eq('id', ex.id);
+				const { error: dbFout } = await db.from('ads_exports').update({ ai_analyse: res.analyse }).eq('id', ex.id);
 				if (dbFout) error(500, dbFout.message);
 				return json({ ok: true, analyse: res.analyse });
 			} catch (e) {
