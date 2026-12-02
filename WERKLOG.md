@@ -74,7 +74,8 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 ### 2026-12-02 — Eigen tests op het Testbord (bestaande Meta-advertenties buiten de loop)
 - **Wat:** onderaan het Testbord staat "Eigen test toevoegen": naam, fase, wat je vergelijkt en twee of meer advertenties uit het gekoppelde Meta-account (zoeken, miniatuur). Het resultaat is een pil onder "Eigen tests · buiten de loop", met echte afbeelding, cijfers uit Meta, oordeel (leidt, achter, te vroeg) en advies als er een duidelijke leider is. Verwijderen kan (de advertenties in Meta blijven ongemoeid).
 - **Hoe:** aparte tabellen `eigen_tests` en `eigen_test_ads` (migratie 0025, RLS via `can_access_client`) en een eigen route `/api/eigen-test`. Er is geen concept uit de loop achter, dus Maken, Storyboard, matrix, Matrix-overzicht en de rest zien deze tests niet. De uitslag gebruikt dezelfde rekenregels als de loop-tests (`berekenResultaten`).
-- **Nog niet:** eigen tests tellen nog niet mee in Leren en Bepalen; dat is een vervolgstap.
+- **Leren:** eigen tests met cijfers staan ook in Leren (fase, wat vergeleken is, de cijfers per advertentie, wie leidt en hoe zeker), en tellen mee in "tests met resultaat". De laadlogica staat in `src/lib/server/eigen-tests.ts`, gedeeld met het Testbord.
+- **Nog niet:** Bepalen (de keuze voor de volgende ronde) leest de eigen tests nog niet; dat is een vervolgstap.
 - **Migratie:** `supabase/migrations/0025_eigen_tests.sql` draaien. Zonder migratie werkt de rest gewoon; alleen toevoegen meldt dat de migratie nog moet.
 - **Verificatie:** svelte-check 0 fouten; live nog na te lopen.
 

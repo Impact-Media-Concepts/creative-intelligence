@@ -33,6 +33,9 @@
 	let learnings = $derived(data.concepten.filter(isGetest));
 	let aantalWinnaars = $derived(learnings.filter((c) => c.is_winnaar).length);
 
+	// Eigen tests (Meta-advertenties buiten de loop) tellen mee zodra er cijfers zijn.
+	let eigenMetUitslag = $derived((data.eigenTests ?? []).filter((t) => t.groep && t.groep.leden.some((l) => l.waarde != null)));
+
 	let invWerkt = $derived(data.invalshoeken.filter((i) => invalshoekStatus(i) === 'Getest — werkt'));
 	let invWerktNiet = $derived(
 		data.invalshoeken.filter((i) => invalshoekStatus(i) === 'Getest — werkt niet')
@@ -62,7 +65,7 @@
 	<!-- Samenvatting -->
 	<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 		<div class="rounded-lg border p-3">
-			<p class="text-2xl font-semibold">{learnings.length}</p>
+			<p class="text-2xl font-semibold">{learnings.length + eigenMetUitslag.length}</p>
 			<p class="text-xs text-muted-foreground">tests met resultaat</p>
 		</div>
 		<div class="rounded-lg border p-3">
@@ -116,7 +119,7 @@
 	{/if}
 
 	<!-- Tijdlijn -->
-	{#if learnings.length === 0}
+	{#if learnings.length === 0 && eigenMetUitslag.length === 0}
 		<div class="rounded-lg border border-dashed bg-muted/30 p-10 text-center">
 			<Brain class="mx-auto size-6 text-accent" />
 			<p class="mt-2 text-sm font-medium text-foreground">Nog geen learnings</p>
@@ -128,6 +131,42 @@
 		</div>
 	{:else}
 		<div class="space-y-3">
+			{#each eigenMetUitslag as t (t.id)}
+				{@const g = t.groep}
+				{#if g}
+					{@const leden = [...g.leden].sort((x, y) => (y.waarde ?? -1) - (x.waarde ?? -1))}
+					{@const leider = leden.find((l) => l.id === g.leiderId) ?? null}
+					<Card.Root>
+						<Card.Content class="space-y-3 pt-6">
+							<div class="flex flex-wrap items-center gap-2">
+								<Badge variant="outline" class={cn('font-medium', BEWUSTZIJN_KLEUR[t.fase])}>{t.fase}</Badge>
+								<span class="font-medium">{t.naam}</span>
+								<span class="text-xs text-muted-foreground">· getest: {t.variabele}</span>
+								<Badge variant="outline" class="border-[#F7D2BC] bg-[#FEF0E8] font-medium text-[#B8410C]">Eigen test · buiten de loop</Badge>
+								<span class="ml-auto text-xs text-muted-foreground">{datumKort(t.aangemaakt)}</span>
+							</div>
+							<div class="space-y-1 rounded-md bg-muted/40 px-3 py-2 text-sm">
+								{#each leden as l (l.id)}
+									<div class="flex flex-wrap items-baseline gap-x-3">
+										<span class={cn('min-w-0 flex-1', l.id === g.leiderId && 'font-semibold text-brand-green')}>{l.naam}</span>
+										<span class="tabular-nums">{g.metricLabel}: {l.waardeLabel}</span>
+										{#if l.spendEuro != null}<span class="text-xs text-muted-foreground">€{Math.round(l.spendEuro).toLocaleString('nl-NL')}</span>{/if}
+									</div>
+								{/each}
+							</div>
+							<div class="space-y-1.5 rounded-md border border-brand-lime/40 bg-brand-mint/30 p-3 text-sm">
+								<p class="flex items-start gap-1.5">
+									<Brain class="mt-0.5 size-4 shrink-0 text-brand-green" />
+									<span>
+										<span class="font-medium">Wat werkte:</span>
+										{#if leider}{leider.naam} leidt{#if g.zekerheid === 'zeker'} met duidelijke zekerheid{:else if g.zekerheid === 'waarschijnlijk'}, waarschijnlijk{:else}, maar het is nog te vroeg om het zeker te zeggen{/if}. {g.uitleg}{:else}Er is nog geen duidelijke leider. {g.uitleg}{/if}
+									</span>
+								</p>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{/if}
+			{/each}
 			{#each learnings as c (c.id)}
 				{@const a = analyseVan(c)}
 				<Card.Root class={cn(c.is_winnaar && 'border-brand-lime/60 bg-brand-lime/5')}>
