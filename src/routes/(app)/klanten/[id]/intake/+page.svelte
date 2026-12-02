@@ -318,6 +318,7 @@
 	}
 
 	const bron3Velden = [
+		{ key: 'prijs', label: 'Prijsniveau en aanbod (prijsrange, acties, kortingen)' },
 		{ key: 'meta_ad_library', label: 'Lang draaiende ad formats (Meta Ad Library)' },
 		{ key: 'invalshoeken', label: 'Welke invalshoeken / beloften gebruiken zij?' },
 		{ key: 'website_taal', label: 'Opvallende taal op website of landingspagina' },

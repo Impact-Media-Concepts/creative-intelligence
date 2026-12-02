@@ -1,13 +1,10 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import KlantLogo from '$lib/components/app/KlantLogo.svelte';
 	import { cn } from '$lib/utils';
 	import { relatieveTijd } from '$lib/format';
-	import { APP_NAAM, FASE_LABELS, STATUS_LABELS } from '$lib/config';
+	import { APP_NAAM, FASE_LABELS } from '$lib/config';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
-	import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
 
 	let { data } = $props();
 
@@ -45,6 +42,9 @@
 		// Gearchiveerde klanten onderaan.
 		return [...gefilterd].sort((a, b) => Number(a.status === 'gearchiveerd') - Number(b.status === 'gearchiveerd'));
 	});
+
+	// Stip bij de naam, zoals in het CRM: groen = actief, oranje = gepauzeerd, grijs = gearchiveerd.
+	const stip: Record<string, string> = { actief: 'bg-brand-action', gepauzeerd: 'bg-brand-orange', gearchiveerd: 'bg-muted-foreground/40' };
 
 	const knop = 'inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors';
 </script>
@@ -111,48 +111,22 @@
 				{#each zichtbaar as klant (klant.id)}
 					<div
 						class={cn(
-							'group relative flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card transition-shadow hover:shadow-pop',
+							'group relative flex flex-col gap-3 rounded-2xl bg-card p-5 shadow-card transition-shadow hover:shadow-pop',
 							klant.status === 'gearchiveerd' && 'opacity-60'
 						)}
 					>
-						<div class="flex items-start gap-3.5">
-							<KlantLogo naam={klant.naam} logo={klant.logo} maat={56} class="rounded-[14px]" />
-							<div class="min-w-0 flex-1">
-								<p class="truncate text-base font-medium leading-snug">
-									<!-- De hele kaart is klikbaar via deze link -->
-									<a href={`/klanten/${klant.id}`} class="after:absolute after:inset-0 after:content-['']">{klant.naam}</a>
-								</p>
-								<p class="truncate text-sm text-muted-foreground">{klant.sector || 'Geen sector'}</p>
-							</div>
-							<DropdownMenu.Root>
-								<DropdownMenu.Trigger>
-									{#snippet child({ props })}
-										<Button {...props} variant="ghost" size="icon" class="relative z-10 -mr-2 -mt-1 size-8 shrink-0 text-muted-foreground" aria-label={`Acties voor ${klant.naam}`}>
-											<EllipsisVertical class="size-4" />
-										</Button>
-									{/snippet}
-								</DropdownMenu.Trigger>
-								<DropdownMenu.Content align="end">
-									<DropdownMenu.Item>
-										{#snippet child({ props })}
-											<a href={`/klanten/${klant.id}`} {...props}>Openen</a>
-										{/snippet}
-									</DropdownMenu.Item>
-									<DropdownMenu.Item>
-										{#snippet child({ props })}
-											<a href={`/klanten/${klant.id}/bewerken`} {...props}>Bewerken</a>
-										{/snippet}
-									</DropdownMenu.Item>
-								</DropdownMenu.Content>
-							</DropdownMenu.Root>
-						</div>
-						<div class="flex items-center gap-2 border-t pt-3">
+						<p class="flex items-center gap-2.5 font-display text-lg font-medium leading-snug text-kop">
+							<span class={cn('size-3 shrink-0 rounded-full', stip[klant.status])} title={klant.status}></span>
+							<!-- De hele kaart is klikbaar via deze link -->
+							<a href={`/klanten/${klant.id}`} class="truncate after:absolute after:inset-0 after:content-['']">{klant.naam}</a>
+						</p>
+						<div class="flex flex-wrap items-center gap-1.5">
 							<span class="rounded-lg bg-accent px-2 py-0.5 text-xs font-medium text-[#0C6E4E]">{FASE_LABELS[klant.huidige_fase]}</span>
-							{#if klant.status !== 'actief'}
-								<span class="rounded-lg bg-[#FDF6EE] px-2 py-0.5 text-xs font-medium text-[#995500]">{STATUS_LABELS[klant.status]}</span>
+							{#if klant.sector}
+								<span class="rounded-lg bg-muted px-2 py-0.5 text-xs font-medium text-ink-2">{klant.sector}</span>
 							{/if}
-							<span class="ml-auto text-[13px] text-muted-foreground">{relatieveTijd(klant.updated_at)}</span>
 						</div>
+						<p class="text-[13px] text-muted-foreground">Bijgewerkt {relatieveTijd(klant.updated_at)}</p>
 					</div>
 				{/each}
 			</div>

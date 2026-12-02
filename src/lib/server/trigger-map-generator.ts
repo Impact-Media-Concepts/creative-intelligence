@@ -142,6 +142,7 @@ export function bouwIntakeTekst(data: IntakeData): string {
 			const velden = [
 				['Naam', c.naam],
 				['URL', c.url],
+				['Prijsniveau en aanbod', c.prijs],
 				['Lang draaiende ad formats (Meta Ad Library)', c.meta_ad_library],
 				['Invalshoeken / beloften', c.invalshoeken],
 				['Opvallende taal website', c.website_taal],

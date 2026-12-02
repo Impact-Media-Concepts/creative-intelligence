@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Prijsveld per concurrent en klantkaarten in CRM-stijl
+- **Prijsveld (migratie 0023, `intake_bron3_concurrenten.prijs`):** bij elke concurrent een veld "Prijsniveau en aanbod (prijsrange, acties, kortingen)". Het gaat mee in de intake-tekst voor de trigger map en de positionering. De completeness-regel voor "volledige concurrent" is niet gewijzigd.
+- **Klantkaarten:** op verzoek de look & feel van het CRM aangehouden en logo's voor nu overgeslagen: statusstip (groen actief, oranje gepauzeerd, grijs gearchiveerd), naam in het koplettertype, chips voor fase en sector, en "Bijgewerkt …" eronder. Het actiemenu op de kaart is weg (Bewerken staat op de klantpagina). De lijst haalt de logo's niet meer op; het logo-veld in het formulier blijft staan voor later.
+- **Verificatie:** `npm run check` 1208 bestanden, 0 fouten. Live controle volgt na deploy.
+
 ### 2026-12-02 — Beveiliging: Instellingen-acties controleren nu of je admin bent
 - **Gat:** `aanmaken`, `rolWijzigen` en `verwijderen` op de Instellingen-pagina deden hun werk met de service-sleutel zonder te controleren of je admin bent. De pagina zelf was wel afgeschermd, maar een formulieractie wordt los van de pagina aangeroepen. Een ingelogde collega had daardoor zichzelf admin kunnen maken of gebruikers kunnen aanmaken of verwijderen.
 - **Fix:** elke van de drie acties controleert nu `is_admin` en geeft anders een 403. (`adlibToken` en `metaTest` deden dat al.)

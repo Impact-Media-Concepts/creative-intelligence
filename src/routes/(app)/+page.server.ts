@@ -13,12 +13,5 @@ export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 	const lijst = clients ?? [];
 	if (lijst.length === 0) return { clients: [] };
 
-	// Logo's apart en zacht opgehaald: zonder kolom `logo` (migratie 0021) toont de lijst gewoon initialen.
-	const logoRes = await supabase.from('clients').select('id, logo' as never);
-	const logos = new Map<string, string>();
-	for (const r of ((logoRes.data ?? []) as unknown) as Array<{ id: string; logo: string | null }>) {
-		if (r.logo) logos.set(r.id, r.logo);
-	}
-
-	return { clients: lijst.map((c) => ({ ...c, logo: logos.get(c.id) ?? null })) };
+	return { clients: lijst };
 };
