@@ -7,7 +7,7 @@
 	let open = $state(false);
 
 	// De funnel versmalt: steeds minder mensen, maar steeds dichter bij kopen.
-	const breedte = [100, 86, 72, 58, 44];
+	const breedte = [100, 91, 82, 73, 64];
 </script>
 
 <svelte:window onkeydown={(e) => open && e.key === 'Escape' && (open = false)} />
