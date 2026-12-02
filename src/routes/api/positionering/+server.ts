@@ -4,6 +4,7 @@ import { CLAUDE_MODEL } from '$lib/server/claude';
 import {
 	genereerCommunicatieBasis,
 	genereerPositioneringMatrix,
+	bewaarVingerafdruk,
 	laadIntakeOverzicht,
 	leesPositionering,
 	schrijfPositionering
@@ -103,6 +104,8 @@ export const POST: RequestHandler = async ({ request, locals: { supabase, user }
 					user.id
 				);
 				if (fout) error(500, fout);
+				// Onthoud van welke intake deze kaart is, zodat de pagina kan melden dat de intake daarna is aangepast.
+				await bewaarVingerafdruk(supabase, clientId, intake.tekst);
 				const nieuw = await leesPositionering(supabase, clientId);
 				return json({ positionering: nieuw.rij });
 			} catch (e) {

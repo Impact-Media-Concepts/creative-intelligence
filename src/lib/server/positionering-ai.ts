@@ -99,6 +99,48 @@ export async function leesPositionering(sb: SupabaseClient, clientId: string): P
 	return { migratie: true, rij: data ? naarPositionering(data as Record<string, unknown>) : null };
 }
 
+/**
+ * Korte vingerafdruk van de intake-tekst. Onafhankelijk van de volgorde van regels, want de volgorde waarin de
+ * database rijen teruggeeft (bijvoorbeeld de concurrenten) kan na een wijziging anders zijn.
+ */
+export function intakeVingerafdruk(tekst: string): string {
+	const regels = tekst.split(/\r?\n/).map((r) => r.trim()).filter(Boolean).sort().join('|');
+	let h = 2166136261;
+	for (let i = 0; i < regels.length; i++) {
+		h ^= regels.charCodeAt(i);
+		h = Math.imul(h, 16777619);
+	}
+	return (h >>> 0).toString(16) + ':' + regels.length;
+}
+
+/** Bewaart de vingerafdruk van de intake bij de kaart. Zacht: zonder migratie 0024 gebeurt er niets. */
+export async function bewaarVingerafdruk(sb: SupabaseClient, clientId: string, tekst: string): Promise<void> {
+	try {
+		await (sb as unknown as Db)
+			.from('positionering')
+			.update({ intake_vingerafdruk: intakeVingerafdruk(tekst) })
+			.eq('client_id', clientId);
+	} catch {
+		// niet kritisch
+	}
+}
+
+/** Leest de bewaarde vingerafdruk; null als er geen is (of de migratie ontbreekt). */
+export async function leesVingerafdruk(sb: SupabaseClient, clientId: string): Promise<string | null> {
+	try {
+		const { data, error } = await (sb as unknown as Db)
+			.from('positionering')
+			.select('intake_vingerafdruk')
+			.eq('client_id', clientId)
+			.maybeSingle();
+		if (error) return null;
+		const v = (data as { intake_vingerafdruk?: string | null } | null)?.intake_vingerafdruk;
+		return v ? String(v) : null;
+	} catch {
+		return null;
+	}
+}
+
 /** Schrijft alleen de meegegeven kolommen (upsert per klant). */
 export async function schrijfPositionering(
 	sb: SupabaseClient,

@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Positioneringskaart opnieuw maken: zichtbaar, en een melding bij een aangepaste intake
+- **Probleem:** "Opnieuw plaatsen" bestond al, maar zat verstopt in een ingeklapt blok "Assen" in stap 1. Wie op stap 3 stond (de pagina opent daar zodra de communicatiebasis er is) vond het niet.
+- **Nu:** bovenaan de pagina staat op elke stap de knop "Kaart opnieuw maken" (met dezelfde waarschuwing over handmatige verplaatsingen).
+- **Melding:** bij het maken van de kaart wordt een vingerafdruk van de intake bewaard (`positionering.intake_vingerafdruk`, migratie 0024; onafhankelijk van de volgorde van regels). Wijkt de intake daarna af (ook de concurrenten en het nieuwe prijsveld), dan staat er een melding met een knop om de kaart opnieuw te maken. Alleen voor kaarten die na deze wijziging zijn gemaakt; een oudere kaart heeft nog geen vingerafdruk.
+- **Bewust niet automatisch:** een nieuwe kaart kost AI-tegoed en overschrijft handmatige verplaatsingen, dus de gebruiker beslist.
+- **Verificatie:** `npm run check` 1208 bestanden, 0 fouten. Live controle volgt na deploy.
+
 ### 2026-12-02 — Prijsveld per concurrent en klantkaarten in CRM-stijl
 - **Prijsveld (migratie 0023, `intake_bron3_concurrenten.prijs`):** bij elke concurrent een veld "Prijsniveau en aanbod (prijsrange, acties, kortingen)". Het gaat mee in de intake-tekst voor de trigger map en de positionering. De completeness-regel voor "volledige concurrent" is niet gewijzigd.
 - **Klantkaarten:** op verzoek de look & feel van het CRM aangehouden en logo's voor nu overgeslagen: statusstip (groen actief, oranje gepauzeerd, grijs gearchiveerd), naam in het koplettertype, chips voor fase en sector, en "Bijgewerkt …" eronder. Het actiemenu op de kaart is weg (Bewerken staat op de klantpagina). De lijst haalt de logo's niet meer op; het logo-veld in het formulier blijft staan voor later.

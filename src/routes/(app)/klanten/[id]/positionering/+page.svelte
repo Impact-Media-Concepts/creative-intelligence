@@ -341,12 +341,26 @@
 {/snippet}
 
 <div class="space-y-6 pb-16">
-	<header>
-		<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Positionering</h1>
-		<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-			Waar staat {client.naam} nu, en waar wil je naartoe? Daaruit volgt de communicatiebasis.
-		</p>
+	<header class="flex flex-wrap items-start justify-between gap-3">
+		<div>
+			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Positionering</h1>
+			<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
+				Waar staat {client.naam} nu, en waar wil je naartoe? Daaruit volgt de communicatiebasis.
+			</p>
+		</div>
+		{#if data.migratie && p?.assen}
+			<button type="button" class={knopRand} onclick={() => maakMatrix()} disabled={bezig !== null}>
+				{#if bezig === 'matrix'}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Kaart opnieuw maken{/if}
+			</button>
+		{/if}
 	</header>
+
+	{#if data.intakeVerouderd && p?.assen}
+		<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-signaal-soft px-5 py-3 text-[13.5px]">
+			<p><span class="font-semibold">De intake is aangepast sinds deze kaart is gemaakt.</span> Maak de kaart opnieuw om dat mee te nemen. Handmatige verplaatsingen gaan dan verloren.</p>
+			<button type="button" class={knopRand} onclick={() => maakMatrix()} disabled={bezig !== null}>Kaart opnieuw maken</button>
+		</div>
+	{/if}
 
 	{#if fout}
 		<p class="flex items-start gap-2 rounded-2xl border border-[#F7D2BC] bg-[#FEF0E8] px-4 py-3 text-sm text-[#B8410C]">
