@@ -65,7 +65,9 @@ export const actions: Actions = {
 		return { metaTest: { ...res, connId } };
 	},
 
-	aanmaken: async ({ request }) => {
+	aanmaken: async ({ request, locals: { supabase } }) => {
+		const { data: isAdmin } = await supabase.rpc('is_admin');
+		if (!isAdmin) return fail(403, { foutmelding: 'Alleen een admin kan gebruikers aanmaken.' });
 		const fd = await request.formData();
 		const naam = String(fd.get('naam') ?? '').trim();
 		const email = String(fd.get('email') ?? '').trim();
@@ -93,7 +95,9 @@ export const actions: Actions = {
 		return { ok: true, aangemaakt: email };
 	},
 
-	rolWijzigen: async ({ request, locals: { user } }) => {
+	rolWijzigen: async ({ request, locals: { supabase, user } }) => {
+		const { data: isAdmin } = await supabase.rpc('is_admin');
+		if (!isAdmin) return fail(403, { foutmelding: 'Alleen een admin kan rollen wijzigen.' });
 		const fd = await request.formData();
 		const id = String(fd.get('id') ?? '');
 		const rol = String(fd.get('rol') ?? '');
@@ -111,7 +115,9 @@ export const actions: Actions = {
 		return { ok: true };
 	},
 
-	verwijderen: async ({ request, locals: { user } }) => {
+	verwijderen: async ({ request, locals: { supabase, user } }) => {
+		const { data: isAdmin } = await supabase.rpc('is_admin');
+		if (!isAdmin) return fail(403, { foutmelding: 'Alleen een admin kan gebruikers verwijderen.' });
 		const fd = await request.formData();
 		const id = String(fd.get('id') ?? '');
 		if (id === user!.id) {

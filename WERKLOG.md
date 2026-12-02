@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Beveiliging: Instellingen-acties controleren nu of je admin bent
+- **Gat:** `aanmaken`, `rolWijzigen` en `verwijderen` op de Instellingen-pagina deden hun werk met de service-sleutel zonder te controleren of je admin bent. De pagina zelf was wel afgeschermd, maar een formulieractie wordt los van de pagina aangeroepen. Een ingelogde collega had daardoor zichzelf admin kunnen maken of gebruikers kunnen aanmaken of verwijderen.
+- **Fix:** elke van de drie acties controleert nu `is_admin` en geeft anders een 403. (`adlibToken` en `metaTest` deden dat al.)
+- **Gevolg van het besluit dat iedereen alle klanten mag openen:** dit gat telde vanaf nu zwaarder, omdat meer mensen een account hebben.
+
 ### 2026-12-02 — Toegang: alle collega's mogen alle klanten openen (migratie 0022)
 - **Besluit:** op verzoek van Jari mogen alle collega's alle klanten openen; het toegangsmodel (ook per klant) wordt later verder verfijnd.
 - **Wat:** `can_access_client()` geeft nu toegang aan elke ingelogde gebruiker, en de policies `clients_select` en `clients_update` staan open voor alle ingelogde gebruikers. Verwijderen en aanmaken blijven zoals ze waren (eigenaar of admin, en een nieuwe klant krijgt jou als eigenaar). Alle klantgebonden tabellen volgen vanzelf, omdat hun policies `can_access_client()` gebruiken.
