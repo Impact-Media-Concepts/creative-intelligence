@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { cn } from '$lib/utils';
-	import { APP_NAAM, ORGANISATIE } from '$lib/config';
+	import { APP_NAAM } from '$lib/config';
 	import { taken } from '$lib/taken.svelte';
 	import Rondleiding from '$lib/components/app/Rondleiding.svelte';
 	import LoepieTeken from '$lib/components/app/LoepieTeken.svelte';
@@ -191,10 +191,9 @@
 	>
 		{#if menuOpen}<X class="size-5" />{:else}<Menu class="size-5" />{/if}
 	</button>
-	<a href="/" class="flex items-center gap-2.5 pl-1">
-		<LoepieTeken maat={28} />
-		<span class="font-display text-lg font-medium leading-none text-kop">{ORGANISATIE}</span>
-		<span class="hidden text-sm font-medium text-muted-foreground sm:inline">{APP_NAAM}</span>
+	<a href="/" class="flex items-center gap-2.5 pl-1" aria-label={APP_NAAM}>
+		<LoepieTeken maat={30} />
+		<span class="font-display text-xl font-medium leading-none text-kop">{APP_NAAM}</span>
 	</a>
 
 	<div class="relative ml-auto">
