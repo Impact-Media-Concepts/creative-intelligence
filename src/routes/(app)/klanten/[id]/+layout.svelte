@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { APP_NAAM } from '$lib/config';
 	import { Button } from '$lib/components/ui/button';
 	import StatusBadge from '$lib/components/app/StatusBadge.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -9,7 +10,7 @@
 </script>
 
 <svelte:head>
-	<title>{client.naam} · Creative Intelligence</title>
+	<title>{client.naam} · {APP_NAAM}</title>
 </svelte:head>
 
 <div class="mx-auto max-w-[2000px] px-8 py-8 print:max-w-none print:p-0">

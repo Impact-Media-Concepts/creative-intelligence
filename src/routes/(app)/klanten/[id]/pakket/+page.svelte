@@ -93,7 +93,7 @@
 		<!-- Het document -->
 		<article class="rounded-2xl border bg-white p-8 print:rounded-none print:border-0 print:p-0">
 			<header class="border-b pb-5">
-				<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-action">Online Klik · Creative Intelligence</p>
+				<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-action">Online Klik · Loepie</p>
 				<h2 class="mt-1 font-display text-3xl font-medium text-brand-green">Briefing-pakket — {klantNaam}</h2>
 				<p class="mt-1 text-sm text-muted-foreground">Samengesteld op {datum} · {concepten.length} concepten, gegroepeerd per bewustzijnsfase</p>
 			</header>

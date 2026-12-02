@@ -229,8 +229,8 @@
 		<svg
 			bind:this={svgEl}
 			viewBox="0 0 {VW} {VH}"
-			class="h-auto w-full select-none rounded-2xl"
-			style="background:var(--background); touch-action:none"
+			class="mx-auto block h-auto select-none rounded-2xl"
+			style="background:var(--background); touch-action:none; width:min(100%, max(520px, calc((100vh / var(--ui-zoom, 1) - 470px) * 1.44)))"
 			role="img"
 			aria-label="Positioneringsmatrix"
 			onpointermove={beweeg}
@@ -340,13 +340,10 @@
 	{/if}
 {/snippet}
 
-<div class="space-y-6 pb-16">
+<div class="space-y-4 pb-16">
 	<header class="flex flex-wrap items-start justify-between gap-3">
 		<div>
 			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Positionering</h1>
-			<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-				Waar staat {client.naam} nu, en waar wil je naartoe? Daaruit volgt de communicatiebasis.
-			</p>
 		</div>
 		{#if data.migratie && p?.assen}
 			<button type="button" class={knopRand} onclick={() => maakMatrix()} disabled={bezig !== null}>

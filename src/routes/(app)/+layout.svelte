@@ -4,6 +4,7 @@
 	import { APP_NAAM, ORGANISATIE } from '$lib/config';
 	import { taken } from '$lib/taken.svelte';
 	import Rondleiding from '$lib/components/app/Rondleiding.svelte';
+	import LoepieTeken from '$lib/components/app/LoepieTeken.svelte';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import HelpCircle from '@lucide/svelte/icons/circle-help';
 	import type { ClientStatus } from '$lib/supabase/database.types';
@@ -190,9 +191,10 @@
 	>
 		{#if menuOpen}<X class="size-5" />{:else}<Menu class="size-5" />{/if}
 	</button>
-	<a href="/" class="flex items-baseline gap-2 pl-1">
+	<a href="/" class="flex items-center gap-2.5 pl-1">
+		<LoepieTeken maat={28} />
 		<span class="font-display text-lg font-medium leading-none text-kop">{ORGANISATIE}</span>
-		<span class="hidden text-sm text-muted-foreground sm:inline">{APP_NAAM}</span>
+		<span class="hidden text-sm font-medium text-muted-foreground sm:inline">{APP_NAAM}</span>
 	</a>
 
 	<div class="relative ml-auto">

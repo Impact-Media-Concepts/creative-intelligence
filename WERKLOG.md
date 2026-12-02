@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Loepie: definitieve naam, en elementen die te groot meegroeiden begrensd
+- **Naam:** de tool heet Loepie (voorheen Creative Intelligence): `APP_NAAM`, paginatitels, het inlogscherm en de bovenbalk. Het teken (een loep met een cirkelpijl) staat in de bovenbalk en op het inlogscherm (`LoepieTeken.svelte`), en is het tabbladicoon (`favicon.svg`, de kleine variant). De naam van de repository, het Vercel-project en de Meta-app (nog "Creative Loop") zijn niet gewijzigd.
+- **Te grote elementen:** door de bredere pagina's groeiden dingen die op de breedte schalen mee. De positioneringsmatrix is nu gelimiteerd in hoogte (verhouding blijft), zodat hij met de rest van de pagina in beeld past (`min(100%, max(520px, (schermhoogte − 470px) × 1,44))`), en de uitleg onder de titel is vervallen (de stappen zeggen hetzelfde) en de ruimte tussen de blokken is kleiner. De scènekaarten van het storyboard hebben een vaste maximale breedte (170 tot 230 px) en er komen meer naast elkaar.
+- **Les:** elementen met een vaste verhouding (kaart, afbeelding, SVG) mogen niet op 100% van een breder wordende kolom staan.
+
 ### 2026-12-02 — Weergavegrootte: standaard 90%, keuze per persoon
 - **Aanleiding:** na het vullend maken van de pagina's voelde 100% op een breed scherm te groot: je moest veel scrollen en het overzicht ging weg. 75% was te klein.
 - **Wat:** de hele app draait standaard op 90% (`html { zoom: var(--ui-zoom) }`, standaard 0,9). In het accountmenu staat een keuze "Weergave": Ruim (100%), Standaard (90%), Compact (80%), per apparaat onthouden en zonder flits toegepast (kleine script in `app.html`). Bij afdrukken blijft het 100%.

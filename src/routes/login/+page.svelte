@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoepieTeken from '$lib/components/app/LoepieTeken.svelte';
 	import { enhance } from '$app/forms';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -20,6 +21,7 @@
 			<span class="text-xs font-semibold uppercase tracking-widest text-accent">
 				{ORGANISATIE}
 			</span>
+			<LoepieTeken maat={56} class="mx-auto mt-1" />
 			<Card.Title class="text-2xl text-primary">{APP_NAAM}</Card.Title>
 			<Card.Description>Log in om verder te gaan</Card.Description>
 		</Card.Header>

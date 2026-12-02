@@ -198,7 +198,7 @@
 				</div>
 			</div>
 		{:else}
-			<div class="mt-4 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 xl:grid-cols-5">
+			<div class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(170px,230px))] justify-start gap-x-3 gap-y-5">
 				{#each scenes as s (s.beat)}
 					{@const Icoon = ICOON[s.beat]}
 					<div class="relative flex flex-col gap-2">

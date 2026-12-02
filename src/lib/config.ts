@@ -1,6 +1,6 @@
-/** Applicatie-brede constanten voor de Creative Intelligence App. */
+/** Applicatie-brede constanten voor Loepie (voorheen Creative Intelligence). */
 
-export const APP_NAAM = 'Creative Intelligence';
+export const APP_NAAM = 'Loepie';
 export const ORGANISATIE = 'Online Klik';
 
 /** Standaard Claude-model; overschrijfbaar via ANTHROPIC_MODEL env var. */
