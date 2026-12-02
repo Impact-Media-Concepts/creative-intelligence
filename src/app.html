@@ -10,6 +10,12 @@
 			rel="stylesheet"
 			href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap"
 		/>
+		<script>
+			try {
+				var z = localStorage.getItem('ui-zoom');
+				if (z === '1' || z === '0.9' || z === '0.8') document.documentElement.style.setProperty('--ui-zoom', z);
+			} catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

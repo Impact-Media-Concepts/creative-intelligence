@@ -14,7 +14,7 @@
 	<title>Inloggen · {APP_NAAM}</title>
 </svelte:head>
 
-<div class="flex min-h-screen items-center justify-center bg-brand-mint p-4">
+<div class="flex min-h-[calc(100vh/var(--ui-zoom,1))] items-center justify-center bg-brand-mint p-4">
 	<Card.Root class="w-full max-w-sm">
 		<Card.Header class="space-y-1 text-center">
 			<span class="text-xs font-semibold uppercase tracking-widest text-accent">

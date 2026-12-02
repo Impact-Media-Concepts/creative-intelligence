@@ -282,7 +282,7 @@
 	{:else}
 		<div class="grid grid-cols-1 gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
 			<!-- Lijst met concepten -->
-			<aside class="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+			<aside class="lg:sticky lg:top-4 lg:max-h-[calc(100vh/var(--ui-zoom,1)-2rem)] lg:self-start lg:overflow-y-auto">
 				<div class="space-y-4">
 					{#each groepen as g (g.fase)}
 						<div>

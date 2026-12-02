@@ -99,6 +99,12 @@
 		meet();
 	}
 
+	/** De weergavegrootte van de pagina (standaard 0,9), zodat de uitleg precies op het element valt. */
+	function uiZoom(): number {
+		const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom'));
+		return Number.isFinite(z) && z > 0 ? z : 1;
+	}
+
 	function meet() {
 		const el = stappen[stapIdx]?.el;
 		if (!el) {
@@ -106,7 +112,9 @@
 			return;
 		}
 		const r = el.getBoundingClientRect();
-		rect = { top: r.top, left: r.left, width: r.width, height: r.height };
+		// Metingen zijn in schermpixels; de tooltip staat in de (gezoomde) pagina: terugrekenen.
+		const z = uiZoom();
+		rect = { top: r.top / z, left: r.left / z, width: r.width / z, height: r.height / z };
 	}
 
 	async function volgende() {
@@ -146,12 +154,15 @@
 		};
 	});
 
+	// De zoom op het moment van meten (verandert niet tijdens een tour).
+	let zoomNu = $derived(rect ? uiZoom() : 1);
+
 	// Tooltip links geklemd binnen het scherm; boven of onder het element.
 	let tipLeft = $derived(
-		rect ? Math.min(Math.max(12, rect.left), (globalThis.innerWidth ?? 1200) - 372) : 0
+		rect ? Math.min(Math.max(12, rect.left), (globalThis.innerWidth ?? 1200) / zoomNu - 372) : 0
 	);
 	let tipBoven = $derived(
-		rect ? (globalThis.innerHeight ?? 800) - (rect.top + rect.height) < 240 : false
+		rect ? (globalThis.innerHeight ?? 800) / zoomNu - (rect.top + rect.height) < 240 : false
 	);
 </script>
 
@@ -174,7 +185,7 @@
 		class="fixed z-[72] w-[360px] max-w-[calc(100vw-24px)] rounded-xl border bg-background p-4 shadow-xl"
 		style={rect
 			? tipBoven
-				? `bottom:${(globalThis.innerHeight ?? 800) - rect.top + 12}px; left:${tipLeft}px;`
+				? `bottom:${(globalThis.innerHeight ?? 800) / zoomNu - rect.top + 12}px; left:${tipLeft}px;`
 				: `top:${rect.top + rect.height + 12}px; left:${tipLeft}px;`
 			: 'top:50%; left:50%; transform:translate(-50%,-50%);'}
 	>

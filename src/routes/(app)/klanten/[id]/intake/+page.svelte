@@ -1386,7 +1386,7 @@
 			if (e.key === 'Escape' && !parsing && !toepassen) sluitUpload();
 		}}
 	>
-		<div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border bg-background shadow-xl">
+		<div class="flex max-h-[calc(85vh/var(--ui-zoom,1))] w-full max-w-2xl flex-col rounded-xl border bg-background shadow-xl">
 			<!-- Header -->
 			<div class="flex items-center justify-between border-b px-5 py-3.5">
 				<h2 class="font-display flex items-center gap-2 text-base font-medium">

@@ -51,6 +51,7 @@
 
 :root {
 	--radius: 0.75rem;
+	--ui-zoom: 0.9;
 
 	/* Families */
 	--font-sans: 'Rubik', system-ui, sans-serif;
@@ -258,6 +259,15 @@
 	body {
 		@apply bg-background text-foreground;
 		font-family: var(--font-sans);
+	}
+	html {
+		/* Weergavegrootte: standaard 90% zodat je meer ziet zonder te scrollen. Elke persoon kiest zelf in het accountmenu. */
+		zoom: var(--ui-zoom, 0.9);
+	}
+	@media print {
+		html {
+			zoom: 1;
+		}
 	}
 	html,
 	body {

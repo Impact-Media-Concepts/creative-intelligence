@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Weergavegrootte: standaard 90%, keuze per persoon
+- **Aanleiding:** na het vullend maken van de pagina's voelde 100% op een breed scherm te groot: je moest veel scrollen en het overzicht ging weg. 75% was te klein.
+- **Wat:** de hele app draait standaard op 90% (`html { zoom: var(--ui-zoom) }`, standaard 0,9). In het accountmenu staat een keuze "Weergave": Ruim (100%), Standaard (90%), Compact (80%), per apparaat onthouden en zonder flits toegepast (kleine script in `app.html`). Bij afdrukken blijft het 100%.
+- **Technisch:** `vh`-eenheden worden niet mee-gezoomd en zijn daarom gecompenseerd (`100vh/var(--ui-zoom)`) in het menu, de lijst op Maken en de dialogen; de Rondleiding rekent posities terug naar de gezoomde ruimte.
+- **Let op:** wie ook de browser heeft uitgezoomd, krijgt die twee samen (bijvoorbeeld 90% × 90%). Advies: browser op 100% laten staan en de keuze in de tool gebruiken.
+- **Naam en teken:** Loepie (loep + loop) is uitgewerkt op het ontwerpblad; de naam is nog niet doorgevoerd in de tool.
+
 ### 2026-12-02 — Klantenlijst vult de breedte van het scherm
 - **Wat:** de lijst was maximaal 1152 px breed en stond in het midden, wat op een breed scherm veel leeg gebied gaf. De kaarten houden hun afmetingen (minimaal 320 px breed) en komen met meer naast elkaar naarmate het scherm breder is (`auto-fill`); de maximale breedte is 2000 px.
 - **Niet gewijzigd:** de pagina's binnen een klant (max. 1280 px); Maken en het Testbord kunnen later per pagina breder.

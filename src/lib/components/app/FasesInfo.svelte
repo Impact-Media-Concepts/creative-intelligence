@@ -25,7 +25,7 @@
 {#if open}
 	<div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Uitleg bewustzijnsfases">
 		<button type="button" class="absolute inset-0 cursor-default bg-[rgba(0,41,28,.5)]" aria-label="Sluiten" onclick={() => (open = false)}></button>
-		<div class="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-card p-6 shadow-pop">
+		<div class="relative max-h-[calc(90vh/var(--ui-zoom,1))] w-full max-w-xl overflow-y-auto rounded-2xl bg-card p-6 shadow-pop">
 			<div class="flex items-start justify-between gap-4">
 				<h2 class="font-display text-[22px] font-medium leading-tight">Waar staat je klant in het koopproces?</h2>
 				<button type="button" class="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Sluiten" onclick={() => (open = false)}>

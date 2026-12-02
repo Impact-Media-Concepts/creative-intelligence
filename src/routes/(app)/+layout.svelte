@@ -20,6 +20,34 @@
 
 	let { data, children } = $props();
 
+	// Weergavegrootte per persoon (standaard 90%), onthouden op dit apparaat.
+	const ZOOMS = [
+		{ w: '1', label: 'Ruim', titel: '100%' },
+		{ w: '0.9', label: 'Standaard', titel: '90%' },
+		{ w: '0.8', label: 'Compact', titel: '80%' }
+	];
+	let uiZoom = $state('0.9');
+	let uiZoomGelezen = false;
+	$effect(() => {
+		if (uiZoomGelezen) return;
+		uiZoomGelezen = true;
+		try {
+			const z = localStorage.getItem('ui-zoom');
+			if (z === '1' || z === '0.9' || z === '0.8') uiZoom = z;
+		} catch {
+			// geen opslag: standaard blijft
+		}
+	});
+	function zetZoom(w: string) {
+		uiZoom = w;
+		document.documentElement.style.setProperty('--ui-zoom', w);
+		try {
+			localStorage.setItem('ui-zoom', w);
+		} catch {
+			// niet erg
+		}
+	}
+
 	let menuOpen = $state(false);
 	let accountOpen = $state(false);
 	// Menu en account-menu sluiten zodra je naar een andere pagina gaat.
@@ -189,6 +217,21 @@
 					<p class="truncate text-sm font-medium">{data.profiel?.naam ?? data.user?.email}</p>
 					<p class="text-xs capitalize text-muted-foreground">{data.profiel?.rol ?? ''}</p>
 				</div>
+				<div class="px-3 pb-2 pt-1">
+					<p class="text-xs text-muted-foreground">Weergave</p>
+					<div class="mt-1.5 flex gap-1 rounded-xl bg-muted p-1">
+						{#each ZOOMS as z (z.w)}
+							<button
+								type="button"
+								title={z.titel}
+								class={cn('flex-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors', uiZoom === z.w ? 'bg-card shadow-[var(--ring-shadow)]' : 'text-muted-foreground hover:text-foreground')}
+								onclick={() => zetZoom(z.w)}
+							>
+								{z.label}
+							</button>
+						{/each}
+					</div>
+				</div>
 				<a
 					href="/account"
 					class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-muted"
@@ -220,7 +263,7 @@
 	</div>
 </header>
 
-<div class="flex min-h-[calc(100vh-var(--bovenbalk))]">
+<div class="flex min-h-[calc(100vh/var(--ui-zoom,1)-var(--bovenbalk))]">
 	{#if menuOpen}
 		<button
 			type="button"
@@ -232,7 +275,7 @@
 	<aside
 		class={cn(
 			'fixed bottom-0 left-0 top-[var(--bovenbalk)] z-30 flex w-[var(--menu-breedte)] shrink-0 flex-col bg-sidebar pt-6 text-sidebar-foreground transition-transform print:hidden',
-			'lg:sticky lg:top-[var(--bovenbalk)] lg:h-[calc(100vh-var(--bovenbalk))] lg:translate-x-0',
+			'lg:sticky lg:top-[var(--bovenbalk)] lg:h-[calc(100vh/var(--ui-zoom,1)-var(--bovenbalk))] lg:translate-x-0',
 			menuOpen ? 'translate-x-0' : '-translate-x-full'
 		)}
 	>
