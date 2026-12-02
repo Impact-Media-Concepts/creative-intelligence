@@ -36,7 +36,7 @@ export interface MetaAdRaw {
 	adset_id: string;
 	campaign_id: string;
 	effective_status?: string;
-	creative?: { id: string };
+	creative?: { id: string; thumbnail_url?: string; image_url?: string };
 	preview_shareable_link?: string;
 	created_time?: string;
 }
@@ -176,11 +176,20 @@ export async function fetchAccount(adAccountId: string, accessToken: string) {
 }
 
 export async function fetchAds(adAccountId: string, accessToken: string) {
-	return paginate<MetaAdRaw>(`/${adAccountId}/ads`, accessToken, {
-		fields:
-			'id,name,adset_id,campaign_id,effective_status,creative{id},preview_shareable_link,created_time',
-		limit: 200
-	});
+	const basis = 'id,name,adset_id,campaign_id,effective_status,preview_shareable_link,created_time';
+	try {
+		// Met de afbeelding van de advertentie (voor het Testbord).
+		return await paginate<MetaAdRaw>(`/${adAccountId}/ads`, accessToken, {
+			fields: `${basis},creative.thumbnail_width(480).thumbnail_height(600){id,thumbnail_url,image_url}`,
+			limit: 100
+		});
+	} catch {
+		// Zonder afbeelding is de sync nog steeds nuttig: terugval op de oude velden.
+		return paginate<MetaAdRaw>(`/${adAccountId}/ads`, accessToken, {
+			fields: `${basis},creative{id}`,
+			limit: 200
+		});
+	}
 }
 
 /** Dagelijkse ad-level insights over [since, until] (YYYY-MM-DD). */

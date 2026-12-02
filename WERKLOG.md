@@ -71,6 +71,12 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Testbord: Meta-advertenties koppelen, thumbnail en live cijfers
+- **Wat:** het Testbord toont bovenaan "Meta-cijfers" (status van de koppeling, Sync nu, account kiezen). Bij elke variant kies je met "Koppel Meta-advertentie" een advertentie uit het account (zoeken op naam, met miniatuur), of je zet de code `[CL-…]` in de advertentienaam voor automatisch koppelen. Na het koppelen worden de cijfers meteen opgehaald en blijven ze elke nacht bijgewerkt (auto-sync aan). De variant toont de echte creative van de advertentie in het mobiele voorbeeld.
+- **Techniek:** de sync haalt nu ook `thumbnail_url`/`image_url` van de creative op (terugval op de oude velden als Meta dat weigert) en bewaart die in `meta_ads.laatste_metrics.thumbnail_url` (geen migratie). Miniaturen verschijnen dus pas na de eerstvolgende sync.
+- **Nog niet:** automatisch winnaarsadvies met "sluit de test", automatisch leerpunt in Leren, en dat doorgeven aan Bepalen. De winnaar-controle in de sync (hoog vertrouwen) bestaat al.
+- **Verificatie:** svelte-check 0 fouten; live nog na te lopen.
+
 ### 2026-12-02 — Beeldgeneratie leest nu het beeldidee; tekst-op-banner apart; eigen invalshoek met eigen fase
 - **Beeld:** oorzaak gevonden door de proxy rechtstreeks te testen: met `payload: { prompt }` negeert het beeldmodel de tekst en maakt een willekeurig beeld (input_tokens 1). Met Gemini-vorm (`contents` + `generationConfig`) komt er wel het gevraagde beeld (appel op witte tafel) en in 4:5 (928×1152). `beeld.ts` gebruikt nu die vorm. De prompt vraagt om een beeld zonder tekst, met rustige ruimte voor tekst.
 - **Tekst op de banner:** statische concepten hebben naast het beeldidee een apart veld "Tekst op de banner (voor de designer)" (`script.beeldtekst`, geen migratie). De AI vult het in samen met het beeldidee.

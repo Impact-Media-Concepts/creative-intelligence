@@ -7,6 +7,9 @@
 	import { postJSON } from '$lib/saver.svelte';
 	import type { Oordeel, GroepStatus, Zekerheid } from '$lib/resultaten';
 	import AdMockup from '$lib/components/app/AdMockup.svelte';
+	import MetaKoppeling from '$lib/components/app/MetaKoppeling.svelte';
+	import { conceptAdCode } from '$lib/meta';
+	import Link2 from '@lucide/svelte/icons/link-2';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import OctagonX from '@lucide/svelte/icons/octagon-x';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -148,6 +151,38 @@
 		}
 	}
 
+	// --- Meta: advertenties koppelen aan varianten ---
+	const metaAds = $derived(data.metaAds as Array<{ external_id: string; naam: string; status: string; thumb: string | null }>);
+	const adMap = $derived(new Map(metaAds.map((a) => [a.external_id, a])));
+	const gekoppeldAd = (c: TestbordConcept) => (c.meta_ad_external_id ? (adMap.get(c.meta_ad_external_id) ?? null) : null);
+	let zoek = $state<Record<string, string>>({});
+	let kiesOpen = $state<Record<string, boolean>>({});
+	function kandidaten(c: TestbordConcept) {
+		const q = (zoek[c.id] ?? '').trim().toLowerCase();
+		const code = conceptAdCode(c.id).toLowerCase();
+		return metaAds.filter((a) => !q || a.naam.toLowerCase().includes(q) || a.naam.toLowerCase().includes(code)).slice(0, 8);
+	}
+	async function koppelAd(c: TestbordConcept, adId: string | null) {
+		bezig['k' + c.id] = true;
+		fout = null;
+		melding = null;
+		try {
+			await postJSON('/api/meta', { type: 'link', conceptId: c.id, ad_external_id: adId });
+			if (adId) {
+				await postJSON('/api/meta', { type: 'toggle_auto_sync', conceptId: c.id, waarde: true });
+				// Meteen de cijfers van deze advertentie ophalen.
+				await postJSON('/api/meta', { type: 'sync_now', client: client.id }, { taak: 'Cijfers ophalen uit Meta', ververs: true });
+			} else {
+				await postJSON('/api/meta', { type: 'toggle_auto_sync', conceptId: c.id, waarde: false }, { ververs: true });
+			}
+			kiesOpen[c.id] = false;
+		} catch (e) {
+			fout = leesFout(e);
+		} finally {
+			bezig['k' + c.id] = false;
+		}
+	}
+
 	const winnaarVan = (t: { varianten: TestbordVariant[] }) => t.varianten.find((v) => v.lid.isWinnaar) ?? null;
 </script>
 
@@ -181,6 +216,25 @@
 	{#if melding}
 		<p class="rounded-2xl bg-brand-lime/40 px-4 py-3 text-sm font-medium text-brand-green">{melding}</p>
 	{/if}
+
+	<!-- Meta: hier komen de echte cijfers vandaan -->
+	<details class="rounded-2xl border bg-card" open={!data.metaConnectie || undefined}>
+		<summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
+			<Link2 class="size-4 shrink-0 text-brand-green" />
+			<span class="text-[13px] font-semibold text-brand-green">Meta-cijfers</span>
+			{#if data.metaConnectie}
+				<span class="text-[13px] text-muted-foreground">Gekoppeld aan {data.metaConnectie.ad_account_naam || data.metaConnectie.ad_account_id} · {metaAds.length} advertenties · {lokaal.filter((c) => c.meta_ad_external_id).length} van {lokaal.length} varianten gekoppeld</span>
+			{:else}
+				<span class="text-[13px] text-muted-foreground">Nog niet gekoppeld</span>
+			{/if}
+		</summary>
+		<div class="space-y-2 border-t px-5 py-4">
+			<p class="text-[13px] text-muted-foreground">
+				Koppel het advertentieaccount van de klant. Daarna kies je bij elke variant hieronder welke Meta-advertentie erbij hoort, of je zet de code van de variant in de advertentienaam; dan koppelt de tool zelf. De cijfers worden elke nacht bijgewerkt, en direct zodra je op "Sync nu" klikt.
+			</p>
+			<MetaKoppeling clientId={client.id} connectie={data.metaConnectie} />
+		</div>
+	</details>
 
 	{#if lokaal.length === 0}
 		<div class="rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
@@ -295,6 +349,7 @@
 											format={v.concept.format ?? ''}
 											fase={g.fase}
 											titel={naamVan(v)}
+											afbeelding={gekoppeldAd(v.concept)?.thumb ?? ''}
 										/>
 										<div class="px-1">
 											<p class="line-clamp-2 text-[12.5px] font-semibold leading-snug" title={naamVan(v)}>{naamVan(v)}</p>
@@ -319,8 +374,48 @@
 												<p class="mt-1.5 text-[11px] text-muted-foreground">{v.concept.status === 'Live' ? 'Live — wacht op cijfers' : 'Nog niet live'}</p>
 											{/if}
 
+											{#if data.metaConnectie}
+												{@const ad = gekoppeldAd(v.concept)}
+												<div class="mt-2 rounded-xl border border-dashed bg-muted/30 p-2 text-[11.5px]">
+													{#if ad}
+														<p class="font-semibold text-brand-green">Meta-advertentie</p>
+														<p class="mt-0.5 line-clamp-2 text-muted-foreground" title={ad.naam}>{ad.naam || ad.external_id}</p>
+														<p class="mt-0.5 text-muted-foreground">{ad.status || 'status onbekend'}{#if v.concept.meta_laatste_sync} · cijfers van {new Date(v.concept.meta_laatste_sync).toLocaleDateString('nl-NL')}{/if}</p>
+														<button type="button" class="mt-1 font-semibold text-muted-foreground underline" onclick={() => koppelAd(v.concept, null)} disabled={bezig['k' + v.concept.id]}>Ontkoppelen</button>
+													{:else if kiesOpen[v.concept.id]}
+														<input
+															type="text"
+															placeholder="Zoek op naam van de advertentie…"
+															bind:value={zoek[v.concept.id]}
+															class="h-8 w-full rounded-md border bg-background px-2 text-[12px]"
+														/>
+														<ul class="mt-1.5 max-h-56 space-y-1 overflow-y-auto">
+															{#each kandidaten(v.concept) as a (a.external_id)}
+																<li>
+																	<button
+																		type="button"
+																		class="flex w-full items-center gap-2 rounded-lg border bg-card p-1.5 text-left hover:bg-brand-mint/40 disabled:opacity-60"
+																		onclick={() => koppelAd(v.concept, a.external_id)}
+																		disabled={bezig['k' + v.concept.id]}
+																	>
+																		{#if a.thumb}<img src={a.thumb} alt="" class="size-9 shrink-0 rounded object-cover" />{:else}<span class="size-9 shrink-0 rounded bg-muted"></span>{/if}
+																		<span class="min-w-0 flex-1"><span class="line-clamp-2 font-medium leading-tight">{a.naam || a.external_id}</span><span class="text-[10.5px] text-muted-foreground">{a.status}</span></span>
+																	</button>
+																</li>
+															{:else}
+																<li class="px-1 text-muted-foreground">Geen advertenties gevonden.</li>
+															{/each}
+														</ul>
+														<p class="mt-1.5 text-[10.5px] text-muted-foreground">Of zet <code class="rounded bg-muted px-1 font-mono">{conceptAdCode(v.concept.id)}</code> in de advertentienaam; dan koppelt de tool zelf bij de volgende sync.</p>
+														<button type="button" class="mt-1 font-semibold text-muted-foreground underline" onclick={() => (kiesOpen[v.concept.id] = false)}>Annuleren</button>
+													{:else}
+														<button type="button" class="inline-flex items-center gap-1 font-semibold text-brand-green hover:underline" onclick={() => (kiesOpen[v.concept.id] = true)}><Link2 class="size-3.5" /> Koppel Meta-advertentie</button>
+													{/if}
+												</div>
+											{/if}
+
 											<details class="mt-2 text-[12px]">
-												<summary class="cursor-pointer list-none font-semibold text-brand-green [&::-webkit-details-marker]:hidden">Cijfers invoeren</summary>
+												<summary class="cursor-pointer list-none font-semibold text-brand-green [&::-webkit-details-marker]:hidden">{v.concept.meta_ad_external_id && v.concept.meta_auto_sync ? 'Cijfers (uit Meta) en winnaar' : 'Cijfers invoeren'}</summary>
 												<div class="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5">
 													{#each METRIC_VELDEN as m (m.key)}
 														<label class="flex flex-col text-[10.5px] text-muted-foreground">

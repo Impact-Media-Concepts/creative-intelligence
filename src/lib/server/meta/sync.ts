@@ -141,7 +141,8 @@ export async function syncConnection(admin: Admin, conn: MetaConnection): Promis
 				status: a.effective_status ?? null,
 				preview_url: a.preview_shareable_link ?? null,
 				eerste_gezien_at: a.created_time ?? null,
-				laatste_metrics: m as unknown as Json,
+				// De afbeelding van de advertentie reist mee in dezelfde JSON (geen migratie nodig).
+				laatste_metrics: { ...m, thumbnail_url: a.creative?.image_url || a.creative?.thumbnail_url || null } as unknown as Json,
 				laatste_sync_at: bijgewerkt
 			};
 		});

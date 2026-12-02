@@ -37,6 +37,9 @@ export interface TestbordConcept extends ResConcept {
 	status: string;
 	script?: unknown;
 	hold_rate?: number | null;
+	meta_ad_external_id?: string | null;
+	meta_auto_sync?: boolean;
+	meta_laatste_sync?: string | null;
 	observatie?: string | null;
 	/** Rondenummer van de test (migratie 0017); null = van vóór de rondes. */
 	ronde?: number | null;
