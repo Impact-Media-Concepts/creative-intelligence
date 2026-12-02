@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Golf 2 (zonder scans): eerlijke opslaan-melding en concurrentie-checklist (feedback 6, 8, 9)
+- **Oorzaak "Opslaan mislukt":** de scans (website, Ad Library, reviews) liepen via dezelfde opslaan-helper en zetten bij een fout de opslaan-status op rood. Er mislukte dus niets met opslaan; de scanfout verscheen als "Opslaan mislukt" bovenaan. Nu hebben scans een optie `geenOpslagStatus` (`saver.svelte.ts`): hun fout blijft bij de scan zelf. De scanlogica is niet aangeraakt.
+- **Concurrentie-checklist:** een concurrent telt pas mee als naam, invalshoeken, taal en kansen zijn ingevuld (`concurrentCompleet` in `progress.ts`). Op de Concurrentie-tab: paneel "x van y volledig, minstens 3 nodig", per concurrent "Volledig" of "Mist nog: …", tab-teller "2/4" i.p.v. een misleidend 100%. Zelfde telling in klantenlijst en klantoverzicht.
+- **Positionering stap 1:** paneel "De kaart is zo goed als de data" met per concurrent wat ontbreekt en een link naar de intake.
+- **Bewust geparkeerd:** alle scans (website, Ad Library, reviews) tot overleg met de data-specialist over in de tool of erbuiten.
+- **Verificatie:** `npm run check` 1201 bestanden, 0 fouten. Live controle volgt na deploy.
+
 ### 2026-12-02 — Golf 1 uit het optimaliseerplan: uitleg en rust (feedback 15–17, 19–23)
 - **Wat:** (1) Testruimte: "lijnen" heet overal "concepten". (2) Info-icoon bij Invalshoek opent een pop-up (`FasesInfo.svelte`) met de vijf bewustzijnsfases als funnel en uitleg van het cijfer; het cijfer zelf heeft een tooltip (prioriteit, max. 27). (3) Structuur en Format: uitleg per optie als tooltip, plus uitklapbaar "Wat betekent elke structuur?" (werkt ook op telefoon); tekst "Twijfel je? Laat leeg." (`STRUCTUUR_UITLEG`/`FORMAT_UITLEG` in `matrix.ts`). (4) Horizon-melding herschreven: "Past dit bij je planning?", richtlijn in concepten per periode, "Je vergelijkt op:". (5) Communicatiebasis klapt in zodra hij vastgesteld is (kop + status-pil + pijltje, klikbaar); tekstvakken groeien mee met de tekst (`field-sizing-content`), pijlers ruimer; velden wit. (6) Maken heeft een submenu (Creatie, Storyboard, Briefing-pakket) en Storyboard heeft een terugknop.
 - **Verificatie:** `npm run check` 1201 bestanden, 0 fouten. Live controle volgt na deploy.

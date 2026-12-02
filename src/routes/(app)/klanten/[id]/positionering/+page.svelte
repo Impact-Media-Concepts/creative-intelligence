@@ -404,6 +404,19 @@
 				</div>
 
 				<div class="space-y-4">
+					{#if data.concurrentData.some((x) => x.ontbreekt.length) || data.concurrentData.length < 3}
+						<div class="space-y-1.5 rounded-2xl bg-signaal-soft p-4 text-[13px]">
+							<p class="font-semibold text-foreground">De kaart is zo goed als de data</p>
+							{#if data.concurrentData.length < 3}
+								<p class="text-muted-foreground">Er zijn maar {data.concurrentData.length} concurrenten ingevuld. Voor een goede kaart zijn er minstens 3 nodig.</p>
+							{/if}
+							{#each data.concurrentData.filter((x) => x.ontbreekt.length) as x (x.naam)}
+								<p class="text-muted-foreground"><span class="font-medium text-foreground">{x.naam}</span> mist: {x.ontbreekt.join(', ')}</p>
+							{/each}
+							<p class="text-muted-foreground">De AI schat wat ontbreekt en zet er dan een gestippelde ring bij.</p>
+							<a href="{base}/intake" class="inline-flex items-center gap-1 font-medium text-brand-green hover:underline">Vul aan in de intake <ArrowRight class="size-3.5" /></a>
+						</div>
+					{/if}
 					<div class={cn(kaart, 'space-y-2')}>
 						<p class={klein}>Punten en bewijs</p>
 						<p class="text-[12.5px] text-muted-foreground">Klik een punt open om te lezen waarom de AI het daar zette, en pas het aan als dat niet klopt.</p>

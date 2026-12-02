@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { berekenIntakeProgress, heeftInhoud, bron2Ingevuld, bron2NietBeschikbaar } from '$lib/progress';
+import { concurrentCompleet, berekenIntakeProgress, heeftInhoud, bron2Ingevuld, bron2NietBeschikbaar } from '$lib/progress';
 
 export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 	const { data: clients } = await supabase
@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 	const [b1, b2, b3, b4, b5] = await Promise.all([
 		supabase.from('intake_bron1').select('client_id, antwoord'),
 		supabase.from('intake_bron2').select('client_id, vraag_nummer, antwoord'),
-		supabase.from('intake_bron3_concurrenten').select('client_id'),
+		supabase.from('intake_bron3_concurrenten').select('client_id, naam, invalshoeken, website_taal, kansen'),
 		supabase.from('intake_bron4').select('client_id, ruwe_tekst'),
 		supabase
 			.from('intake_bron5')
@@ -42,7 +42,7 @@ export const load: PageServerLoad = async ({ locals: { supabase } }) => {
 	};
 
 	const b1m = telInhoud(b1.data, 'antwoord');
-	const b3m = telRijen(b3.data);
+	const b3m = telRijen((b3.data ?? []).filter(concurrentCompleet));
 
 	// Bron 2 per klant groeperen (i.v.m. "niet beschikbaar"-sentinel op vraag_nummer 0).
 	const b2groepen = new Map<string, Array<{ vraag_nummer: number; antwoord: string | null }>>();

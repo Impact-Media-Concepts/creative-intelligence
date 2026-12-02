@@ -2,11 +2,33 @@
 
 import { BRON1_VRAGEN, BRON2_VRAGEN } from './intake-vragen';
 
+/**
+ * Een concurrent telt pas mee voor de positionering als de AI er iets over kan zeggen: een naam en wat zij
+ * beloven (invalshoeken), hoe ze praten (taal) en waar de kans ligt. Een naam alleen is niet genoeg.
+ */
+export interface ConcurrentVelden {
+	naam?: string | null;
+	invalshoeken?: string | null;
+	website_taal?: string | null;
+	kansen?: string | null;
+}
+const gevuld = (v?: string | null) => !!v && v.trim().length > 0;
+/** Welke onderdelen nog ontbreken, in gewone taal (leeg = compleet). */
+export function concurrentOntbreekt(r: ConcurrentVelden): string[] {
+	const m: string[] = [];
+	if (!gevuld(r.naam)) m.push('naam');
+	if (!gevuld(r.invalshoeken)) m.push('invalshoeken');
+	if (!gevuld(r.website_taal)) m.push('taal');
+	if (!gevuld(r.kansen)) m.push('kansen');
+	return m;
+}
+export const concurrentCompleet = (r: ConcurrentVelden) => concurrentOntbreekt(r).length === 0;
+
 /** Doelwaarden per bron waarop 100% wordt bereikt. */
 export const INTAKE_DOELEN = {
 	bron1: 20, // streefwaarde klantgesprek (van ~39 vragen; niet alles hoeft)
 	bron2: 10, // streefwaarde interne interviews (van 16 vragen)
-	bron3: 3, // minimaal 3 concurrenten
+	bron3: 3, // minimaal 3 complete concurrenten (zie concurrentCompleet)
 	bron4: 3, // minimaal 3 bronnen met tekst
 	bron5: 4 // 4 velden eigen data
 } as const;

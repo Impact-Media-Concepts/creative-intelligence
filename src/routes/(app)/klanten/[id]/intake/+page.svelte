@@ -6,7 +6,7 @@
 	import AutoSaveField from '$lib/components/app/AutoSaveField.svelte';
 	import { saver, postIntake } from '$lib/intake-saver.svelte';
 	import { startTaak, stopTaak } from '$lib/taken.svelte';
-	import { berekenIntakeProgress, heeftInhoud } from '$lib/progress';
+	import { berekenIntakeProgress, heeftInhoud, concurrentCompleet, concurrentOntbreekt, INTAKE_DOELEN } from '$lib/progress';
 	import { cn } from '$lib/utils';
 	import {
 		BRON1_VRAGEN,
@@ -99,7 +99,7 @@
 		berekenIntakeProgress({
 			bron1Ingevuld: Object.values(bron1Antw).filter(heeftInhoud).length,
 			bron2Ingevuld: bron2Nvt ? 5 : Object.values(bron2Antw).filter(heeftInhoud).length,
-			bron3Aantal: bron3.length,
+			bron3Aantal: bron3.filter(concurrentCompleet).length,
 			bron4Ingevuld: bron4.filter((r) => heeftInhoud(r.ruwe_tekst)).length,
 			bron5Ingevuld: Object.values(bron5).filter(heeftInhoud).length
 		})
@@ -114,6 +114,8 @@
 		return { tekst: `${n}/${totaal}`, niveau: n >= totaal ? 'volledig' : n > 0 ? 'bezig' : 'leeg' } as const;
 	}
 
+	const compleetAantal = $derived(bron3.filter(concurrentCompleet).length);
+
 	let tabs = $derived([
 		{
 			key: 'bron1' as const,
@@ -127,7 +129,12 @@
 				? { tekst: 'n.v.t.', niveau: 'volledig' as const }
 				: volledigheid(BRON2_VRAGEN.filter((v) => heeftInhoud(bron2Antw[v.nummer])).length, BRON2_VRAGEN.length))
 		},
-		{ key: 'bron3' as const, label: 'Concurrentie', pct: progress.bron3 },
+		{
+			key: 'bron3' as const,
+			label: 'Concurrentie',
+			titel: 'Concurrenten met alles ingevuld, nodig voor de positionering',
+			...volledigheid(bron3.filter(concurrentCompleet).length, Math.max(INTAKE_DOELEN.bron3, bron3.length))
+		},
 		{ key: 'bron4' as const, label: 'Reviews', pct: progress.bron4 },
 		{ key: 'bron5' as const, label: 'Eigen data', pct: progress.bron5 },
 		// Bron 6 is optioneel en telt niet mee in de voortgang; toont een aantal i.p.v. %.
@@ -216,7 +223,7 @@
 		try {
 			const { velden } = await postIntake<{
 				velden: { invalshoeken: string; website_taal: string; kansen: string };
-			}>({ type: 'scan_concurrent', id: c.id, url, clientId, naam: c.naam }, { taak: 'Website-scan' });
+			}>({ type: 'scan_concurrent', id: c.id, url, clientId, naam: c.naam }, { taak: 'Website-scan', geenOpslagStatus: true });
 			c.invalshoeken = velden.invalshoeken;
 			c.website_taal = velden.website_taal;
 			c.kansen = velden.kansen;
@@ -239,7 +246,7 @@
 		try {
 			const res = await postIntake<{ meta_ad_library: string }>(
 				{ type: 'scan_adlibrary', id: c.id, clientId, naam },
-				{ taak: 'Ad Library-scan' }
+				{ taak: 'Ad Library-scan', geenOpslagStatus: true }
 			);
 			c.meta_ad_library = res.meta_ad_library;
 			scanKey[c.id] = (scanKey[c.id] ?? 0) + 1;
@@ -266,7 +273,7 @@
 		try {
 			const { ruwe_tekst } = await postIntake<{ ruwe_tekst: string }>(
 				{ type: 'scan_reviews', id: r.id, url, clientId },
-				{ taak: 'Reviews-scan' }
+				{ taak: 'Reviews-scan', geenOpslagStatus: true }
 			);
 			r.ruwe_tekst = ruwe_tekst;
 			scanKey[r.id] = (scanKey[r.id] ?? 0) + 1;
@@ -831,7 +838,7 @@
 								? 'bg-muted text-foreground'
 								: 'bg-muted text-muted-foreground'
 					)}
-					title="Beantwoorde vragen"
+					title={'titel' in t ? t.titel : 'Beantwoorde vragen'}
 				>
 					{t.tekst}
 				</span>
@@ -915,9 +922,19 @@
 	<!-- ============ BRON 3 ============ -->
 	{#if actief === 'bron3'}
 		<div class="space-y-4">
-			<p class="text-sm text-muted-foreground">
-				Voeg 3 tot 10 concurrenten toe. ({bron3.length} toegevoegd)
-			</p>
+			<div
+				class={cn(
+					'rounded-2xl px-4 py-3 text-sm',
+					compleetAantal >= INTAKE_DOELEN.bron3 ? 'bg-brand-lime/30 text-brand-green' : 'bg-signaal-soft text-foreground'
+				)}
+			>
+				<p class="font-medium">
+					{compleetAantal} van {bron3.length} concurrenten volledig ingevuld{compleetAantal >= INTAKE_DOELEN.bron3 ? '.' : `, voor een goede positionering zijn er minstens ${INTAKE_DOELEN.bron3} nodig.`}
+				</p>
+				<p class="mt-0.5 text-[13px] text-muted-foreground">
+					Volledig = naam, wat ze beloven, hoe ze praten en waar hun kans ligt. Voeg 3 tot 10 concurrenten toe.
+				</p>
+			</div>
 
 			{#if scanFout}
 				<div class="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -929,7 +946,16 @@
 			{#each bron3 as c, i (c.id)}
 				<div class="rounded-lg border p-4">
 					<div class="mb-3 flex items-center justify-between">
-						<span class="text-sm font-semibold">Concurrent {i + 1}</span>
+						<span class="flex flex-wrap items-center gap-2">
+							<span class="text-sm font-semibold">Concurrent {i + 1}</span>
+							{#if concurrentCompleet(c)}
+								<span class="rounded-lg bg-brand-lime/30 px-2 py-0.5 text-xs font-medium text-brand-green">Volledig</span>
+							{:else}
+								<span class="rounded-lg bg-signaal-soft px-2 py-0.5 text-xs font-medium text-foreground">
+									Mist nog: {concurrentOntbreekt(c).join(', ')}
+								</span>
+							{/if}
+						</span>
 						<Button variant="ghost" size="sm" onclick={() => verwijderConcurrent(c.id)}>
 							<Trash2 class="size-4" />
 						</Button>

@@ -19,6 +19,11 @@ export const saver = new Saver();
 export interface PostOpties {
 	taak?: string;
 	ververs?: boolean;
+	/**
+	 * Zet dit voor acties die geen opslag zijn (bv. een scan). Hun fout verschijnt dan bij de actie zelf,
+	 * en niet als "Opslaan mislukt" bovenaan de pagina.
+	 */
+	geenOpslagStatus?: boolean;
 }
 
 /** POST JSON naar een endpoint en werk de gedeelde saver-status bij. */
@@ -28,8 +33,11 @@ export async function postJSON<T = unknown>(
 	opties?: PostOpties
 ): Promise<T> {
 	const taakId = opties?.taak ? startTaak(opties.taak) : null;
-	saver.actief++;
-	saver.fout = null;
+	const meldOpslag = !opties?.geenOpslagStatus;
+	if (meldOpslag) {
+		saver.actief++;
+		saver.fout = null;
+	}
 	try {
 		const res = await fetch(url, {
 			method: 'POST',
@@ -40,16 +48,16 @@ export async function postJSON<T = unknown>(
 			const tekst = await res.text().catch(() => '');
 			throw new Error(tekst || `Opslaan mislukt (${res.status})`);
 		}
-		saver.laatstOpgeslagen = Date.now();
+		if (meldOpslag) saver.laatstOpgeslagen = Date.now();
 		const data = (await res.json().catch(() => ({}))) as T;
 		// Data verversen zodat het resultaat overal verschijnt (ook na navigeren).
 		if (taakId !== null && opties?.ververs) await invalidateAll().catch(() => {});
 		return data;
 	} catch (e) {
-		saver.fout = e instanceof Error ? e.message : 'Opslaan mislukt';
+		if (meldOpslag) saver.fout = e instanceof Error ? e.message : 'Opslaan mislukt';
 		throw e;
 	} finally {
-		saver.actief--;
+		if (meldOpslag) saver.actief--;
 		if (taakId !== null) stopTaak(taakId);
 	}
 }

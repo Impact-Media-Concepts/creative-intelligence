@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { berekenIntakeProgress, heeftInhoud, bron2Ingevuld, bron2NietBeschikbaar } from '$lib/progress';
+import { concurrentCompleet, berekenIntakeProgress, heeftInhoud, bron2Ingevuld, bron2NietBeschikbaar } from '$lib/progress';
 import { STATUSSEN, type Status } from '$lib/config';
 import { bouwLoop } from '$lib/loop';
 
@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 	const [b1, b2, b3, b4, b5, tm, concepten] = await Promise.all([
 		supabase.from('intake_bron1').select('antwoord').eq('client_id', id),
 		supabase.from('intake_bron2').select('vraag_nummer, antwoord').eq('client_id', id),
-		supabase.from('intake_bron3_concurrenten').select('id').eq('client_id', id),
+		supabase.from('intake_bron3_concurrenten').select('id, naam, invalshoeken, website_taal, kansen').eq('client_id', id),
 		supabase.from('intake_bron4').select('ruwe_tekst').eq('client_id', id),
 		supabase
 			.from('intake_bron5')
@@ -43,7 +43,7 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 		bron1Ingevuld: (b1.data ?? []).filter((r) => heeftInhoud(r.antwoord)).length,
 		bron2Ingevuld: bron2Ingevuld(b2.data),
 		bron2Nvt: bron2NietBeschikbaar(b2.data),
-		bron3Aantal: (b3.data ?? []).length,
+		bron3Aantal: (b3.data ?? []).filter(concurrentCompleet).length,
 		bron4Ingevuld: (b4.data ?? []).filter((r) => heeftInhoud(r.ruwe_tekst)).length,
 		bron5Ingevuld
 	});
