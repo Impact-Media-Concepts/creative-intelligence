@@ -29,8 +29,8 @@
 	// --- Stappen: Plaatsen → Positie kiezen → Communicatie ---------------------
 	type Stap = 1 | 2 | 3;
 	const STAPPEN: Array<{ nr: Stap; label: string; hint: string }> = [
-		{ nr: 1, label: 'Plaatsen', hint: 'Waar staan klant en concurrenten?' },
-		{ nr: 2, label: 'Positie kiezen', hint: 'Welke plek neem je in?' },
+		{ nr: 1, label: 'Plaatsen', hint: 'Waar staan ze nu?' },
+		{ nr: 2, label: 'Positie kiezen', hint: 'Waar wil je naartoe?' },
 		{ nr: 3, label: 'Communicatie', hint: 'Wat betekent dat voor de advertenties?' }
 	];
 	// Wie al een communicatiebasis heeft, komt op stap 3 binnen; anders begint het bij het plaatsen.
@@ -237,6 +237,11 @@
 			onpointerup={eindeSleep}
 			onpointercancel={eindeSleep}
 		>
+			<defs>
+				<marker id="pijlkop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+					<path d="M0 0L10 5L0 10z" style="fill:var(--brand-green)" />
+				</marker>
+			</defs>
 			<!-- Assen en kader -->
 			<line x1={CX - HW} y1={CY} x2={CX + HW} y2={CY} style="stroke:var(--border)" stroke-width="2" />
 			<line x1={CX} y1={CY - HH} x2={CX} y2={CY + HH} style="stroke:var(--border)" stroke-width="2" />
@@ -272,7 +277,33 @@
 					y={py(p.positie.y) + 4}
 					text-anchor="middle"
 					style="fill:var(--brand-green); font-size:12px; font-weight:700; pointer-events:none"
-				>Gekozen positie</text>
+				>{stap === 2 ? 'Hier naartoe' : 'Gekozen positie'}</text>
+			{/if}
+
+			<!-- Van waar de klant nu staat naar de gekozen plek -->
+			{#if p.positie && stap >= 2}
+				{@const kp = p.punten.find((q) => q.type === 'klant')}
+				{#if kp}
+					{@const ax = px(kp.x)}
+					{@const ay = py(kp.y)}
+					{@const bx = px(p.positie.x)}
+					{@const by = py(p.positie.y)}
+					{@const len = Math.hypot(bx - ax, by - ay)}
+					{@const r = Math.min(p.positie.rx * HW, p.positie.ry * HH)}
+					{#if len > r + 30}
+						<line
+							x1={ax + ((bx - ax) / len) * 16}
+							y1={ay + ((by - ay) / len) * 16}
+							x2={bx - ((bx - ax) / len) * (r + 4)}
+							y2={by - ((by - ay) / len) * (r + 4)}
+							style="stroke:var(--brand-green)"
+							stroke-width="2.5"
+							stroke-dasharray="2 6"
+							stroke-linecap="round"
+							marker-end="url(#pijlkop)"
+						/>
+					{/if}
+				{/if}
 			{/if}
 
 			<!-- Punten: sleepbaar in stap 1 -->
@@ -298,7 +329,7 @@
 						y={py(pt.y) + 4}
 						text-anchor={l.anker}
 						style="fill:var(--foreground); font-size:{pt.type === 'klant' ? 14 : 13}px; font-weight:{pt.type === 'klant' ? 700 : 600}; paint-order:stroke; stroke:var(--background); stroke-width:4px; pointer-events:none"
-					>{pt.naam}</text>
+					>{pt.naam}{pt.type === 'klant' ? ' (nu)' : ''}</text>
 				</g>
 			{/each}
 		</svg>
@@ -397,7 +428,7 @@
 			<section class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
 				<div class={cn(kaart, 'space-y-3')}>
 					<div class="flex flex-wrap items-center justify-between gap-2">
-						<h2 class={koptekst}>Staan ze op de goede plek?</h2>
+						<h2 class={koptekst}>Waar staan ze nu?</h2>
 						<span class="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground"><Move class="size-3.5" /> Sleep een punt dat niet klopt</span>
 					</div>
 					{@render kaartSvg()}
@@ -507,7 +538,7 @@
 			<section class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
 				<div class={cn(kaart, 'space-y-3')}>
 					<div class="flex flex-wrap items-center justify-between gap-2">
-						<h2 class={koptekst}>Welke plek neem je in?</h2>
+						<h2 class={koptekst}>Waar wil je naartoe?</h2>
 						{#if p.positie}<span class="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground"><Move class="size-3.5" /> Sleep de groene ellips</span>{/if}
 					</div>
 					{@render kaartSvg()}

@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Golf 3: positionering nu → naartoe, startset met advies, fase aanpasbaar (feedback 12, 14, 16, 21)
+- **Positionering:** stap 1 heet "Waar staan ze nu?" (klant gelabeld "(nu)", prompt: klantpunt = situatie nu), stap 2 "Waar wil je naartoe?" met de gekozen plek als "Hier naartoe" en een gestippelde pijl vanaf waar de klant nu staat. Bestaande matrices behouden hun plaatsing tot ze opnieuw gemaakt worden.
+- **Testruimte, startset:** zolang er niets gekozen is, staat het advies er direct: 2 lagen (prospecting: Onbewust/Probleem-/Oplossingsbewust; retargeting: Product-/Meest bewust), per laag 3 invalshoeken, gespreid over de fases en op prioriteit, met knop "Neem deze invalshoeken over". Met eigen keuze toont de kaart per laag "k van 3" en "Vervang door ons advies". Te weinig kandidaten in een laag wordt gemeld.
+- **Fase aanpasbaar:** uitklapblok "Klopt een fase niet? Pas hem aan" onder de invalshoeken (per invalshoek een keuzelijst, direct bewaard in de trigger map via de bestaande API; de volledige lijst incl. gearchiveerde wordt meegestuurd omdat de API de hele lijst vervangt). Tooltip bij de fase-badge legt de fase uit.
+- **Nog niet:** een door de AI geschreven reden per fase (vraagt uitbreiding van prompt en opslag). Nu staat bij elke invalshoek de bestaande onderbouwing.
+- **Verificatie:** `npm run check` 1201 bestanden, 0 fouten. Live controle volgt na deploy.
+
 ### 2026-12-02 — Golf 2 (zonder scans): eerlijke opslaan-melding en concurrentie-checklist (feedback 6, 8, 9)
 - **Oorzaak "Opslaan mislukt":** de scans (website, Ad Library, reviews) liepen via dezelfde opslaan-helper en zetten bij een fout de opslaan-status op rood. Er mislukte dus niets met opslaan; de scanfout verscheen als "Opslaan mislukt" bovenaan. Nu hebben scans een optie `geenOpslagStatus` (`saver.svelte.ts`): hun fout blijft bij de scan zelf. De scanlogica is niet aangeraakt.
 - **Concurrentie-checklist:** een concurrent telt pas mee als naam, invalshoeken, taal en kansen zijn ingevuld (`concurrentCompleet` in `progress.ts`). Op de Concurrentie-tab: paneel "x van y volledig, minstens 3 nodig", per concurrent "Volledig" of "Mist nog: …", tab-teller "2/4" i.p.v. een misleidend 100%. Zelfde telling in klantenlijst en klantoverzicht.

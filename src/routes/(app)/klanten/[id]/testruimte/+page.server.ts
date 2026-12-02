@@ -14,9 +14,8 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 		supabase.from('concepts').select('aanbod').eq('client_id', id).eq('gearchiveerd', false)
 	]);
 
-	const invalshoeken = ((tm.data?.invalshoeken as Invalshoek[] | null) ?? []).filter(
-		(i) => !i.gearchiveerd
-	);
+	const alleInvalshoeken = (tm.data?.invalshoeken as Invalshoek[] | null) ?? [];
+	const invalshoeken = alleInvalshoeken.filter((i) => !i.gearchiveerd);
 	// Aanbod-opties uit bestaande concepten (tot de intake-koppeling er is).
 	const aanbodOpties = [
 		...new Set(
@@ -37,6 +36,8 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 
 	return {
 		invalshoeken,
+		// Volledige lijst: opslaan vervangt de hele lijst, dus gearchiveerde invalshoeken moeten mee.
+		alleInvalshoeken,
 		aanbodOpties,
 		heeftTriggerMap: !!tm.data,
 		versieId: tm.data?.id ?? null,

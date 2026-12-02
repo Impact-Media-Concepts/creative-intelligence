@@ -11,6 +11,9 @@
 		bewustzijnTaak,
 		funnelUitBewustzijn,
 		BEWUSTZIJN_KLEUR,
+		BEWUSTZIJN_FASEN,
+		BEWUSTZIJN_LABELS,
+		type Bewustzijn,
 		type Invalshoek
 	} from '$lib/trigger-map';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -78,6 +81,29 @@
 	function angleByName(naam: string): Invalshoek | undefined {
 		return angles.find((a) => a.naam === naam);
 	}
+	// Fase naar eigen inzicht aanpassen: geldt direct in de lijst en wordt in de trigger map bewaard.
+	let fasePerNaam = $state<Record<string, string>>({});
+	function faseVan(inv: Invalshoek): Bewustzijn {
+		return (fasePerNaam[inv.naam] as Bewustzijn | undefined) ?? bewustzijnVan(inv);
+	}
+	async function zetFase(inv: Invalshoek, fase: string) {
+		if (!data.versieId) return;
+		resultAantal = null;
+		fout = null;
+		const vorige = fasePerNaam[inv.naam];
+		fasePerNaam[inv.naam] = fase;
+		const lijst = (data.alleInvalshoeken as Invalshoek[]).map((i) =>
+			fasePerNaam[i.naam] ? { ...i, bewustzijn: fasePerNaam[i.naam] as Bewustzijn } : i
+		);
+		try {
+			await postJSON('/api/trigger-map', { type: 'invalshoeken', versieId: data.versieId, invalshoeken: lijst });
+		} catch (e) {
+			// Terugdraaien: wat je ziet moet kloppen met wat bewaard is.
+			if (vorige === undefined) delete fasePerNaam[inv.naam];
+			else fasePerNaam[inv.naam] = vorige;
+			fout = e instanceof Error ? e.message : 'Fase wijzigen mislukt';
+		}
+	}
 	function optiesVan(key: Dim): string[] {
 		return key === 'angle' ? [...angles.map((a) => a.naam), ...extraAngles] : opts[key];
 	}
@@ -97,6 +123,40 @@
 		nieuw[key] = '';
 		resultAantal = null;
 	}
+
+	// Advies: 2 lagen (prospecting, retargeting), per laag 3 invalshoeken. Eerst de beste per fase (spreiding),
+	// daarna aanvullen op prioriteit. Staat los van wat je hebt aangeklikt, zodat je het kunt vergelijken.
+	const ADVIES_LAGEN = [
+		{ naam: 'Prospecting', fases: ['Onbewust', 'Probleembewust', 'Oplossingsbewust'] },
+		{ naam: 'Retargeting', fases: ['Productbewust', 'Meest bewust'] }
+	];
+	const PER_LAAG = 3;
+	const advies = $derived(
+		ADVIES_LAGEN.map((l) => {
+			const kand = angles
+				.map((a) => ({ naam: a.naam, fase: faseVan(a) as string, score: a.score ? riceScore(a.score) : 5 }))
+				.filter((a) => l.fases.includes(a.fase))
+				.sort((x, y) => y.score - x.score);
+			const gekozen: typeof kand = [];
+			for (const f of l.fases) {
+				const beste = kand.find((a) => a.fase === f && !gekozen.includes(a));
+				if (beste && gekozen.length < PER_LAAG) gekozen.push(beste);
+			}
+			for (const a of kand) if (gekozen.length < PER_LAAG && !gekozen.includes(a)) gekozen.push(a);
+			gekozen.sort((x, y) => y.score - x.score);
+			return { ...l, gekozen, beschikbaar: kand.length };
+		})
+	);
+	const adviesNamen = $derived(advies.flatMap((l) => l.gekozen.map((g) => g.naam)));
+	function neemAdviesOver() {
+		resultAantal = null;
+		sel.angle = [...adviesNamen];
+	}
+	const aantalInLaag = (l: (typeof ADVIES_LAGEN)[number]) =>
+		sel.angle.filter((naam) => {
+			const a = angleByName(naam);
+			return a ? l.fases.includes(faseVan(a)) : false;
+		}).length;
 
 	const n = (k: Dim) => sel[k].length;
 
@@ -119,7 +179,7 @@
 				for (const f of sel.format)
 					for (const st of structs)
 						for (const cr of sel.creator)
-							out.push({ aanbod: a, angle: g, format: f, structuur: st, creator: cr, bewustzijn: inv ? bewustzijnVan(inv) : 'Probleembewust', score: sc });
+							out.push({ aanbod: a, angle: g, format: f, structuur: st, creator: cr, bewustzijn: inv ? faseVan(inv) : 'Probleembewust', score: sc });
 			}
 		return out.sort((x, y) => y.score - x.score);
 	});
@@ -330,9 +390,9 @@
 								>
 									{#if aan}<Check class="size-[13px]" strokeWidth={3} />{/if}
 									{#if inv}
-										{@const fase = bewustzijnVan(inv)}
+										{@const fase = faseVan(inv)}
 										<span
-											title={bewustzijnTaak(fase)}
+											title={`${fase}: ${BEWUSTZIJN_FASEN.find((f) => f.label === fase)?.uitleg ?? ''} Taak: ${bewustzijnTaak(fase).toLowerCase()}.`}
 											class={cn('shrink-0 whitespace-nowrap rounded-full border px-[7px] py-px text-[10px] font-bold tracking-[0.02em]', aan ? 'border-white/30 bg-white/20 text-white' : BEWUSTZIJN_KLEUR[fase])}>{fase}</span
 										>
 									{/if}
@@ -370,6 +430,34 @@
 											</div>
 										{/each}
 									</dl>
+								</details>
+							{/if}
+
+							{#if d.key === 'angle' && data.versieId && angles.length}
+								<details class="group mt-3">
+									<summary class="cursor-pointer list-none text-[13px] font-medium text-brand-green hover:underline [&::-webkit-details-marker]:hidden">
+										Klopt een fase niet? Pas hem aan
+									</summary>
+									<div class="mt-2 divide-y rounded-xl bg-card-2">
+										{#each angles as a (a.naam)}
+											<div class="grid gap-1 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-start sm:gap-4">
+												<div class="min-w-0">
+													<p class="text-[13px] font-medium">{a.naam}</p>
+													{#if a.onderbouwing}<p class="mt-0.5 text-xs text-muted-foreground">{a.onderbouwing}</p>{/if}
+												</div>
+												<select
+													class="h-9 rounded-lg border bg-card px-2 text-[13px]"
+													value={faseVan(a)}
+													onchange={(e) => zetFase(a, e.currentTarget.value)}
+													aria-label={`Fase van ${a.naam}`}
+												>
+													{#each BEWUSTZIJN_LABELS as f (f)}
+														<option value={f}>{f}</option>
+													{/each}
+												</select>
+											</div>
+										{/each}
+									</div>
 								</details>
 							{/if}
 
@@ -462,9 +550,9 @@
 					<div class="flex items-center justify-between gap-2.5">
 						<div>
 							<p class="font-display text-lg font-bold text-brand-green">Aanbevolen startset</p>
-							<p class="mt-0.5 text-[12.5px] text-muted-foreground">Kansrijkste concepten bovenaan, op prioriteit</p>
+							<p class="mt-0.5 text-[12.5px] text-muted-foreground">{focus.length ? 'Kansrijkste concepten bovenaan, op prioriteit' : 'Ons advies, op prioriteit en gespreid over de fases'}</p>
 						</div>
-						<span class="rounded-full bg-brand-mint px-[11px] py-1 text-xs font-bold text-brand-green">{focus.length}</span>
+						<span class="rounded-full bg-brand-mint px-[11px] py-1 text-xs font-bold text-brand-green">{focus.length || adviesNamen.length}</span>
 					</div>
 					<div class="flex max-h-[340px] flex-col gap-1.5 overflow-y-auto pt-3.5">
 						{#each focus as c, i (i)}
@@ -480,13 +568,46 @@
 								</span>
 							</div>
 						{/each}
-						{#if focus.length === 0}
-							<p class="px-1 py-2.5 text-[13px] text-muted-foreground">Kies per dimensie minstens één optie, dan verschijnt hier je startset.</p>
-						{/if}
+							{#if focus.length === 0}
+								<div class="space-y-3 px-1 py-1">
+									<p class="text-[13px] text-muted-foreground">Ons advies om mee te starten, {PER_LAAG} per laag. Kies verderop nog aanbod, format en creator.</p>
+									{#each advies as l (l.naam)}
+										<div class="space-y-1.5">
+											<p class="text-[13px] font-semibold text-brand-green">{l.naam}</p>
+											{#each l.gekozen as g (g.naam)}
+												<div class="flex items-center gap-2 rounded-xl bg-card-2 px-3 py-2">
+													<span class={cn('shrink-0 whitespace-nowrap rounded-full border px-[7px] py-px text-[10px] font-bold', BEWUSTZIJN_KLEUR[g.fase])}>{g.fase}</span>
+													<span class="min-w-0 flex-1 truncate text-[13px] font-medium" title={g.naam}>{g.naam}</span>
+													<span class="shrink-0 text-xs font-bold text-brand-green">{score1(g.score)}</span>
+												</div>
+											{/each}
+											{#if l.gekozen.length < PER_LAAG}
+												<p class="text-xs text-[#B8410C]">
+													Er {l.beschikbaar === 1 ? 'is' : 'zijn'} maar {l.beschikbaar} invalshoek{l.beschikbaar === 1 ? '' : 'en'} voor {l.naam.toLowerCase()}. Bedenk er {PER_LAAG - l.gekozen.length} bij met "Nieuwe invalshoeken bedenken".
+												</p>
+											{/if}
+										</div>
+									{/each}
+									<button type="button" class="w-full rounded-xl bg-brand-mint px-3 py-2 text-[13px] font-semibold text-brand-green transition-colors hover:bg-brand-mint/70" onclick={neemAdviesOver}>
+										Neem deze invalshoeken over
+									</button>
+								</div>
+							{/if}
 					</div>
 					{#if combos.length > horizon}
 						<p class="mt-2.5 text-center text-xs text-muted-foreground">+{combos.length - horizon} concepten buiten focus, bewaard voor een volgende ronde</p>
 					{/if}
+						{#if focus.length > 0}
+							<div class="mt-3 space-y-1.5 rounded-xl bg-muted/60 px-3 py-2.5 text-[12.5px]">
+								{#each advies as l (l.naam)}
+									{@const k = aantalInLaag(l)}
+									<p class={cn(k < Math.min(PER_LAAG, l.beschikbaar) ? 'font-medium text-[#B8410C]' : 'text-muted-foreground')}>
+										{l.naam}: {k} van {PER_LAAG} invalshoeken
+									</p>
+								{/each}
+								<button type="button" class="font-semibold text-brand-green hover:underline" onclick={neemAdviesOver}>Vervang door ons advies</button>
+							</div>
+						{/if}
 				</div>
 
 				{#if fout}
