@@ -71,6 +71,12 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Golf 4b: twee delen en een zichtbare ronde-loop (feedback 2, 18, 27)
+- **Twee delen:** het klantoverzicht toont "Deel 1 · Begrijpen" (eenmalig) en "Deel 2 · De loop" (Bepalen, Maken, Testen, Leren, genummerd 1 t/m 4) met een rondelabel. Het menu heeft dezelfde twee groepen. `loop.ts` krijgt `deel` per stap.
+- **Per ronde:** de cijfers van de loop (concepten, live, winnaars, getest, klaar) gaan nu over de huidige ronde. Zodra een nieuwe set in de Testruimte staat (ronde + 1) begint de loop weer bij Bepalen/Maken. Rondenummers komen uit `concepts.ronde` (migratie 0017); zonder die kolom is alles ronde 1.
+- **Leren naar Bepalen:** is een ronde af (alle vier de stappen klaar) dan staat er "Start ronde N+1" (naar de Testruimte). Op het overzicht staat "Dit leerde ronde N-1" met de winnaars, en de Testruimte toont een banner "Dit wordt ronde N" met die winnaars en een link naar de learnings.
+- **Verificatie:** `npm run check` 1201 bestanden, 0 fouten. Live controle volgt na deploy; de "ronde klaar"-staat en het wisselen naar een volgende ronde zijn op de testklant nog niet doorlopen.
+
 ### 2026-12-02 — Golf 4a: uitlegzinnen ingekort en Maken versimpeld (feedback 24, 25; keuzes 1 en 2)
 - **Uitlegzinnen:** onder de paginatitels is de uitleg tot één korte zin ingekort (positionering, storyboard, learnings, matrix, sprint, testruimte).
 - **Maken:** nog maar twee stappen, Advertentietekst en Beeld. Het advertentievoorbeeld (`AdMockup`) staat nu altijd in beeld: bovenaan op de telefoon, links op een groot scherm. Brief en script zijn uit beeld. "Maak alles wat nog ontbreekt" doet eerst de tekst en daarna het beeld; het script dat het beeld nodig heeft wordt op de achtergrond geschreven als het er niet is. De brief wordt niet meer automatisch gemaakt; het Briefing-pakket toont hem wel als hij er is.

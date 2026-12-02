@@ -276,6 +276,20 @@
 			</span>
 		</div>
 	{:else}
+			{#if data.rondeInfo.heeftEerder && data.rondeInfo.volgende > 1}
+				<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-lime/25 px-5 py-3 text-[13.5px] text-brand-green">
+					<p>
+						<span class="font-semibold">Dit wordt ronde {data.rondeInfo.volgende}.</span>
+						{#if data.rondeInfo.winnaars.length}
+							Bouw voort op wat werkte: {data.rondeInfo.winnaars.slice(0, 3).join(' · ')}{data.rondeInfo.winnaars.length > 3 ? ` en ${data.rondeInfo.winnaars.length - 3} meer` : ''}.
+						{:else}
+							Nog geen winnaar gemarkeerd; kijk bij Leren wat de vorige ronde opleverde.
+						{/if}
+					</p>
+					<a href="{base}/learnings" class="font-semibold underline">Bekijk de learnings</a>
+				</div>
+			{/if}
+
 		<!-- Hero: vraag + horizon + live som -->
 		<section
 			class="relative overflow-hidden rounded-2xl bg-sidebar px-[30px] pb-7 pt-[26px] text-white"

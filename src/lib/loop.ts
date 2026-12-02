@@ -1,5 +1,6 @@
 /**
- * De loop in vijf stappen (zoals in de klantpresentaties): Begrijpen → Bepalen → Maken → Testen → Leren.
+ * De tool in twee delen. Deel 1: Begrijpen (eenmalig, bij het starten van een klant). Deel 2: de loop, die je elke
+ * ronde herhaalt: Bepalen → Maken → Testen → Leren.
  * Zuivere logica (geen netwerk): uit de voortgang van een klant volgt per stap of die klaar is, nu aan de
  * beurt is, of nog moet wachten. Zo toont het klantoverzicht altijd waar je staat en wat de volgende stap is.
  */
@@ -20,6 +21,9 @@ export type LoopStatus = 'klaar' | 'nu' | 'later';
 
 export interface LoopStap {
 	sleutel: 'begrijpen' | 'bepalen' | 'maken' | 'testen' | 'leren';
+	/** 1 = eenmalig (Begrijpen), 2 = de loop (elke ronde opnieuw). */
+	deel: 1 | 2;
+	/** Nummer binnen het deel: de loop telt 1 t/m 4. */
 	nummer: number;
 	naam: string;
 	/** Eén zin: wat doe je in deze stap? */
@@ -48,6 +52,7 @@ export function bouwLoop(i: LoopInvoer): LoopStap[] {
 	const stappen: Omit<LoopStap, 'status'>[] = [
 		{
 			sleutel: 'begrijpen',
+			deel: 1,
 			nummer: 1,
 			naam: 'Begrijpen',
 			taak: 'Intake, positionering en trigger map: waar staan we, en wat willen, vrezen en zeggen klanten?',
@@ -59,7 +64,8 @@ export function bouwLoop(i: LoopInvoer): LoopStap[] {
 		},
 		{
 			sleutel: 'bepalen',
-			nummer: 2,
+			deel: 2,
+			nummer: 1,
 			naam: 'Bepalen',
 			taak: 'Kies wat je deze ronde test, per bewustzijnsfase.',
 			stand: i.concepten > 0 ? meervoud(i.concepten, 'concept', 'concepten') : 'Nog geen testset',
@@ -68,7 +74,8 @@ export function bouwLoop(i: LoopInvoer): LoopStap[] {
 		},
 		{
 			sleutel: 'maken',
-			nummer: 3,
+			deel: 2,
+			nummer: 2,
 			naam: 'Maken',
 			taak: 'Advertentietekst en beeld per concept.',
 			stand: i.concepten > 0 ? `${i.metKlaar} van ${i.concepten} klaar` : 'Wacht op concepten',
@@ -77,7 +84,8 @@ export function bouwLoop(i: LoopInvoer): LoopStap[] {
 		},
 		{
 			sleutel: 'testen',
-			nummer: 4,
+			deel: 2,
+			nummer: 3,
 			naam: 'Testen',
 			taak: 'Zet live en volg wie voorloopt en wie achterloopt.',
 			stand: i.live > 0 ? `${i.live} live · ${i.getest} getest` : i.getest > 0 ? `${i.getest} getest` : 'Nog niets live',
@@ -86,7 +94,8 @@ export function bouwLoop(i: LoopInvoer): LoopStap[] {
 		},
 		{
 			sleutel: 'leren',
-			nummer: 5,
+			deel: 2,
+			nummer: 4,
 			naam: 'Leren',
 			taak: 'Kies de winnaars en bouw voort in de volgende ronde.',
 			stand: meervoud(i.winnaars, 'winnaar', 'winnaars'),

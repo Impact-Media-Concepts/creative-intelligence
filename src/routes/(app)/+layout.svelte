@@ -262,16 +262,17 @@
 					</span>
 				</div>
 
-				<!-- De loop -->
-				<span class="mt-4 px-2 pb-1 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-sidebar-primary">
-					De loop
-				</span>
 				<nav class="flex flex-col gap-0.5 overflow-y-auto">
 					<a href={`/klanten/${klantId}`} class={navClass(overzichtActief)}>
 						<LayoutDashboard class="size-[22px] shrink-0 p-[3px]" />
 						Overzicht
 					</a>
 					{#each loopStappen as s, i (s.href)}
+						{#if i === 0}
+							<span class="mt-4 px-2 pb-1 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-sidebar-primary">Deel 1 · Eenmalig</span>
+						{:else if i === 1}
+							<span class="mt-4 px-2 pb-1 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-sidebar-primary">Deel 2 · De loop</span>
+						{/if}
 						{@const actief = stapActief(s.paden)}
 						<a href={s.href} class={navClass(actief)}>
 							<span
@@ -284,7 +285,7 @@
 											: 'bg-white/10 text-sidebar-foreground/70'
 								)}
 							>
-								{i < klantStap && !actief ? '✓' : i + 1}
+								{i < klantStap && !actief ? '✓' : i === 0 ? '•' : i}
 							</span>
 							{s.label}
 						</a>

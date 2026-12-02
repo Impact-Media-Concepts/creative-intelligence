@@ -3,11 +3,12 @@ import type { PageServerLoad, Actions } from './$types';
 import { concurrentCompleet, berekenIntakeProgress, heeftInhoud, bron2Ingevuld, bron2NietBeschikbaar } from '$lib/progress';
 import { STATUSSEN, type Status } from '$lib/config';
 import { bouwLoop } from '$lib/loop';
+import { splitsRonde } from '$lib/testbord';
 
 export const load: PageServerLoad = async ({ params, locals: { supabase } }) => {
 	const id = params.id;
 
-	const [b1, b2, b3, b4, b5, tm, concepten] = await Promise.all([
+	const [b1, b2, b3, b4, b5, tm, concepten, rondeRes] = await Promise.all([
 		supabase.from('intake_bron1').select('antwoord').eq('client_id', id),
 		supabase.from('intake_bron2').select('vraag_nummer, antwoord').eq('client_id', id),
 		supabase.from('intake_bron3_concurrenten').select('id, naam, invalshoeken, website_taal, kansen').eq('client_id', id),
@@ -25,8 +26,10 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 			.maybeSingle(),
 		supabase
 			.from('concepts')
-			.select('status, gearchiveerd, is_winnaar, hook_rate, hold_rate, ctr, roas, cpa, observatie, ai_analyse, script')
-			.eq('client_id', id)
+			.select('id, invalshoek, status, gearchiveerd, is_winnaar, hook_rate, hold_rate, ctr, roas, cpa, observatie, ai_analyse, script')
+			.eq('client_id', id),
+		// Apart en zacht: zonder kolom `ronde` (migratie 0017) werkt het overzicht gewoon door, dan is alles ronde 1.
+		supabase.from('concepts').select('id, ronde').eq('client_id', id)
 	]);
 
 	const b5row = b5.data;
@@ -53,8 +56,20 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 	const invalshoeken = Array.isArray(tm.data?.invalshoeken)
 		? (tm.data.invalshoeken as Array<{ gearchiveerd?: boolean }>).filter((i) => !i.gearchiveerd).length
 		: 0;
-	const alleConcepten = concepten.data ?? [];
+	// De loop draait per ronde: alle cijfers hieronder gaan over de huidige ronde. Eerdere rondes leveren alleen
+	// nog hun winnaars als startpunt voor de volgende.
+	const rondeVan = new Map<string, number>();
+	for (const r of ((rondeRes.data ?? []) as unknown) as Array<{ id: string; ronde: number | null }>) {
+		if (typeof r.ronde === 'number') rondeVan.set(r.id, r.ronde);
+	}
+	const alleRijen = (concepten.data ?? []).map((c) => ({ ...c, ronde: rondeVan.get(c.id) ?? null }));
+	const rondeInfo = splitsRonde(alleRijen);
+	const alleConcepten = rondeInfo.actueel;
 	const actieveConcepten = alleConcepten.filter((c) => !c.gearchiveerd);
+	const rondeNummer = rondeInfo.huidig ?? (alleRijen.length ? 1 : null);
+	const vorigeWinnaars = rondeInfo.eerder
+		.filter((c) => c.is_winnaar && c.invalshoek)
+		.map((c) => String(c.invalshoek).replace(/^\s*\[[^\]]*\]\s*/, '').trim());
 	const live = actieveConcepten.filter((c) => c.status === 'Live').length;
 	const winnaars = alleConcepten.filter((c) => c.is_winnaar).length;
 	const getest = alleConcepten.filter(
@@ -141,7 +156,7 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 	else if (nu.sleutel === 'begrijpen') volgendeStap = progress.totaal < 25 ? alles.intake : alles.triggermap;
 	else volgendeStap = alles[nu.sleutel];
 
-	return { progress, reis, volgendeStap, loop };
+	return { progress, reis, volgendeStap, loop, ronde: rondeNummer, vorigeWinnaars };
 };
 
 export const actions: Actions = {

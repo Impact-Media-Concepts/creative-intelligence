@@ -25,6 +25,23 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 		)
 	];
 
+	// Wat leerde de vorige ronde? Zacht opgehaald: zonder kolom `ronde` (migratie 0017) is er geen rondebanner.
+	const rondeRes = await supabase.from('concepts').select('invalshoek, is_winnaar, ronde').eq('client_id', id);
+	const rijen = ((rondeRes.data ?? []) as unknown) as Array<{ invalshoek: string | null; is_winnaar: boolean | null; ronde: number | null }>;
+	const nummers = rijen.map((r) => r.ronde).filter((n): n is number => typeof n === 'number');
+	const rondeInfo = {
+		// Zelfde rekensom als bij het aanmaken van een set (volgendeRonde): hoogste nummer + 1.
+		volgende: (nummers.length ? Math.max(...nummers) : 0) + 1,
+		heeftEerder: rijen.length > 0,
+		winnaars: [
+			...new Set(
+				rijen
+					.filter((r) => r.is_winnaar && r.invalshoek)
+					.map((r) => String(r.invalshoek).replace(/^\s*\[[^\]]*\]\s*/, '').trim())
+			)
+		]
+	};
+
 	// Signalen uit de actieve trigger map: de "verlangens" (rijen) van het angle-raster.
 	const lijst = (v: unknown) =>
 		((v as string[] | null) ?? []).map((x) => String(x).trim()).filter(Boolean);
@@ -41,6 +58,7 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 		aanbodOpties,
 		heeftTriggerMap: !!tm.data,
 		versieId: tm.data?.id ?? null,
-		signalen
+		signalen,
+		rondeInfo
 	};
 };
