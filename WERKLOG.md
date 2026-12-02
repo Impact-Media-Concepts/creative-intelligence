@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Klantenoverzicht volgens ontwerp A (kaarten met logo)
+- **Ontwerp:** na goedkeuring van voorstel A (canvas "Ontwerp klantenoverzicht"): kaart met een logo van 56 px (initialen zolang er geen logo is), naam en sector, en onderaan één regel met de fase, een status alleen als die niet "actief" is, en wanneer het laatst is bijgewerkt. Geen intake-voortgang en geen stappenbalk meer. Raster en lettergroottes zoals de oude lijst (drie kolommen, naam `text-base`, sector `text-sm`); kaart is alleen compacter doordat de voortgang weg is.
+- **Daarbij:** "Jouw klanten" als standaard met schakelaar naar "Alle klanten" (alleen zichtbaar als er klanten van anderen zijn) en zoekveld; het menu links toont "Jouw klanten". Logo's worden pas getoond na migratie 0021.
+- **Verificatie:** `npm run check` 1209 bestanden, 0 fouten. Live controle volgt na deploy.
+
 ### 2026-12-02 — Klantenlijst en menu teruggezet naar de vorige versie
 - **Wat:** op verzoek terug naar de klantenlijst en het menu links zoals ze waren (commit 7545f16): de kaarten met voortgang en het volledige klantenmenu. Het resultaat van 4068c95 beviel niet: te klein en de weergave van de klanten was niet beter.
 - **Blijft staan:** het logo-veld in het klantformulier en de migratie 0021 (`clients.logo`). Het logo verschijnt pas op de lijst zodra er een nieuw lijstontwerp is goedgekeurd.
