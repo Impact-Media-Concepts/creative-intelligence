@@ -8,6 +8,7 @@ export const actions: Actions = {
 		const naam = String(fd.get('naam') ?? '').trim();
 		const sector = String(fd.get('sector') ?? '').trim();
 		const status = String(fd.get('status') ?? 'actief') as Status;
+		const bestaande = fd.get('bestaande_klant') === '1';
 
 		if (!naam) {
 			return fail(400, { naam, sector, status, foutmelding: 'Naam is verplicht.' });
@@ -18,10 +19,18 @@ export const actions: Actions = {
 
 		const { data, error } = await supabase
 			.from('clients')
-			.insert({ naam, sector: sector || null, status, eigenaar_id: user!.id })
+			.insert({ naam, sector: sector || null, status, eigenaar_id: user!.id, ...(bestaande ? { bestaande_klant: true } : {}) })
 			.select('id')
 			.single();
 
+		if (error && bestaande && /bestaande_klant/i.test(error.message)) {
+			return fail(500, {
+				naam,
+				sector,
+				status,
+				foutmelding: 'Draai eerst migratie 0020 in Supabase (supabase/migrations/0020_bestaande_klant.sql), of laat het vakje "draait al ads" uit.'
+			});
+		}
 		if (error || !data) {
 			return fail(500, {
 				naam,

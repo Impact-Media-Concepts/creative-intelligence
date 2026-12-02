@@ -71,6 +71,14 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Golf 4c: bestaande klant — verkorte intake en Ads Manager-export (feedback 3, 7; keuze 3)
+- **Migratie 0020** (`supabase/migrations/0020_bestaande_klant.sql`, nog te draaien): `clients.bestaande_klant` en de tabel `ads_exports` (rijen, herkende kolommen, AI-analyse). Zonder migratie werkt alles door; het vakje en de upload melden dan dat de migratie nodig is.
+- **Klantformulier:** vakje "Deze klant draait al ads" bij aanmaken en bewerken. Zet je het aan zonder migratie, dan volgt een duidelijke melding in plaats van een stille fout.
+- **Verkorte intake:** bij een bestaande klant staat het klantgesprek standaard op de 14 belangrijkste vragen (`BRON1_ESSENTIEEL`) en de interne interviews op 4 (`BRON2_ESSENTIEEL`); met "Toon alle vragen" staat de hele lijst er weer. Tab-tellers tellen mee met wat je ziet. Geen vraag verdwijnt.
+- **Export uploaden (Eigen data):** CSV uit Ads Manager (Nederlands of Engels, `;` of `,`, "1.234,56" of "1,234.56"). Kolommen worden op naam herkend (`src/lib/ads-export.ts`); je ziet eerst wat herkend en overgeslagen is en bewaart pas daarna. Regels per dag worden samengevoegd, totaalregels overgeslagen, CTR/ROAS/kosten per aankoop herberekend uit optelbare kolommen. Overzicht met totalen, sterkste en zwakste rijen (alleen vanaf 1% van de uitgaven, minimaal €10).
+- **AI-analyse:** `ads_export_analyse` (gelogd in `ai_logs`): wat werkte, wat niet, patronen uit de namen, wat te testen in ronde 1, wat ontbreekt. Gaat als bewijs mee naar de trigger map en de positionering.
+- **Verificatie:** `npm run check` 1206 bestanden, 0 fouten; de parser is met een Engelse en een Nederlandse voorbeeld-CSV gecontroleerd. NIET getest met een echte export: kolomnamen in echte exports kunnen afwijken, daarom het voorbeeld vóór het bewaren.
+
 ### 2026-12-02 — Golf 4b: twee delen en een zichtbare ronde-loop (feedback 2, 18, 27)
 - **Twee delen:** het klantoverzicht toont "Deel 1 · Begrijpen" (eenmalig) en "Deel 2 · De loop" (Bepalen, Maken, Testen, Leren, genummerd 1 t/m 4) met een rondelabel. Het menu heeft dezelfde twee groepen. `loop.ts` krijgt `deel` per stap.
 - **Per ronde:** de cijfers van de loop (concepten, live, winnaars, getest, klaar) gaan nu over de huidige ronde. Zodra een nieuwe set in de Testruimte staat (ronde + 1) begint de loop weer bij Bepalen/Maken. Rondenummers komen uit `concepts.ronde` (migratie 0017); zonder die kolom is alles ronde 1.

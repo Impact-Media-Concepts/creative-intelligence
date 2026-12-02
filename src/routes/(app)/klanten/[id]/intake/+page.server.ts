@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { leesLaatsteExport } from '$lib/server/ads-export-ai';
 
 export const load: PageServerLoad = async ({ params, locals: { supabase } }) => {
 	const id = params.id;
@@ -24,7 +25,11 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 			.order('created_at', { ascending: true })
 	]);
 
+	const exportLezing = await leesLaatsteExport(supabase, id);
+
 	return {
+		adsExport: exportLezing.export,
+		exportMigratie: exportLezing.migratie,
 		bron1: b1.data ?? [],
 		bron2: b2.data ?? [],
 		bron3: b3.data ?? [],

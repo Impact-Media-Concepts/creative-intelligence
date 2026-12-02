@@ -99,6 +99,16 @@ export const BRON2_VRAGEN: Vraag[] = [
 	{ nummer: 16, categorie: 'Taal', tekst: 'Zijn er specifieke woorden of zinnen die klanten steeds herhalen?' }
 ];
 
+/**
+ * De verkorte intake voor een klant die al ads draait: de vragen die voor de trigger map en de positionering
+ * het zwaarst wegen. Er verdwijnt niets: met "Toon alle vragen" staat de hele lijst er weer.
+ * Bron 1: doelgroep (1, 2, 8), koopmotivatie (9, 10, 13), probleem (16, 18), twijfels (21, 22, 25),
+ * concurrenten (27, 30) en doel (31).
+ */
+export const BRON1_ESSENTIEEL = [1, 2, 8, 9, 10, 13, 16, 18, 21, 22, 25, 27, 30, 31];
+/** Bron 2: wat klanten vragen vóór aankoop (2), waarom ze afhaken (7), de bezwaren (8) en hun taal (16). */
+export const BRON2_ESSENTIEEL = [2, 7, 8, 16];
+
 /** Minimaal aantal ingevulde Bron 1-antwoorden voordat de trigger map gegenereerd mag worden. */
 export const BRON1_DREMPEL = 8;
 

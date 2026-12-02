@@ -4,6 +4,7 @@
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { Label } from '$lib/components/ui/label';
 	import AutoSaveField from '$lib/components/app/AutoSaveField.svelte';
+	import AdsExportBlok from '$lib/components/app/AdsExportBlok.svelte';
 	import { saver, postIntake } from '$lib/intake-saver.svelte';
 	import { startTaak, stopTaak } from '$lib/taken.svelte';
 	import { berekenIntakeProgress, heeftInhoud, concurrentCompleet, concurrentOntbreekt, INTAKE_DOELEN } from '$lib/progress';
@@ -11,6 +12,8 @@
 	import {
 		BRON1_VRAGEN,
 		BRON2_VRAGEN,
+		BRON1_ESSENTIEEL,
+		BRON2_ESSENTIEEL,
 		BRON4_PLATFORMS,
 		BRON5_VELDEN
 	} from '$lib/intake-vragen';
@@ -72,8 +75,13 @@
 		}
 		return uit;
 	}
-	const B1_ONDERWERPEN = perOnderwerp(BRON1_VRAGEN);
-	const B2_ONDERWERPEN = perOnderwerp(BRON2_VRAGEN);
+	// Een klant die al ads draait start met de verkorte vragenlijst; "Toon alle vragen" zet de rest terug.
+	// svelte-ignore state_referenced_locally
+	let verkort = $state(!!data.client.bestaande_klant);
+	const b1Vragen = $derived(verkort ? BRON1_VRAGEN.filter((v) => BRON1_ESSENTIEEL.includes(v.nummer)) : BRON1_VRAGEN);
+	const b2Vragen = $derived(verkort ? BRON2_VRAGEN.filter((v) => BRON2_ESSENTIEEL.includes(v.nummer)) : BRON2_VRAGEN);
+	const B1_ONDERWERPEN = $derived(perOnderwerp(b1Vragen));
+	const B2_ONDERWERPEN = $derived(perOnderwerp(b2Vragen));
 	const ingevuld = (o: Onderwerp, antw: Record<number, string>) =>
 		o.vragen.filter((v) => heeftInhoud(antw[v.nummer])).length;
 	/** Het eerste onderwerp dat nog niet af is ("hier was je gebleven"); anders het eerste. */
@@ -85,6 +93,11 @@
 	let onderwerp1 = $state(eersteOnvolledig(B1_ONDERWERPEN, bron1Antw));
 	// svelte-ignore state_referenced_locally
 	let onderwerp2 = $state(eersteOnvolledig(B2_ONDERWERPEN, bron2Antw));
+	function zetVerkort(v: boolean) {
+		verkort = v;
+		onderwerp1 = 0;
+		onderwerp2 = 0;
+	}
 	function kiesOnderwerp1(i: number) {
 		onderwerp1 = i;
 		window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -120,14 +133,14 @@
 		{
 			key: 'bron1' as const,
 			label: 'Klantgesprek',
-			...volledigheid(BRON1_VRAGEN.filter((v) => heeftInhoud(bron1Antw[v.nummer])).length, BRON1_VRAGEN.length)
+			...volledigheid(b1Vragen.filter((v) => heeftInhoud(bron1Antw[v.nummer])).length, b1Vragen.length)
 		},
 		{
 			key: 'bron2' as const,
 			label: 'Interne interviews',
 			...(bron2Nvt
 				? { tekst: 'n.v.t.', niveau: 'volledig' as const }
-				: volledigheid(BRON2_VRAGEN.filter((v) => heeftInhoud(bron2Antw[v.nummer])).length, BRON2_VRAGEN.length))
+				: volledigheid(b2Vragen.filter((v) => heeftInhoud(bron2Antw[v.nummer])).length, b2Vragen.length))
 		},
 		{
 			key: 'bron3' as const,
@@ -810,6 +823,21 @@
 </div>
 
 <!-- Bron-tabs -->
+{#if data.client.bestaande_klant}
+	<div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-mint/60 px-4 py-3 text-[13.5px]">
+		<p>
+			{#if verkort}
+				<span class="font-semibold text-brand-green">Verkorte intake</span> voor een klant die al ads draait: de {BRON1_ESSENTIEEL.length} belangrijkste vragen van het klantgesprek. Upload ook je export bij Eigen data.
+			{:else}
+				Je ziet alle vragen.
+			{/if}
+		</p>
+		<button type="button" class="font-semibold text-brand-green underline" onclick={() => zetVerkort(!verkort)}>
+			{verkort ? 'Toon alle vragen' : 'Terug naar verkort'}
+		</button>
+	</div>
+{/if}
+
 <div
 	class="flex flex-wrap gap-2"
 	data-tour-order="1"
@@ -1141,6 +1169,7 @@
 	<!-- ============ BRON 5 ============ -->
 	{#if actief === 'bron5'}
 		<div class="space-y-5">
+			<AdsExportBlok {clientId} opgeslagen={data.adsExport} migratie={data.exportMigratie} />
 			{#each BRON5_VELDEN as veld (veld.key)}
 				<div class="space-y-1.5">
 					<Label for={`b5-${veld.key}`}>{veld.label}</Label>

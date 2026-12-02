@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { bouwIntakeTekst, genereerTriggerMap } from '$lib/server/trigger-map-generator';
+import { leesAdsAnalyseContext } from '$lib/server/ads-export-ai';
 import { genereerInvalshoekScores } from '$lib/server/scoring-ai';
 import { leesCommunicatieContext } from '$lib/server/positionering-ai';
 import { CLAUDE_MODEL } from '$lib/server/claude';
@@ -59,7 +60,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const basisTekst = bouwIntakeTekst({
+		const intakeBasis = bouwIntakeTekst({
 			bron1: b1.data ?? [],
 			bron2: b2.data ?? [],
 			bron3: b3.data ?? [],
@@ -67,6 +68,10 @@ export const actions: Actions = {
 			bron5: b5.data ?? null,
 			bron6: b6.data ?? []
 		});
+
+		// Een geüploade Ads Manager-export (bestaande klant) gaat als bewijs mee: wat al werkte of niet werkte.
+		const adsContext = await leesAdsAnalyseContext(supabase, id);
+		const basisTekst = adsContext ? `${intakeBasis}\n\n${adsContext}` : intakeBasis;
 
 		// Een vastgestelde communicatiebasis (positionering) gaat mee, zodat kansen en invalshoeken bij de
 		// gekozen positie aansluiten. Zonder vastgestelde basis verandert er niets.

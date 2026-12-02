@@ -49,6 +49,8 @@ export interface Database {
 					huidige_fase: ClientFase;
 					testplan: Json | null;
 					loop_geheugen: string | null;
+					/** Bestaat pas na migratie 0020. */
+					bestaande_klant?: boolean;
 					created_at: string;
 					updated_at: string;
 				};
@@ -61,6 +63,7 @@ export interface Database {
 					huidige_fase?: ClientFase;
 					testplan?: Json | null;
 					loop_geheugen?: string | null;
+					bestaande_klant?: boolean;
 					created_at?: string;
 					updated_at?: string;
 				};
@@ -73,6 +76,7 @@ export interface Database {
 					huidige_fase?: ClientFase;
 					testplan?: Json | null;
 					loop_geheugen?: string | null;
+					bestaande_klant?: boolean;
 					created_at?: string;
 					updated_at?: string;
 				};

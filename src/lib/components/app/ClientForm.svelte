@@ -10,6 +10,7 @@
 		naam = '',
 		sector = '',
 		status = 'actief',
+		bestaandeKlant = false,
 		foutmelding = '',
 		verzendLabel = 'Opslaan',
 		annulerenHref = '/'
@@ -17,6 +18,7 @@
 		naam?: string;
 		sector?: string | null;
 		status?: string;
+		bestaandeKlant?: boolean;
 		foutmelding?: string;
 		verzendLabel?: string;
 		annulerenHref?: string;
@@ -66,6 +68,14 @@
 			</Select.Content>
 		</Select.Root>
 	</div>
+
+	<label class="flex cursor-pointer items-start gap-3 rounded-xl bg-muted/60 p-3.5">
+		<input type="checkbox" name="bestaande_klant" value="1" checked={bestaandeKlant} class="mt-0.5 size-4 shrink-0 accent-[var(--primary)]" />
+		<span>
+			<span class="block text-sm font-medium">Deze klant draait al ads</span>
+			<span class="block text-[13px] text-muted-foreground">Dan start je met een verkorte intake en kun je een export uit Ads Manager uploaden.</span>
+		</span>
+	</label>
 
 	<div class="flex gap-2 pt-2">
 		<Button type="submit" disabled={bezig}>{bezig ? 'Bezig…' : verzendLabel}</Button>

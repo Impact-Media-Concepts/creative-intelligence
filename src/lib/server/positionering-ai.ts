@@ -11,6 +11,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { claudeJSON, type ClaudeJSONResultaat } from './claude';
 import { bouwIntakeTekst } from './trigger-map-generator';
+import { leesAdsAnalyseContext } from './ads-export-ai';
 import {
 	communicatieContext,
 	schoneAlternatieven,
@@ -64,7 +65,9 @@ export async function laadIntakeOverzicht(sb: SupabaseClient, clientId: string):
 	const concurrenten = ((b3.data ?? []) as Array<{ naam?: string | null }>)
 		.map((c) => String(c.naam ?? '').trim())
 		.filter(Boolean);
-	return { tekst, concurrenten, voldoende: tekst.length > 200 };
+	// Een geüploade Ads Manager-export (bestaande klant) gaat mee als bewijs van wat al werkte.
+	const ads = await leesAdsAnalyseContext(sb, clientId);
+	return { tekst: ads ? `${tekst}\n\n${ads}` : tekst, concurrenten, voldoende: tekst.length > 200 };
 }
 
 // --- Opslag ---------------------------------------------------------------
