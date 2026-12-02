@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Eigen tests op het Testbord (bestaande Meta-advertenties buiten de loop)
+- **Wat:** onderaan het Testbord staat "Eigen test toevoegen": naam, fase, wat je vergelijkt en twee of meer advertenties uit het gekoppelde Meta-account (zoeken, miniatuur). Het resultaat is een pil onder "Eigen tests · buiten de loop", met echte afbeelding, cijfers uit Meta, oordeel (leidt, achter, te vroeg) en advies als er een duidelijke leider is. Verwijderen kan (de advertenties in Meta blijven ongemoeid).
+- **Hoe:** aparte tabellen `eigen_tests` en `eigen_test_ads` (migratie 0025, RLS via `can_access_client`) en een eigen route `/api/eigen-test`. Er is geen concept uit de loop achter, dus Maken, Storyboard, matrix, Matrix-overzicht en de rest zien deze tests niet. De uitslag gebruikt dezelfde rekenregels als de loop-tests (`berekenResultaten`).
+- **Nog niet:** eigen tests tellen nog niet mee in Leren en Bepalen; dat is een vervolgstap.
+- **Migratie:** `supabase/migrations/0025_eigen_tests.sql` draaien. Zonder migratie werkt de rest gewoon; alleen toevoegen meldt dat de migratie nog moet.
+- **Verificatie:** svelte-check 0 fouten; live nog na te lopen.
+
 ### 2026-12-02 — Testbord: code voor de advertentienaam en automatisch Live
 - **Wat:** bij elke niet-gekoppelde variant staat de code `[CL-…]` met een kopieerknop en de uitleg dat de tool de advertentie herkent zodra de code in de naam staat in Meta. Een bestaande advertentie kiezen blijft kan, als tweede optie. De sync zet een gekoppeld concept op Live zodra de advertentie in Meta actief is.
 - **Waarom:** het loop-eerst-werkwijze (idee → designer → live in Meta → de tool herkent het) moet zonder handmatig koppelen kunnen. Het echte beeld verschijnt alleen als de advertentie gekoppeld is; het gegenereerde beeld staat bewust niet op het Testbord.

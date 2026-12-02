@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
-	import { BEWUSTZIJN_KLEUR } from '$lib/trigger-map';
+	import { BEWUSTZIJN_KLEUR, BEWUSTZIJN_FASEN } from '$lib/trigger-map';
 	import { bouwTestbord, splitsRonde, DOELEN, doelVan, type TestbordConcept, type TestbordVariant } from '$lib/testbord';
 	import { METRIC_VELDEN } from '$lib/sprint';
 	import { normAdvertentie } from '$lib/productie';
@@ -10,6 +10,8 @@
 	import MetaKoppeling from '$lib/components/app/MetaKoppeling.svelte';
 	import { conceptAdCode } from '$lib/meta';
 	import Link2 from '@lucide/svelte/icons/link-2';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Check from '@lucide/svelte/icons/check';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import OctagonX from '@lucide/svelte/icons/octagon-x';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -193,6 +195,55 @@
 			fout = leesFout(e);
 		} finally {
 			bezig['k' + c.id] = false;
+		}
+	}
+
+	// --- Eigen tests: advertenties die al in Meta draaien en niet via de loop zijn opgezet ---
+	const EIGEN_VARIABELEN = ['Invalshoek', 'Format', 'Structuur', 'Creator', 'Anders'];
+	type EigenTest = { id: string; naam: string; fase: string; variabele: string; groep: import('$lib/resultaten').GroepResultaat | null; ads: Array<{ id: string; naam: string; status: string; thumb: string | null }> };
+	const eigenTests = $derived((data.eigenTests ?? []) as EigenTest[]);
+	let eOpen = $state(false);
+	let eNaam = $state('');
+	let eFase = $state('');
+	let eVar = $state('Invalshoek');
+	let eZoek = $state('');
+	let eGekozen = $state<string[]>([]);
+	let eBevestig = $state<string | null>(null);
+	const eKandidaten = $derived(metaAds.filter((a) => !eZoek.trim() || a.naam.toLowerCase().includes(eZoek.trim().toLowerCase())).slice(0, 60));
+	const eKanMaken = $derived(eNaam.trim().length > 0 && !!eFase && eGekozen.length >= 2);
+	function eToggle(id: string) {
+		eGekozen = eGekozen.includes(id) ? eGekozen.filter((x) => x !== id) : [...eGekozen, id];
+	}
+	async function maakEigen() {
+		if (!eKanMaken) return;
+		bezig['eigen'] = true;
+		fout = null;
+		melding = null;
+		try {
+			await postJSON('/api/eigen-test', { type: 'maak', clientId: client.id, naam: eNaam.trim(), fase: eFase, variabele: eVar, ads: eGekozen }, { taak: 'Eigen test toevoegen', ververs: true });
+			melding = `"${eNaam.trim()}" staat op het Testbord.`;
+			eNaam = '';
+			eFase = '';
+			eVar = 'Invalshoek';
+			eZoek = '';
+			eGekozen = [];
+			eOpen = false;
+		} catch (e) {
+			fout = leesFout(e);
+		} finally {
+			bezig['eigen'] = false;
+		}
+	}
+	async function verwijderEigen(id: string) {
+		bezig['e' + id] = true;
+		fout = null;
+		try {
+			await postJSON('/api/eigen-test', { type: 'verwijder', id }, { taak: 'Eigen test verwijderen', ververs: true });
+			eBevestig = null;
+		} catch (e) {
+			fout = leesFout(e);
+		} finally {
+			bezig['e' + id] = false;
 		}
 	}
 
@@ -480,4 +531,145 @@
 			</details>
 		{/if}
 	{/if}
+	<!-- Eigen tests: advertenties die al in Meta draaien, buiten de loop -->
+	{#if eigenTests.length}
+		<section class="space-y-4">
+			<h2 class="border-b pb-2 font-display text-2xl font-medium text-brand-green">Eigen tests <span class="text-sm font-normal text-muted-foreground">buiten de loop</span></h2>
+			{#each eigenTests as et (et.id)}
+				{@const g = et.groep}
+				{@const hoogste = Math.max(...(g?.leden ?? []).map((l) => l.waarde ?? 0), 0.0001)}
+				<details class="group rounded-2xl border bg-card" open>
+					<summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
+						<ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+						<span class={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', BEWUSTZIJN_KLEUR[et.fase])}>{et.fase}</span>
+						<span class="text-[13px] font-semibold text-brand-green">Test: {et.variabele} · {et.naam}</span>
+						<span class="rounded-full bg-[#FEF0E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#B8410C]">Eigen test · buiten de loop</span>
+						{#if g}<span class={cn('rounded-full px-3 py-1 text-[11.5px] font-semibold', STATUS[g.status].cls)}>{STATUS[g.status].tekst}</span>{/if}
+						{#if g?.zekerheid}<span class="text-[12px] text-muted-foreground">{ZEKER[g.zekerheid]}</span>{/if}
+						<span class="ml-auto text-[12px] text-muted-foreground">{et.ads.length} varianten</span>
+					</summary>
+					<div class="space-y-3 border-t px-5 py-4">
+						{#if g && g.status === 'klaar' && g.leiderId}
+							{@const leider = et.ads.find((a) => a.id === g.leiderId)}
+							<div class="flex items-center gap-3 rounded-2xl border border-brand-lime bg-brand-lime/20 px-4 py-3">
+								<Trophy class="size-5 shrink-0 text-brand-green" />
+								<p class="min-w-0 flex-1 text-[13px]"><span class="font-semibold text-brand-green">{leider?.naam || 'De leider'}</span> lijkt te winnen. {g.uitleg}</p>
+							</div>
+						{:else if g && g.voortgangPct != null && g.status === 'loopt'}
+							<p class="text-[12.5px] text-muted-foreground">{g.uitleg}</p>
+						{/if}
+
+						<div class="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4">
+							{#each et.ads as a (a.id)}
+								{@const lid = g?.leden.find((l) => l.id === a.id)}
+								<div class={cn('flex flex-col gap-2.5 rounded-2xl p-2.5 ring-1 ring-border', g?.leiderId === a.id ? 'bg-brand-lime/25 ring-2 ring-brand-lime' : 'bg-card')}>
+									<div class="relative aspect-[4/5] w-full overflow-hidden rounded-xl border bg-muted">
+										{#if a.thumb}
+											<img src={a.thumb} alt="" class="absolute inset-0 size-full object-cover" />
+										{:else}
+											<span class="absolute inset-0 flex items-center justify-center px-3 text-center text-[11px] text-muted-foreground">Nog geen afbeelding. Klik bij Meta-cijfers op "Sync nu".</span>
+										{/if}
+									</div>
+									<div class="px-1">
+										<p class="line-clamp-2 text-[12.5px] font-semibold leading-snug" title={a.naam}>{a.naam || a.id}</p>
+										<div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+											<span class="text-[13px] font-bold tabular-nums text-brand-green">{lid?.waardeLabel ?? '—'}</span>
+											{#if lid}
+												<span class={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold', OORDEEL[lid.oordeel].cls)}>{OORDEEL[lid.oordeel].tekst}</span>
+											{/if}
+										</div>
+										{#if lid?.spendEuro != null}
+											<p class="mt-1 text-[11.5px] text-muted-foreground">€{Math.round(lid.spendEuro).toLocaleString('nl-NL')} uitgegeven · {a.status.toLowerCase()}</p>
+										{:else}
+											<p class="mt-1 text-[11.5px] text-muted-foreground">{a.status || 'Status onbekend'} · wacht op cijfers</p>
+										{/if}
+										{#if lid?.waarde != null}
+											<div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-brand-action" style="width:{Math.max(3, ((lid.waarde ?? 0) / hoogste) * 100)}%"></div></div>
+										{/if}
+									</div>
+								</div>
+							{/each}
+						</div>
+
+						<div class="flex justify-end">
+							{#if eBevestig === et.id}
+								<span class="flex flex-wrap items-center gap-2 text-[12px]">
+									Deze test van het Testbord halen? De advertenties in Meta blijven zoals ze zijn.
+									<button type="button" class="rounded-full bg-[#B8410C] px-3 py-1 font-semibold text-white disabled:opacity-60" onclick={() => verwijderEigen(et.id)} disabled={bezig['e' + et.id]}>Ja, verwijderen</button>
+									<button type="button" class="font-semibold text-muted-foreground underline" onclick={() => (eBevestig = null)}>Annuleren</button>
+								</span>
+							{:else}
+								<button type="button" class="text-[12px] font-semibold text-muted-foreground underline" onclick={() => (eBevestig = et.id)}>Test verwijderen</button>
+							{/if}
+						</div>
+					</div>
+				</details>
+			{/each}
+		</section>
+	{/if}
+
+	<!-- Eigen test toevoegen -->
+	<div class="space-y-3">
+		<div class="flex flex-wrap items-center gap-3">
+			<button
+				type="button"
+				class="inline-flex items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-[13px] font-semibold text-brand-green transition-colors hover:bg-brand-mint/50"
+				aria-expanded={eOpen}
+				onclick={() => (eOpen = !eOpen)}
+			>
+				<Plus class="size-4" /> Eigen test toevoegen
+			</button>
+			<span class="text-[12.5px] text-muted-foreground">Voor advertenties die al in Meta draaien en niet via de loop zijn opgezet.</span>
+		</div>
+
+		{#if eOpen}
+			<section class="space-y-5 rounded-2xl border bg-card px-5 py-5">
+				{#if !data.metaConnectie}
+					<p class="text-sm text-muted-foreground">Koppel eerst het advertentieaccount van de klant bij "Meta-cijfers" bovenaan. Daarna kun je hier advertenties kiezen.</p>
+				{:else}
+					<h2 class="font-display text-lg font-medium text-brand-green">Welke advertenties wil je vergelijken?</h2>
+					<div class="space-y-1.5">
+						<label for="e-naam" class="text-[13px] font-semibold">1. Hoe noem je deze test?</label>
+						<input id="e-naam" type="text" bind:value={eNaam} placeholder="Bijv. Black Friday: korting of cadeau" class="h-10 w-full max-w-md rounded-xl border bg-background px-3 text-sm" />
+					</div>
+					<div class="space-y-2">
+						<p class="text-[13px] font-semibold">2. Bij welke fase hoort hij, en wat vergelijk je? <span class="font-normal text-muted-foreground">Zo komt hij in de juiste groep.</span></p>
+						<div class="flex flex-wrap gap-1.5" role="group" aria-label="Fase">
+							{#each BEWUSTZIJN_FASEN as f (f.label)}
+								<button type="button" aria-pressed={eFase === f.label} class={cn('rounded-full border px-3.5 py-1.5 text-[13px]', eFase === f.label ? 'border-brand-green bg-brand-green text-white' : 'bg-card hover:bg-brand-mint/40')} onclick={() => (eFase = f.label)}>{f.label}</button>
+							{/each}
+						</div>
+						<div class="flex flex-wrap gap-1.5" role="group" aria-label="Wat vergelijk je">
+							{#each EIGEN_VARIABELEN as v (v)}
+								<button type="button" aria-pressed={eVar === v} class={cn('rounded-full border px-3.5 py-1.5 text-[13px]', eVar === v ? 'border-brand-green bg-brand-green text-white' : 'bg-card hover:bg-brand-mint/40')} onclick={() => (eVar = v)}>{v}</button>
+							{/each}
+						</div>
+					</div>
+					<div class="space-y-2">
+						<label for="e-zoek" class="text-[13px] font-semibold">3. Kies twee of meer advertenties <span class="font-normal text-muted-foreground">(uit {data.metaConnectie.ad_account_naam || 'het gekoppelde account'})</span></label>
+						<input id="e-zoek" type="text" bind:value={eZoek} placeholder="Zoek op naam van de advertentie…" class="h-10 w-full max-w-md rounded-xl border bg-background px-3 text-sm" />
+						<div class="grid max-h-[300px] grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2 overflow-y-auto p-0.5">
+							{#each eKandidaten as a (a.external_id)}
+								{@const aan = eGekozen.includes(a.external_id)}
+								<button type="button" aria-pressed={aan} class={cn('flex items-center gap-2.5 rounded-xl border-[1.5px] bg-card p-1.5 text-left', aan ? 'border-brand-green bg-brand-mint' : 'hover:bg-brand-mint/40')} onclick={() => eToggle(a.external_id)}>
+									{#if a.thumb}<img src={a.thumb} alt="" class="h-[55px] w-11 shrink-0 rounded-md object-cover" />{:else}<span class="h-[55px] w-11 shrink-0 rounded-md bg-muted"></span>{/if}
+									<span class="min-w-0 flex-1"><span class="line-clamp-2 text-[12.5px] font-medium leading-tight">{a.naam || a.external_id}</span><span class="text-[11px] text-muted-foreground">{a.status}</span></span>
+									<span class={cn('flex size-5 shrink-0 items-center justify-center rounded-full border-[1.5px]', aan ? 'border-brand-green bg-brand-green text-white' : '')}>{#if aan}<Check class="size-3" strokeWidth={3} />{/if}</span>
+								</button>
+							{:else}
+								<p class="text-[12.5px] text-muted-foreground">Geen advertenties gevonden. Klik bij "Meta-cijfers" op "Sync nu".</p>
+							{/each}
+						</div>
+					</div>
+					<div class="flex flex-wrap items-center gap-3">
+						<button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#00432E] disabled:cursor-not-allowed disabled:opacity-45" onclick={maakEigen} disabled={!eKanMaken || bezig['eigen']}>
+							{#if bezig['eigen']}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}Test toevoegen{/if}
+						</button>
+						<button type="button" class="rounded-full border bg-card px-4 py-2.5 text-[13px] font-semibold text-brand-green hover:bg-brand-mint/50" onclick={() => (eOpen = false)}>Annuleren</button>
+						<span class="text-[12.5px] text-muted-foreground">{eGekozen.length === 0 ? 'Nog geen advertenties gekozen' : eGekozen.length === 1 ? 'Kies minstens één advertentie om mee te vergelijken' : `${eGekozen.length} advertenties gekozen`}</span>
+					</div>
+				{/if}
+			</section>
+		{/if}
+	</div>
 </div>
