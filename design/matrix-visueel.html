@@ -1,0 +1,238 @@
+<title>Loepie Matrix Overzicht</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Concept: één raster. Rijen = invalshoeken, gegroepeerd per bewustzijnsfase. Kolommen = te kiezen as (format, aanbod of creator).
+   Elke cel toont de concepten die daar zitten; een lege cel is een gat in je testplan. */
+:root{
+  --bg:#F1F6F2; --card:#FFFFFF; --fg:#16231C; --muted:#5E6F66; --line:#DCE6DF;
+  --emerald:#00573C; --lime:#96D247; --mint:#E3F1E8; --soft:#F7FAF8;
+  --idee:#E9EEEB; --idee-fg:#4C5C53; --testset:#CFE9B0; --testset-fg:#2F5410; --live:#00573C; --live-fg:#FFFFFF; --winnaar:#F6C453; --winnaar-fg:#4A3200;
+  --f-onbewust:#CFE0F4; --f-probleem:#F7D2BC; --f-oplossing:#BFE3D2; --f-product:#DCEBBE; --f-meest:#9ED6BE;
+  --shadow:0 1px 2px rgba(0,60,40,.06),0 6px 18px rgba(0,60,40,.06);
+  --font:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1713; --card:#17221C; --fg:#E6EFE9; --muted:#97A99F; --line:#2A3A31;
+  --emerald:#7BD6A6; --lime:#96D247; --mint:#1F3328; --soft:#13201A;
+  --idee:#25322B; --idee-fg:#B3C4BA; --testset:#3C5A22; --testset-fg:#D5F0B5; --live:#2E8F63; --live-fg:#FFFFFF; --winnaar:#C99A2E; --winnaar-fg:#1E1400;
+  --f-onbewust:#1E3350; --f-probleem:#4A2E1E; --f-oplossing:#1C4030; --f-product:#374A1C; --f-meest:#1F5A45;
+  --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1713; --card:#17221C; --fg:#E6EFE9; --muted:#97A99F; --line:#2A3A31;
+  --emerald:#7BD6A6; --lime:#96D247; --mint:#1F3328; --soft:#13201A;
+  --idee:#25322B; --idee-fg:#B3C4BA; --testset:#3C5A22; --testset-fg:#D5F0B5; --live:#2E8F63; --live-fg:#FFFFFF; --winnaar:#C99A2E; --winnaar-fg:#1E1400;
+  --f-onbewust:#1E3350; --f-probleem:#4A2E1E; --f-oplossing:#1C4030; --f-product:#374A1C; --f-meest:#1F5A45;
+  --shadow:none; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:28px;line-height:1.15;margin:0;font-weight:600;color:var(--emerald);letter-spacing:-.4px;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.voorbeeld{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--mint);color:var(--emerald);vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;background:var(--card);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow)}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg button{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--emerald);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#06210F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#06210F}}
+.seg button:focus-visible,.cel:focus-visible,.chip:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.stats{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+.stat b{font-size:22px;font-weight:600;color:var(--emerald);font-variant-numeric:tabular-nums;margin-right:5px}
+.stat{font-size:12.5px;color:var(--muted)}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted);align-items:center}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.tab{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:820px}
+th,td{padding:0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{position:sticky;top:0;background:var(--card);font-size:12.5px;font-weight:600;text-align:left;padding:12px 10px;color:var(--fg);z-index:2}
+thead th small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.rij{width:290px;min-width:230px;padding:10px 14px!important;border-right:1px solid var(--line);background:var(--card);position:sticky;left:0;z-index:1}
+thead .rij{z-index:3}
+.fase td{background:var(--soft);padding:7px 14px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fase td span{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.naam{font-weight:500}
+.meta{font-size:11.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.cel{display:flex;flex-direction:column;gap:5px;width:100%;min-height:66px;padding:8px;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.cel:hover{background:var(--mint)}
+.cel.sel{background:var(--mint);box-shadow:inset 0 0 0 2px var(--emerald)}
+.leeg{display:flex;align-items:center;justify-content:center;flex:1;min-height:48px;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px}
+.cel:hover .leeg{border-color:var(--emerald);color:var(--emerald)}
+.chip{display:flex;align-items:center;gap:6px;border-radius:9px;padding:4px 8px;font-size:11.5px;font-weight:500;line-height:1.25}
+.chip.idee{background:var(--idee);color:var(--idee-fg)}
+.chip.testset{background:var(--testset);color:var(--testset-fg)}
+.chip.live{background:var(--live);color:var(--live-fg)}
+.chip.winnaar{background:var(--winnaar);color:var(--winnaar-fg)}
+.chip.uit{opacity:.35}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.panel{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font-size:16px;font-weight:600;color:var(--emerald)}
+.panel p{margin:0;color:var(--muted)}
+.lijst{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px}
+.btn{font:inherit;font-weight:600;font-size:13px;border:0;border-radius:99px;padding:8px 16px;background:var(--emerald);color:#fff;cursor:pointer;align-self:flex-start}
+:root[data-theme="dark"] .btn{color:#06210F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#06210F}}
+.gaten{display:flex;flex-wrap:wrap;gap:6px}
+.gat{font-size:12px;border:1.5px dashed var(--line);border-radius:99px;padding:3px 11px;color:var(--muted)}
+@media (max-width:560px){h1{font-size:23px}.stats{margin-left:0}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Matrix overzicht<span class="voorbeeld">voorbeeld met 24Uomo</span></h1>
+    <p class="sub">Alle combinaties in één blik. Kies wat je naast de invalshoeken wilt vergelijken. Gevulde cellen zijn concepten, een gestippelde cel is een combinatie die je nog niet test.</p>
+  </header>
+
+  <div class="bar" role="group" aria-label="Weergave">
+    <div class="grp"><span>Kolommen</span>
+      <div class="seg" id="as">
+        <button type="button" data-as="format" aria-pressed="true">Format</button>
+        <button type="button" data-as="aanbod" aria-pressed="false">Aanbod</button>
+        <button type="button" data-as="creator" aria-pressed="false">Creator</button>
+      </div></div>
+    <div class="grp"><span>Fase</span>
+      <div class="seg" id="fase">
+        <button type="button" data-f="alle" aria-pressed="true">Alle</button>
+        <button type="button" data-f="Prospecting" aria-pressed="false">Prospecting</button>
+        <button type="button" data-f="Retargeting" aria-pressed="false">Retargeting</button>
+      </div></div>
+    <div class="stats" aria-live="polite">
+      <span class="stat"><b id="sN">0</b>concepten</span>
+      <span class="stat"><b id="sD">0%</b>van de combinaties gedekt</span>
+    </div>
+  </div>
+
+  <div class="leg" aria-label="Legenda">
+    <span><i style="background:var(--idee)"></i>Idee</span>
+    <span><i style="background:var(--testset)"></i>In testset</span>
+    <span><i style="background:var(--live)"></i>Live</span>
+    <span><i style="background:var(--winnaar)"></i>Winnaar</span>
+    <span><i style="border:1.5px dashed var(--muted)"></i>Nog niet getest</span>
+  </div>
+
+  <div class="tab"><table id="tabel"></table></div>
+
+  <section class="panel" id="paneel" aria-live="polite"></section>
+</div>
+
+<script>
+/* Voorbeelddata (24Uomo). In de tool komt dit uit de concepten van de klant. */
+const FASEN={Onbewust:'--f-onbewust',Probleembewust:'--f-probleem',Oplossingsbewust:'--f-oplossing',Productbewust:'--f-product','Meest bewust':'--f-meest'};
+const LAAG={Onbewust:'Prospecting',Probleembewust:'Prospecting',Oplossingsbewust:'Prospecting',Productbewust:'Retargeting','Meest bewust':'Retargeting'};
+const HOEKEN=[
+ {n:'Voor de spiegel, zonder twijfel',f:'Onbewust',s:15.5},
+ {n:'Bang dat de maat straks niet klopt',f:'Probleembewust',s:22.5},
+ {n:'Losse items die niet bij elkaar passen',f:'Probleembewust',s:19},
+ {n:'+500 reviews',f:'Probleembewust',s:13.5},
+ {n:'Per model een eigen maattabel',f:'Productbewust',s:13.5},
+ {n:'Twijfel over maat? 30 dagen retour',f:'Productbewust',s:16},
+ {n:'10% korting op je eerste bestelling',f:'Meest bewust',s:12},
+ {n:'December Deals: eerlijke korting',f:'Meest bewust',s:15}
+];
+const AS={
+ format:['Video UGC','Static','Carousel','Story'],
+ aanbod:['Complete outfit (set)','Losse items','Welkomstkorting'],
+ creator:['Micro-influencer','Klant/UGC','Man (static)']
+};
+const AS_NAAM={format:'Format',aanbod:'Aanbod',creator:'Creator'};
+/* concept: [hoek, format, aanbod, creator, status] */
+const C=[
+ [0,'Video UGC','Complete outfit (set)','Micro-influencer','idee'],
+ [1,'Video UGC','Complete outfit (set)','Klant/UGC','live'],
+ [1,'Static','Complete outfit (set)','Man (static)','testset'],
+ [1,'Carousel','Losse items','Man (static)','idee'],
+ [2,'Video UGC','Losse items','Klant/UGC','testset'],
+ [2,'Static','Complete outfit (set)','Man (static)','idee'],
+ [3,'Static','Complete outfit (set)','Man (static)','testset'],
+ [3,'Story','Losse items','Klant/UGC','idee'],
+ [4,'Static','Complete outfit (set)','Man (static)','winnaar'],
+ [4,'Carousel','Complete outfit (set)','Man (static)','live'],
+ [5,'Static','Complete outfit (set)','Man (static)','testset'],
+ [5,'Video UGC','Complete outfit (set)','Klant/UGC','idee'],
+ [6,'Static','Welkomstkorting','Man (static)','testset'],
+ [6,'Story','Welkomstkorting','Klant/UGC','live'],
+ [7,'Static','Complete outfit (set)','Man (static)','testset'],
+ [7,'Carousel','Complete outfit (set)','Man (static)','idee']
+].map(([h,f,a,c,s])=>({h,format:f,aanbod:a,creator:c,s}));
+const STAT={idee:'Idee',testset:'In testset',live:'Live',winnaar:'Winnaar'};
+const KORT={format:{},aanbod:{'Complete outfit (set)':'Set','Losse items':'Losse items','Welkomstkorting':'Welkomstkorting'},creator:{'Micro-influencer':'Micro-infl.','Klant/UGC':'Klant/UGC','Man (static)':'Man'}};
+
+let as='format', laag='alle', gekozen=null;
+const el=id=>document.getElementById(id);
+const kort=(dim,v)=>(KORT[dim]&&KORT[dim][v])||v;
+/* Wat een bolletje toont: de twee dimensies die niet op de kolommen staan. */
+const tekst=c=>as==='format'?`${kort('aanbod',c.aanbod)} · ${kort('creator',c.creator)}`:as==='aanbod'?`${c.format} · ${kort('creator',c.creator)}`:`${c.format} · ${kort('aanbod',c.aanbod)}`;
+
+function render(){
+  const kol=AS[as];
+  const hoeken=HOEKEN.map((h,i)=>({...h,i})).filter(h=>laag==='alle'||LAAG[h.f]===laag);
+  const sel=C.filter(c=>hoeken.some(h=>h.i===c.h));
+  let gedekt=0,tot=hoeken.length*kol.length;
+  let h='<thead><tr><th class="rij">Invalshoek<small>cijfer = prioriteit (max. 27)</small></th>'+kol.map(k=>`<th>${k}</th>`).join('')+'</tr></thead><tbody>';
+  let vorige='';
+  for(const hk of hoeken){
+    if(hk.f!==vorige){h+=`<tr class="fase"><td colspan="${kol.length+1}"><span style="background:var(${FASEN[hk.f]})"></span>${hk.f} · ${LAAG[hk.f]}</td></tr>`;vorige=hk.f}
+    h+=`<tr><td class="rij"><div class="naam">${hk.n}</div><div class="meta">prioriteit ${hk.s.toString().replace('.',',')} · ${C.filter(c=>c.h===hk.i).length} concepten</div></td>`;
+    for(const k of kol){
+      const hier=C.filter(c=>c.h===hk.i&&c[as]===k);
+      if(hier.length)gedekt++;
+      const andere=as==='format'?'aanbod':'format';
+      const isSel=gekozen&&gekozen.h===hk.i&&gekozen.k===k;
+      h+=`<td><button type="button" class="cel${isSel?' sel':''}" data-h="${hk.i}" data-k="${k}" aria-label="${hk.n}, ${k}: ${hier.length} concepten">`+
+        (hier.length?hier.map(c=>`<span class="chip ${c.s}"><span class="dot"></span>${tekst(c)}</span>`).join(''):`<span class="leeg">+ test</span>`)+
+        `</button></td>`;
+    }
+    h+='</tr>';
+  }
+  h+='</tbody>';
+  el('tabel').innerHTML=h;
+  el('sN').textContent=sel.length;
+  el('sD').textContent=tot?Math.round(gedekt/tot*100)+'%':'0%';
+  paneel(hoeken,kol,gedekt,tot);
+}
+
+function paneel(hoeken,kol,gedekt,tot){
+  const p=el('paneel');
+  if(gekozen){
+    const hk=HOEKEN[gekozen.h];
+    const hier=C.filter(c=>c.h===gekozen.h&&c[as]===gekozen.k);
+    p.innerHTML=`<h2>${hk.n} · ${gekozen.k}</h2>`+
+      (hier.length?`<div class="lijst">${hier.map(c=>`<div class="item"><span class="badge chip ${c.s}" style="display:inline-flex"><span class="dot"></span>${STAT[c.s]}</span><span>${c.format} · ${c.aanbod} · ${c.creator}</span></div>`).join('')}</div>`
+        :`<p>Deze combinatie staat nog niet in je plan. Voeg hem toe als je hem wilt testen.</p>`)+
+      `<button type="button" class="btn" id="voeg">+ Concept toevoegen voor deze combinatie</button>`;
+    el('voeg').onclick=()=>{
+      const n={h:gekozen.h,format:as==='format'?gekozen.k:'Static',aanbod:as==='aanbod'?gekozen.k:'Complete outfit (set)',creator:as==='creator'?gekozen.k:'Man (static)',s:'idee'};
+      C.push(n);render();
+    };
+  }else{
+    const gaten=[];
+    for(const hk of hoeken)for(const k of kol)if(!C.some(c=>c.h===hk.i&&c[as]===k))gaten.push(`${hk.n} × ${k}`);
+    p.innerHTML=`<h2>${gedekt} van ${tot} combinaties gedekt</h2>`+
+      (gaten.length?`<p>Nog niet getest. Klik op een cel om er een concept aan toe te voegen.</p><div class="gaten">${gaten.slice(0,10).map(g=>`<span class="gat">${g}</span>`).join('')}${gaten.length>10?`<span class="gat">+ ${gaten.length-10} meer</span>`:''}</div>`:`<p>Elke combinatie heeft een concept.</p>`);
+  }
+}
+
+el('tabel').addEventListener('click',e=>{
+  const b=e.target.closest('.cel');if(!b)return;
+  const h=+b.dataset.h,k=b.dataset.k;
+  gekozen=(gekozen&&gekozen.h===h&&gekozen.k===k)?null:{h,k};
+  render();
+});
+el('as').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  as=b.dataset.as;gekozen=null;
+  for(const x of el('as').children)x.setAttribute('aria-pressed',x===b);
+  render();
+});
+el('fase').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  laag=b.dataset.f;gekozen=null;
+  for(const x of el('fase').children)x.setAttribute('aria-pressed',x===b);
+  render();
+});
+render();
+</script>

@@ -71,6 +71,12 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Matrix-overzicht (visueel raster, alleen lezen)
+- **Wat:** nieuwe pagina `/klanten/[id]/matrix-overzicht` onder Geavanceerd, naast de Matrix-tabel. Rijen = invalshoeken per bewustzijnsfase (met prioriteit), kolommen = Format, Aanbod of Creator, cellen = concepten gekleurd naar status (Idee, In productie, Live, Afgerond, Winnaar). Lege cellen zijn gestippeld ("+ test") en de gaten staan onderaan. Filter Prospecting/Retargeting; klik op een cel voor de concepten (links naar Creatie en Testbord) of naar de Testruimte om iets toe te voegen.
+- **Waarom:** de Matrix-tabel is een bewerklijst en geeft geen overzicht van welke combinaties er zijn en ontbreken.
+- **Veiligheid:** alleen lezen, geen schrijfacties en geen wijziging aan bestaande pagina's. Het menu markeert nu exact de actieve pagina (de Matrix-tabel lichtte anders ook op in het overzicht).
+- **Verificatie:** svelte-check 0 fouten; live nog na te lopen. Ontwerp: https://claude.ai/artifact/WvfkenxPVSGuygL439BW9p
+
 ### 2026-12-02 — Testbord: Meta-advertenties koppelen, thumbnail en live cijfers
 - **Wat:** het Testbord toont bovenaan "Meta-cijfers" (status van de koppeling, Sync nu, account kiezen). Bij elke variant kies je met "Koppel Meta-advertentie" een advertentie uit het account (zoeken op naam, met miniatuur), of je zet de code `[CL-…]` in de advertentienaam voor automatisch koppelen. Na het koppelen worden de cijfers meteen opgehaald en blijven ze elke nacht bijgewerkt (auto-sync aan). De variant toont de echte creative van de advertentie in het mobiele voorbeeld.
 - **Techniek:** de sync haalt nu ook `thumbnail_url`/`image_url` van de creative op (terugval op de oude velden als Meta dat weigert) en bewaart die in `meta_ads.laatste_metrics.thumbnail_url` (geen migratie). Miniaturen verschijnen dus pas na de eerstvolgende sync.

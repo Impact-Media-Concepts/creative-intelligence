@@ -116,13 +116,14 @@
 	let geavanceerd = $derived(
 		klantId
 			? [
+					{ label: 'Matrix-overzicht', href: `/klanten/${klantId}/matrix-overzicht` },
 					{ label: 'Matrix-tabel', href: `/klanten/${klantId}/matrix` },
 					{ label: 'Meta-koppeling', href: `/klanten/${klantId}/sprint` }
 				]
 			: []
 	);
 	let overzichtActief = $derived(pad === `/klanten/${klantId}`);
-	let geavanceerdActief = $derived(geavanceerd.some((g) => pad.startsWith(g.href)));
+	let geavanceerdActief = $derived(geavanceerd.some((g) => pad === g.href || pad.startsWith(g.href + '/')));
 	const stapActief = (paden: string[]) => paden.some((p) => pad.startsWith(p));
 	// ✓ = echte voortgang van de klant (clients.huidige_fase), niet de pagina waar je nu bent.
 	// Aantal afgeronde stappen per klantfase (van de vijf hierboven). Positionering hoort bij Begrijpen
@@ -365,7 +366,7 @@
 						</summary>
 						<div class="mt-0.5 flex flex-col gap-0.5">
 							{#each geavanceerd as g (g.href)}
-								<a href={g.href} class={navClass(pad.startsWith(g.href))}>
+								<a href={g.href} class={navClass(pad === g.href || pad.startsWith(g.href + '/'))}>
 									<span class="size-[22px] shrink-0"></span>
 									{g.label}
 								</a>
