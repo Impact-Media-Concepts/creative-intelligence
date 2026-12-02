@@ -155,6 +155,19 @@
 	const metaAds = $derived(data.metaAds as Array<{ external_id: string; naam: string; status: string; thumb: string | null }>);
 	const adMap = $derived(new Map(metaAds.map((a) => [a.external_id, a])));
 	const gekoppeldAd = (c: TestbordConcept) => (c.meta_ad_external_id ? (adMap.get(c.meta_ad_external_id) ?? null) : null);
+	let gekopieerd = $state<string | null>(null);
+	async function kopieerCode(c: TestbordConcept) {
+		const tekst = `[${conceptAdCode(c.id)}]`;
+		try {
+			await navigator.clipboard.writeText(tekst);
+			gekopieerd = c.id;
+			setTimeout(() => {
+				if (gekopieerd === c.id) gekopieerd = null;
+			}, 2000);
+		} catch {
+			// kopiëren geweigerd: de code staat zichtbaar, dus handmatig kopiëren kan nog
+		}
+	}
 	let zoek = $state<Record<string, string>>({});
 	let kiesOpen = $state<Record<string, boolean>>({});
 	function kandidaten(c: TestbordConcept) {
@@ -409,7 +422,11 @@
 														<p class="mt-1.5 text-[10.5px] text-muted-foreground">Of zet <code class="rounded bg-muted px-1 font-mono">{conceptAdCode(v.concept.id)}</code> in de advertentienaam; dan koppelt de tool zelf bij de volgende sync.</p>
 														<button type="button" class="mt-1 font-semibold text-muted-foreground underline" onclick={() => (kiesOpen[v.concept.id] = false)}>Annuleren</button>
 													{:else}
-														<button type="button" class="inline-flex items-center gap-1 font-semibold text-brand-green hover:underline" onclick={() => (kiesOpen[v.concept.id] = true)}><Link2 class="size-3.5" /> Koppel Meta-advertentie</button>
+														<p class="text-muted-foreground">Zet deze code in de naam van je advertentie in Meta. Dan herkent de tool hem zelf, toont hij de echte afbeelding en komen de cijfers vanzelf.</p>
+														<button type="button" class="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border bg-card px-2 py-1 font-mono text-[11.5px] font-semibold text-brand-green hover:bg-brand-mint/50" title="Kopieer de code" onclick={() => kopieerCode(v.concept)}>
+															[{conceptAdCode(v.concept.id)}] <span class="font-sans text-[10.5px] font-medium text-muted-foreground">{gekopieerd === v.concept.id ? 'Gekopieerd' : 'Kopieer'}</span>
+														</button>
+														<button type="button" class="mt-1.5 flex items-center gap-1 font-semibold text-muted-foreground hover:underline" onclick={() => (kiesOpen[v.concept.id] = true)}><Link2 class="size-3.5" /> Of kies een bestaande advertentie</button>
 													{/if}
 												</div>
 											{/if}

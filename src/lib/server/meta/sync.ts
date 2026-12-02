@@ -156,7 +156,7 @@ export async function syncConnection(admin: Admin, conn: MetaConnection): Promis
 		const { data: concepten } = await admin
 			.from('concepts')
 			.select(
-				'id, invalshoek, funnelfase, awareness, variabele, is_winnaar, meta_ad_external_id, meta_auto_sync'
+				'id, invalshoek, funnelfase, awareness, variabele, is_winnaar, meta_ad_external_id, meta_auto_sync, status'
 			)
 			.eq('client_id', conn.client_id)
 			.eq('gearchiveerd', false);
@@ -183,6 +183,12 @@ export async function syncConnection(admin: Admin, conn: MetaConnection): Promis
 			if (!c.meta_ad_external_id) continue;
 			const m = metricsPerAd.get(c.meta_ad_external_id);
 			if (!m) continue;
+			// Staat de gekoppelde advertentie in Meta aan, dan is het concept live (zonder dat iemand het hoeft aan te vinken).
+			const gekoppeld = ads.find((a) => a.id === c.meta_ad_external_id);
+			if (gekoppeld?.effective_status === 'ACTIVE' && c.status !== 'Live' && c.status !== 'Afgerond') {
+				await admin.from('concepts').update({ status: 'Live' }).eq('id', c.id);
+				c.status = 'Live';
+			}
 			const afgeleid = afgeleideMetrics(m);
 			if (c.meta_auto_sync) {
 				await admin

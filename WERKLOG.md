@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Testbord: code voor de advertentienaam en automatisch Live
+- **Wat:** bij elke niet-gekoppelde variant staat de code `[CL-…]` met een kopieerknop en de uitleg dat de tool de advertentie herkent zodra de code in de naam staat in Meta. Een bestaande advertentie kiezen blijft kan, als tweede optie. De sync zet een gekoppeld concept op Live zodra de advertentie in Meta actief is.
+- **Waarom:** het loop-eerst-werkwijze (idee → designer → live in Meta → de tool herkent het) moet zonder handmatig koppelen kunnen. Het echte beeld verschijnt alleen als de advertentie gekoppeld is; het gegenereerde beeld staat bewust niet op het Testbord.
+- **Verificatie:** svelte-check 0 fouten; live nog na te lopen.
+
 ### 2026-12-02 — Matrix-overzicht (visueel raster, alleen lezen)
 - **Wat:** nieuwe pagina `/klanten/[id]/matrix-overzicht` onder Geavanceerd, naast de Matrix-tabel. Rijen = invalshoeken per bewustzijnsfase (met prioriteit), kolommen = Format, Aanbod of Creator, cellen = concepten gekleurd naar status (Idee, In productie, Live, Afgerond, Winnaar). Lege cellen zijn gestippeld ("+ test") en de gaten staan onderaan. Filter Prospecting/Retargeting; klik op een cel voor de concepten (links naar Creatie en Testbord) of naar de Testruimte om iets toe te voegen.
 - **Waarom:** de Matrix-tabel is een bewerklijst en geeft geen overzicht van welke combinaties er zijn en ontbreken.
