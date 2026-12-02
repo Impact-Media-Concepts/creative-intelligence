@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Verhoudingen hersteld (100%, vaste werkbreedte)
+- **Wat:** standaard weergave weer 100% (was 90%; 90% en 80% blijven te kiezen onder Weergave in het accountmenu). Pagina's binnen een klant weer op `max-w-7xl`, Instellingen op `max-w-6xl`; alleen de klantenlijst vult het scherm. Matrixhoogte op positionering iets ruimer begrensd. Trigger-map-hero zonder samenvatting is compact (geen leeg vlak).
+- **Waarom:** volle breedte plus 90% maakte korte inhoud op brede schermen te klein en te ver uit elkaar; de eerder goedgekeurde verhoudingen waren 1280px op 100%.
+- **Verificatie:** svelte-check 0 fouten; trigger map en positionering bekeken op 100% met 1280px-container in de browser.
+
 ### 2026-12-02 — Bovenbalk: alleen het Loepie-logo
 - **Wat:** op verzoek staat in de bovenbalk alleen het Loepie-logo (teken en naam in het koplettertype), zonder "Online Klik" ervoor. Het inlogscherm is niet gewijzigd.
 

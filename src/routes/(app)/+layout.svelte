@@ -21,13 +21,13 @@
 
 	let { data, children } = $props();
 
-	// Weergavegrootte per persoon (standaard 90%), onthouden op dit apparaat.
+	// Weergavegrootte per persoon (standaard 100%), onthouden op dit apparaat.
 	const ZOOMS = [
-		{ w: '1', label: 'Ruim', titel: '100%' },
-		{ w: '0.9', label: 'Standaard', titel: '90%' },
-		{ w: '0.8', label: 'Compact', titel: '80%' }
+		{ w: '1', label: 'Standaard', titel: '100%' },
+		{ w: '0.9', label: 'Compact', titel: '90%' },
+		{ w: '0.8', label: 'Kleiner', titel: '80%' }
 	];
-	let uiZoom = $state('0.9');
+	let uiZoom = $state('1');
 	let uiZoomGelezen = false;
 	$effect(() => {
 		if (uiZoomGelezen) return;

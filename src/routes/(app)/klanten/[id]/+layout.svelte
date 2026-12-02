@@ -13,7 +13,7 @@
 	<title>{client.naam} · {APP_NAAM}</title>
 </svelte:head>
 
-<div class="mx-auto max-w-[2000px] px-8 py-8 print:max-w-none print:p-0">
+<div class="mx-auto max-w-7xl px-8 py-8 print:max-w-none print:p-0">
 	<div class="flex items-start justify-between gap-4 print:hidden">
 		<div class="min-w-0">
 			<div class="flex items-center gap-3">

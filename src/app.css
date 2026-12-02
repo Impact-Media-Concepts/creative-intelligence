@@ -51,7 +51,7 @@
 
 :root {
 	--radius: 0.75rem;
-	--ui-zoom: 0.9;
+	--ui-zoom: 1;
 
 	/* Families */
 	--font-sans: 'Rubik', system-ui, sans-serif;
@@ -261,8 +261,8 @@
 		font-family: var(--font-sans);
 	}
 	html {
-		/* Weergavegrootte: standaard 90% zodat je meer ziet zonder te scrollen. Elke persoon kiest zelf in het accountmenu. */
-		zoom: var(--ui-zoom, 0.9);
+		/* Weergavegrootte: standaard 100% (de verhoudingen van het ontwerp). Elke persoon kan in het accountmenu compacter kiezen. */
+		zoom: var(--ui-zoom, 1);
 	}
 	@media print {
 		html {

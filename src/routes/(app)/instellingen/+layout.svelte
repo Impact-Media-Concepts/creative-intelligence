@@ -16,7 +16,7 @@
 	<title>Instellingen · {APP_NAAM}</title>
 </svelte:head>
 
-<div class="mx-auto max-w-[2000px] px-8 py-8">
+<div class="mx-auto max-w-6xl px-8 py-8">
 	<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium">Instellingen</h1>
 	<p class="mt-1 text-sm text-muted-foreground">Beheer gebruikers en bekijk AI-activiteit.</p>
 

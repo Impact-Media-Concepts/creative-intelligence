@@ -230,7 +230,7 @@
 			bind:this={svgEl}
 			viewBox="0 0 {VW} {VH}"
 			class="mx-auto block h-auto select-none rounded-2xl"
-			style="background:var(--background); touch-action:none; width:min(100%, max(520px, calc((100vh / var(--ui-zoom, 1) - 470px) * 1.44)))"
+			style="background:var(--background); touch-action:none; width:min(100%, max(520px, calc((100vh / var(--ui-zoom, 1) - 380px) * 1.44)))"
 			role="img"
 			aria-label="Positioneringsmatrix"
 			onpointermove={beweeg}
