@@ -7,7 +7,6 @@
 	import type { Concept } from '$lib/supabase/database.types';
 	import { SCRIPT_BEATS, ADVERTENTIE_VELDEN, normAdvertentie, type Script, type Advertentie, type ScriptBeat } from '$lib/productie';
 	import { splitsRonde } from '$lib/testbord';
-	import { briefSecties, briefNaarMarkdown, type Brief } from '$lib/sprint';
 	import { page } from '$app/state';
 	import AdMockup from '$lib/components/app/AdMockup.svelte';
 	import StoryboardBlad from '$lib/components/app/StoryboardBlad.svelte';
@@ -19,8 +18,6 @@
 	import LinkIcon from '@lucide/svelte/icons/link';
 	import Package from '@lucide/svelte/icons/package';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import Copy from '@lucide/svelte/icons/copy';
-	import Download from '@lucide/svelte/icons/download';
 	import X from '@lucide/svelte/icons/x';
 
 	let { data } = $props();
@@ -57,20 +54,15 @@
 
 	// ---- Wat is er klaar per concept? ----
 	const STAPPEN = [
-		{ key: 'brief', label: 'Brief' },
-		{ key: 'script', label: 'Script' },
 		{ key: 'tekst', label: 'Advertentietekst' },
 		{ key: 'beeld', label: 'Beeld' }
 	] as const;
 	type StapKey = (typeof STAPPEN)[number]['key'];
 
-	const heeftBrief = (c: Rij) => !!c.brief && typeof c.brief === 'object' && Object.values(c.brief as Record<string, unknown>).some((v) => typeof v === 'string' && v.trim());
 	const heeftScript = (c: Rij) => SCRIPT_BEATS.some((b) => c._script[b.key].trim());
 	const heeftTekst = (c: Rij) => !!c._script.advertentie?.primair.trim();
 	const heeftBeeld = (c: Rij) => SCRIPT_BEATS.some((b) => (c._script.beeld[b.key] ?? '').trim());
 	const gedaan = (c: Rij): Record<StapKey, boolean> => ({
-		brief: heeftBrief(c),
-		script: heeftScript(c),
 		tekst: heeftTekst(c),
 		beeld: heeftBeeld(c)
 	});
@@ -92,13 +84,12 @@
 	let gekozenId = $state<string | null>(page.url.searchParams.get('c'));
 	const gekozen = $derived(concepten.find((c) => c.id === gekozenId) ?? groepen[0]?.items[0] ?? concepten[0] ?? null);
 	let stapKeuze = $state<Record<string, StapKey>>({});
-	const eerstOpenStap = (c: Rij): StapKey => STAPPEN.find((s) => !gedaan(c)[s.key])?.key ?? 'brief';
-	const stap = $derived<StapKey>(gekozen ? (stapKeuze[gekozen.id] ?? eerstOpenStap(gekozen)) : 'brief');
+	const eerstOpenStap = (c: Rij): StapKey => STAPPEN.find((s) => !gedaan(c)[s.key])?.key ?? 'tekst';
+	const stap = $derived<StapKey>(gekozen ? (stapKeuze[gekozen.id] ?? eerstOpenStap(gekozen)) : 'tekst');
 
 	// ---- AI-acties (geven true terug als het gelukt is) ----
 	let bezig = $state<Record<string, boolean>>({});
 	let fout = $state<string | null>(null);
-	let gekopieerd = $state<Record<string, boolean>>({});
 
 	function leesFout(e: unknown, standaard: string): string {
 		const ruw = e instanceof Error ? e.message : standaard;
@@ -111,20 +102,6 @@
 		return ruw;
 	}
 
-	async function genBrief(c: Rij): Promise<boolean> {
-		bezig[c.id + 'brief'] = true;
-		fout = null;
-		try {
-			const { brief: b } = await postJSON<{ brief: Brief }>('/api/sprint', { type: 'brief', id: c.id }, { taak: 'Brief genereren', ververs: true });
-			c.brief = b as unknown as Rij['brief'];
-			return true;
-		} catch (e) {
-			fout = leesFout(e, 'Brief genereren mislukt');
-			return false;
-		} finally {
-			bezig[c.id + 'brief'] = false;
-		}
-	}
 	async function genScript(c: Rij): Promise<boolean> {
 		bezig[c.id + 'script'] = true;
 		fout = null;
@@ -155,6 +132,8 @@
 		}
 	}
 	async function genBeeld(c: Rij): Promise<boolean> {
+		// De beeldaanwijzing bouwt op het script voort. Dat schrijven we op de achtergrond als het er nog niet is.
+		if (!heeftScript(c) && !(await genScript(c))) return false;
 		bezig[c.id + 'beeld'] = true;
 		fout = null;
 		try {
@@ -169,11 +148,9 @@
 		}
 	}
 
-	/** Maakt alles wat er nog ontbreekt bij één concept, in de goede volgorde. Stopt bij de eerste fout. */
+	/** Maakt alles wat er nog ontbreekt bij één concept: eerst de advertentietekst, dan het beeld (met achter de schermen het script). */
 	async function maakAlles(c: Rij): Promise<boolean> {
 		const d = gedaan(c);
-		if (!d.brief && !(await genBrief(c))) return false;
-		if (!d.script && !(await genScript(c))) return false;
 		if (!d.tekst && !(await genAd(c))) return false;
 		if (!d.beeld && !(await genBeeld(c))) return false;
 		return true;
@@ -204,34 +181,7 @@
 		return postJSON('/api/concepts', { type: 'script_save', id: c.id, script: c._script });
 	}
 
-	// ---- Brief kopiëren / exporteren ----
-	const briefVan = (c: Rij): Brief | null => (c.brief as Brief | null) ?? null;
-	async function kopieerBrief(c: Rij) {
-		const b = briefVan(c);
-		if (!b) return;
-		try {
-			await navigator.clipboard.writeText(briefNaarMarkdown(b, c.invalshoek || 'concept', c.format));
-			gekopieerd[c.id] = true;
-			setTimeout(() => (gekopieerd[c.id] = false), 2000);
-		} catch {
-			fout = 'Kopiëren naar klembord mislukt.';
-		}
-	}
-	function exporteerBrief(c: Rij) {
-		const b = briefVan(c);
-		if (!b) return;
-		const md = briefNaarMarkdown(b, c.invalshoek || 'concept', c.format);
-		const url = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
-		const naam = 'brief-' + (c.invalshoek || 'concept').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-		const a = document.createElement('a');
-		a.href = url;
-		a.download = `${naam || 'brief'}.md`;
-		a.click();
-		URL.revokeObjectURL(url);
-	}
-
 	const dims = (c: Rij) => [c.aanbod, c.format, c.creator_type].filter(Boolean).join(' · ');
-	const eyebrow = 'text-[10.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground';
 	const knop =
 		'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold transition-colors disabled:opacity-60';
 </script>
@@ -241,7 +191,7 @@
 		<div
 			data-tour-order="1"
 			data-tour-title="Creatie"
-			data-tour-text="Links zie je alle concepten van de ronde met vier vinkjes: brief, script, advertentietekst en beeld. Kies een concept en loop de stappen langs, of laat de AI alles maken wat er nog ontbreekt."
+			data-tour-text="Links zie je alle concepten van de ronde met twee vinkjes: advertentietekst en beeld. Rechts zie je meteen hoe de advertentie eruitziet. Kies een concept, of laat de AI alles maken wat er nog ontbreekt."
 		>
 			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Creatie</h1>
 			<p class="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
@@ -311,7 +261,7 @@
 										>
 											<p class="line-clamp-2 text-[13px] font-semibold leading-snug">{c.invalshoek || '(geen invalshoek)'}</p>
 											<p class="mt-0.5 truncate text-[11px] text-muted-foreground">{c.format ?? '—'}{c.structuur ? ` · ${c.structuur}` : ''}</p>
-											<div class="mt-1.5 flex items-center gap-1.5" title="Brief · Script · Advertentietekst · Beeld">
+											<div class="mt-1.5 flex items-center gap-1.5" title="Advertentietekst · Beeld">
 												{#each STAPPEN as s (s.key)}
 													<span class={cn('flex size-4 items-center justify-center rounded-full text-[9px]', d[s.key] ? 'bg-brand-green text-white' : 'border border-dashed text-transparent')}><Check class="size-2.5" strokeWidth={3.5} /></span>
 												{/each}
@@ -341,167 +291,119 @@
 			{#if gekozen}
 				{@const c = gekozen}
 				{@const d = gedaan(c)}
-				<section class="min-w-0 space-y-4 rounded-2xl border bg-card p-5">
-					<div class="flex flex-wrap items-start justify-between gap-3">
-						<div class="min-w-0">
-							<span class={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', BEWUSTZIJN_KLEUR[bewustzijnVan(c)])}>{bewustzijnVan(c)}</span>
-							<h2 class="mt-2 font-display text-2xl font-medium leading-snug text-brand-green">{c.invalshoek || '(geen invalshoek)'}</h2>
-							{#if dims(c)}<p class="text-[13px] text-muted-foreground">{dims(c)}</p>{/if}
-						</div>
-						{#if aantalKlaar(c) < STAPPEN.length}
-							<button
-								type="button"
-								class={cn(knop, 'bg-brand-green text-white hover:bg-[#00432E]')}
-								onclick={() => maakAlles(c)}
-								disabled={STAPPEN.some((s) => bezig[c.id + s.key])}
-							>
-								{#if STAPPEN.some((s) => bezig[c.id + s.key])}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Maak alles wat nog ontbreekt{/if}
-							</button>
-						{:else}
-							<span class="inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-3.5 py-1.5 text-[12.5px] font-semibold text-brand-green"><Check class="size-3.5" strokeWidth={3} /> Klaar voor de designer</span>
-						{/if}
-					</div>
-
-					<!-- Stappen -->
-					<div class="flex flex-wrap gap-2 border-b pb-3">
-						{#each STAPPEN as s, i (s.key)}
-							<button
-								type="button"
-								class={cn(
-									'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors',
-									stap === s.key ? 'bg-brand-green text-white' : 'border bg-background text-brand-green hover:bg-brand-mint/50'
-								)}
-								onclick={() => (stapKeuze[c.id] = s.key)}
-							>
-								<span class={cn('flex size-5 items-center justify-center rounded-full text-[10.5px]', stap === s.key ? 'bg-white/25' : d[s.key] ? 'bg-brand-green text-white' : 'bg-muted text-muted-foreground')}>
-									{#if d[s.key]}<Check class="size-3" strokeWidth={3.5} />{:else}{i + 1}{/if}
-								</span>
-								{s.label}
-							</button>
-						{/each}
-					</div>
-
-					<!-- 1 · Brief -->
-					{#if stap === 'brief'}
-						<div class="space-y-3">
-							<div class="flex flex-wrap items-center justify-between gap-2">
-								<p class="text-[13px] text-muted-foreground">De strategische onderbouwing: wie, gewenst gedrag en succescriterium.</p>
-								<div class="flex flex-wrap items-center gap-1.5">
-									{#if briefVan(c)}
-										<button type="button" class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-medium text-muted-foreground hover:bg-muted" onclick={() => kopieerBrief(c)}>
-											{#if gekopieerd[c.id]}<Check class="size-3.5 text-brand-green" /> Gekopieerd{:else}<Copy class="size-3.5" /> Kopieer{/if}
-										</button>
-										<button type="button" class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-medium text-muted-foreground hover:bg-muted" onclick={() => exporteerBrief(c)}><Download class="size-3.5" /> Export</button>
-									{/if}
-									<button type="button" class={cn(knop, 'border bg-card text-brand-green hover:bg-brand-mint/50')} onclick={() => genBrief(c)} disabled={bezig[c.id + 'brief']}>
-										{#if bezig[c.id + 'brief']}<LoaderCircle class="size-3.5 animate-spin" /> Genereren…{:else}<Sparkles class="size-3.5" /> {briefVan(c) ? 'Opnieuw' : 'Genereer brief'}{/if}
-									</button>
-								</div>
-							</div>
-							{#if briefVan(c)}
-								{@const b = briefVan(c)!}
-								<div class="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
-									{#each briefSecties(c.format) as sectie (sectie.key)}
-										<div>
-											<p class={eyebrow}>{sectie.label}</p>
-											<p class="mt-0.5 text-[13px] leading-snug">{b[sectie.key]}</p>
-										</div>
-									{/each}
-								</div>
-							{:else}
-								<p class="rounded-2xl border border-dashed px-4 py-6 text-center text-[13px] text-muted-foreground">Nog geen brief. Genereer 'm met de knop hierboven.</p>
-							{/if}
-						</div>
-
-					<!-- 2 · Script -->
-					{:else if stap === 'script'}
-						<div class="space-y-3">
-							<div class="flex flex-wrap items-center justify-between gap-2">
-								<p class="text-[13px] text-muted-foreground">Vijf beats: wat wordt er gezegd en gedaan, van hook tot call-to-action.</p>
-								<button type="button" class={cn(knop, 'border bg-card text-brand-green hover:bg-brand-mint/50')} onclick={() => genScript(c)} disabled={bezig[c.id + 'script']}>
-									{#if bezig[c.id + 'script']}<LoaderCircle class="size-3.5 animate-spin" /> Schrijven…{:else}<Sparkles class="size-3.5" /> {d.script ? 'Opnieuw schrijven' : 'Genereer script'}{/if}
-								</button>
-							</div>
-							<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-								{#each SCRIPT_BEATS as b (b.key)}
-									<div class="space-y-1">
-										<span class={cn('block text-xs font-semibold', b.key === 'hook' ? 'text-brand-green' : 'text-muted-foreground')}>{b.label}</span>
-										<Textarea bind:value={c._script[b.key]} onblur={() => saveScript(c)} rows={6} placeholder={b.hint} class="text-sm" />
-									</div>
-								{/each}
-							</div>
-						</div>
-
-					<!-- 3 · Advertentietekst -->
-					{:else if stap === 'tekst'}
-						<div class="space-y-3">
-							<div class="flex flex-wrap items-center justify-between gap-2">
-								<p class="text-[13px] text-muted-foreground">De tekst bij de advertentie, met een voorbeeld hoe het in de feed staat.</p>
-								<button type="button" class={cn(knop, 'border bg-card text-brand-green hover:bg-brand-mint/50')} onclick={() => genAd(c)} disabled={bezig[c.id + 'tekst']}>
-									{#if bezig[c.id + 'tekst']}<LoaderCircle class="size-3.5 animate-spin" /> Schrijven…{:else}<Sparkles class="size-3.5" /> {d.tekst ? 'Opnieuw' : 'Genereer tekst'}{/if}
-								</button>
-							</div>
-							<div class="grid gap-5 md:grid-cols-[minmax(0,1fr)_230px]">
-								<div class="space-y-3">
-									{#each ADVERTENTIE_VELDEN as v (v.key)}
-										{@const waarde = c._script.advertentie?.[v.key] ?? ''}
-										<div class="space-y-1">
-											<div class="flex items-baseline justify-between gap-2">
-												<span class="text-xs font-semibold text-muted-foreground">{v.label}</span>
-												<span class={cn('text-[11px] tabular-nums', waarde.length > v.max ? 'font-semibold text-brand-orange' : 'text-muted-foreground')} title="Adviesgrens: langere tekst wordt in de feed afgekapt">{waarde.length}/{v.max}</span>
-											</div>
-											{#if c._script.advertentie}
-												<Textarea bind:value={c._script.advertentie[v.key]} onblur={() => saveScript(c)} rows={v.rijen} placeholder={v.hint} class="text-sm" />
-											{/if}
-										</div>
-									{/each}
-								</div>
-								<div>
-									<p class={cn(eyebrow, 'mb-1.5')}>Zo ziet het eruit</p>
-									<AdMockup
-										merknaam={client.naam}
-										hook={c.hook ?? ''}
-										primair={c._script.advertentie?.primair ?? ''}
-										kop={c._script.advertentie?.kop ?? ''}
-										cta={c.cta ?? ''}
-										format={c.format ?? ''}
-										fase={bewustzijnVan(c)}
-										titel={c.invalshoek ?? ''}
-									/>
-								</div>
-							</div>
-						</div>
-
-					<!-- 4 · Beeld -->
-					{:else}
-						<div class="space-y-4">
-							<div class="grid gap-3 sm:grid-cols-2">
-								<div class="space-y-1">
-									<span class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><LinkIcon class="size-3.5" /> Referentie (link)</span>
-									<div class="flex items-center gap-2">
-										<Input bind:value={c.referentie} onblur={() => saveVeld(c, 'referentie')} placeholder="Instagram/Pinterest-link…" class="h-9" />
-										{#if c.referentie}
-											<a href={c.referentie} target="_blank" rel="noopener noreferrer" class="shrink-0 text-muted-foreground hover:text-foreground" title="Openen"><ExternalLink class="size-4" /></a>
-										{/if}
-									</div>
-								</div>
-								<div class="space-y-1">
-									<span class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Package class="size-3.5" /> Props</span>
-									<Input bind:value={c.props} onblur={() => saveVeld(c, 'props')} placeholder="Bijv. sjaal, fiets, pet…" class="h-9" />
-								</div>
-							</div>
-							{#key c.id}
-								<StoryboardBlad
-									concept={{ ...c, script: c._script }}
+					<section class="min-w-0 rounded-2xl border bg-card p-5">
+						<div class="grid gap-6 md:grid-cols-[230px_minmax(0,1fr)]">
+							<!-- Zo ziet de advertentie eruit: altijd in beeld, bovenaan (op de telefoon) of links -->
+							<div class="md:sticky md:top-4 md:self-start">
+								<AdMockup
 									merknaam={client.naam}
-									{base}
-									toonLinks={false}
-									onBeeld={(b) => (c._script.beeld = { ...b })}
+									hook={c.hook ?? ''}
+									primair={c._script.advertentie?.primair ?? ''}
+									kop={c._script.advertentie?.kop ?? ''}
+									cta={c.cta ?? ''}
+									format={c.format ?? ''}
+									fase={bewustzijnVan(c)}
+									titel={c.invalshoek ?? ''}
 								/>
-							{/key}
+							</div>
+
+							<div class="min-w-0 space-y-4">
+								<div class="flex flex-wrap items-start justify-between gap-3">
+									<div class="min-w-0">
+										<span class={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', BEWUSTZIJN_KLEUR[bewustzijnVan(c)])}>{bewustzijnVan(c)}</span>
+										<h2 class="mt-2 font-display text-2xl font-medium leading-snug text-brand-green">{c.invalshoek || '(geen invalshoek)'}</h2>
+										{#if dims(c)}<p class="text-[13px] text-muted-foreground">{dims(c)}</p>{/if}
+									</div>
+									{#if aantalKlaar(c) < STAPPEN.length}
+										<button
+											type="button"
+											class={cn(knop, 'bg-brand-green text-white hover:bg-[#00432E]')}
+											onclick={() => maakAlles(c)}
+											disabled={STAPPEN.some((s) => bezig[c.id + s.key]) || bezig[c.id + 'script']}
+										>
+											{#if STAPPEN.some((s) => bezig[c.id + s.key]) || bezig[c.id + 'script']}<LoaderCircle class="size-3.5 animate-spin" /> Bezig…{:else}<Sparkles class="size-3.5" /> Maak alles wat nog ontbreekt{/if}
+										</button>
+									{:else}
+										<span class="inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-3.5 py-1.5 text-[12.5px] font-semibold text-brand-green"><Check class="size-3.5" strokeWidth={3} /> Klaar voor de designer</span>
+									{/if}
+								</div>
+
+								<!-- Stappen -->
+								<div class="flex flex-wrap gap-2 border-b pb-3">
+									{#each STAPPEN as s, i (s.key)}
+										<button
+											type="button"
+											class={cn(
+												'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors',
+												stap === s.key ? 'bg-brand-green text-white' : 'border bg-background text-brand-green hover:bg-brand-mint/50'
+											)}
+											onclick={() => (stapKeuze[c.id] = s.key)}
+										>
+											<span class={cn('flex size-5 items-center justify-center rounded-full text-[10.5px]', stap === s.key ? 'bg-white/25' : d[s.key] ? 'bg-brand-green text-white' : 'bg-muted text-muted-foreground')}>
+												{#if d[s.key]}<Check class="size-3" strokeWidth={3.5} />{:else}{i + 1}{/if}
+											</span>
+											{s.label}
+										</button>
+									{/each}
+								</div>
+
+								<!-- 1 · Advertentietekst -->
+								{#if stap === 'tekst'}
+									<div class="space-y-3">
+										<div class="flex flex-wrap items-center justify-between gap-2">
+											<p class="text-[13px] text-muted-foreground">De tekst bij de advertentie. Links zie je direct hoe het in de feed staat.</p>
+											<button type="button" class={cn(knop, 'border bg-card text-brand-green hover:bg-brand-mint/50')} onclick={() => genAd(c)} disabled={bezig[c.id + 'tekst']}>
+												{#if bezig[c.id + 'tekst']}<LoaderCircle class="size-3.5 animate-spin" /> Schrijven…{:else}<Sparkles class="size-3.5" /> {d.tekst ? 'Opnieuw' : 'Genereer tekst'}{/if}
+											</button>
+										</div>
+										<div class="space-y-3">
+											{#each ADVERTENTIE_VELDEN as v (v.key)}
+												{@const waarde = c._script.advertentie?.[v.key] ?? ''}
+												<div class="space-y-1">
+													<div class="flex items-baseline justify-between gap-2">
+														<span class="text-xs font-semibold text-muted-foreground">{v.label}</span>
+														<span class={cn('text-[11px] tabular-nums', waarde.length > v.max ? 'font-semibold text-brand-orange' : 'text-muted-foreground')} title="Adviesgrens: langere tekst wordt in de feed afgekapt">{waarde.length}/{v.max}</span>
+													</div>
+													{#if c._script.advertentie}
+														<Textarea bind:value={c._script.advertentie[v.key]} onblur={() => saveScript(c)} rows={v.rijen} placeholder={v.hint} class="text-sm" />
+													{/if}
+												</div>
+											{/each}
+										</div>
+									</div>
+
+								<!-- 2 · Beeld -->
+								{:else}
+									<div class="space-y-4">
+										<div class="grid gap-3 sm:grid-cols-2">
+											<div class="space-y-1">
+												<span class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><LinkIcon class="size-3.5" /> Referentie (link)</span>
+												<div class="flex items-center gap-2">
+													<Input bind:value={c.referentie} onblur={() => saveVeld(c, 'referentie')} placeholder="Instagram/Pinterest-link…" class="h-9" />
+													{#if c.referentie}
+														<a href={c.referentie} target="_blank" rel="noopener noreferrer" class="shrink-0 text-muted-foreground hover:text-foreground" title="Openen"><ExternalLink class="size-4" /></a>
+													{/if}
+												</div>
+											</div>
+											<div class="space-y-1">
+												<span class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Package class="size-3.5" /> Props</span>
+												<Input bind:value={c.props} onblur={() => saveVeld(c, 'props')} placeholder="Bijv. sjaal, fiets, pet…" class="h-9" />
+											</div>
+										</div>
+										{#key c.id}
+											<StoryboardBlad
+												concept={{ ...c, script: c._script }}
+												merknaam={client.naam}
+												{base}
+												toonLinks={false}
+												onBeeld={(b) => (c._script.beeld = { ...b })}
+											/>
+										{/key}
+									</div>
+								{/if}
+							</div>
 						</div>
-					{/if}
-				</section>
+					</section>
 			{/if}
 		</div>
 	{/if}

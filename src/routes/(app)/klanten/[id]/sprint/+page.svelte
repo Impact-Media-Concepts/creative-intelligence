@@ -153,8 +153,7 @@
 		>
 			<h2 class="font-display text-lg font-medium">Meta-koppeling &amp; resultaten</h2>
 			<p class="text-sm text-muted-foreground">
-				Koppel Meta of voer per concept de resultaten in, laat Claude de learning bepalen, en markeer de
-				winnaar. Het overzichtelijke testen doe je op het Testbord.
+				Koppel Meta of voer resultaten in en markeer de winnaar. Het overzicht staat op het Testbord.
 			</p>
 		</div>
 		<div class="flex items-center gap-1.5 text-xs">

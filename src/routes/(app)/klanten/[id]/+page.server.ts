@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 			.maybeSingle(),
 		supabase
 			.from('concepts')
-			.select('status, gearchiveerd, is_winnaar, hook_rate, hold_rate, ctr, roas, cpa, observatie, ai_analyse, brief')
+			.select('status, gearchiveerd, is_winnaar, hook_rate, hold_rate, ctr, roas, cpa, observatie, ai_analyse, script')
 			.eq('client_id', id)
 	]);
 
@@ -69,10 +69,13 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 			!!c.ai_analyse
 	).length;
 
-	// Een brief telt als gemaakt zodra er minstens één ingevuld tekstveld in staat.
-	const heeftBrief = (b: unknown) =>
-		!!b && typeof b === 'object' && Object.values(b as Record<string, unknown>).some((v) => typeof v === 'string' && v.trim().length > 0);
-	const metBrief = actieveConcepten.filter((c) => heeftBrief(c.brief)).length;
+	// Een concept is klaar voor de designer als de advertentietekst én het beeld er staan (zie Maken).
+	const metKlaar = actieveConcepten.filter((c) => {
+		const sc = (c.script ?? {}) as { advertentie?: { primair?: unknown }; beeld?: Record<string, unknown> };
+		const tekst = typeof sc.advertentie?.primair === 'string' && sc.advertentie.primair.trim().length > 0;
+		const beeld = Object.values(sc.beeld ?? {}).some((v) => typeof v === 'string' && v.trim().length > 0);
+		return tekst && beeld;
+	}).length;
 
 	const reis = {
 		intakePct: progress.totaal,
@@ -82,7 +85,7 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 		live,
 		winnaars,
 		getest,
-		metBrief
+		metKlaar
 	};
 	const loop = bouwLoop(reis);
 
@@ -106,8 +109,8 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
 			tab: 'testruimte'
 		},
 		maken: {
-			label: 'Werk de briefing uit per concept',
-			hint: 'Briefing, script en advertentietekst per concept — dan kan de designer aan de slag.',
+			label: 'Maak de advertenties per concept',
+			hint: 'Advertentietekst en beeld per concept, dan kan de designer aan de slag.',
 			tab: 'productie'
 		},
 		testen:

@@ -71,6 +71,13 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Golf 4a: uitlegzinnen ingekort en Maken versimpeld (feedback 24, 25; keuzes 1 en 2)
+- **Uitlegzinnen:** onder de paginatitels is de uitleg tot één korte zin ingekort (positionering, storyboard, learnings, matrix, sprint, testruimte).
+- **Maken:** nog maar twee stappen, Advertentietekst en Beeld. Het advertentievoorbeeld (`AdMockup`) staat nu altijd in beeld: bovenaan op de telefoon, links op een groot scherm. Brief en script zijn uit beeld. "Maak alles wat nog ontbreekt" doet eerst de tekst en daarna het beeld; het script dat het beeld nodig heeft wordt op de achtergrond geschreven als het er niet is. De brief wordt niet meer automatisch gemaakt; het Briefing-pakket toont hem wel als hij er is.
+- **Voortgang:** een concept is "klaar voor de designer" bij advertentietekst én beeld. De loop (`loop.ts`) en de "Volgende stap"-kaart tellen nu `metKlaar` (was: concepten met een brief), zodat Maken niet meer op een onzichtbare brief wacht.
+- **Nog niet:** het Beeld-tabblad toont voor statische formats nog het scènebord van het script; een eigen beeldidee voor statics volgt.
+- **Verificatie:** `npm run check` 1201 bestanden, 0 fouten. Live controle volgt na deploy.
+
 ### 2026-12-02 — Golf 3: positionering nu → naartoe, startset met advies, fase aanpasbaar (feedback 12, 14, 16, 21)
 - **Positionering:** stap 1 heet "Waar staan ze nu?" (klant gelabeld "(nu)", prompt: klantpunt = situatie nu), stap 2 "Waar wil je naartoe?" met de gekozen plek als "Hier naartoe" en een gestippelde pijl vanaf waar de klant nu staat. Bestaande matrices behouden hun plaatsing tot ze opnieuw gemaakt worden.
 - **Testruimte, startset:** zolang er niets gekozen is, staat het advies er direct: 2 lagen (prospecting: Onbewust/Probleem-/Oplossingsbewust; retargeting: Product-/Meest bewust), per laag 3 invalshoeken, gespreid over de fases en op prioriteit, met knop "Neem deze invalshoeken over". Met eigen keuze toont de kaart per laag "k van 3" en "Vervang door ons advies". Te weinig kandidaten in een laag wordt gemeld.

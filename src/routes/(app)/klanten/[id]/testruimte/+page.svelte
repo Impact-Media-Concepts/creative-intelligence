@@ -298,7 +298,7 @@
 					<span class={cn(eyebrow, 'text-sidebar-primary')}>Testruimte</span>
 					<h2 class="mt-2 font-display text-[30px] font-medium leading-[1.15]">Wat test je deze ronde?</h2>
 					<p class="mt-2 text-[15px] leading-relaxed text-sidebar-foreground">
-						Kies per dimensie. De som rekent live mee, zodat je een set houdt die je echt kunt testen.
+						Kies wat je test. De som rekent live mee.
 					</p>
 				</div>
 				<div class="flex shrink-0 flex-col gap-2">

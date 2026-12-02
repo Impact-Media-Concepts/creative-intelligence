@@ -9,7 +9,8 @@ export interface LoopInvoer {
 	heeftTriggerMap: boolean;
 	invalshoeken: number;
 	concepten: number;
-	metBrief: number;
+	/** Concepten waarvan de advertentietekst én het beeld klaar zijn. */
+	metKlaar: number;
 	live: number;
 	getest: number;
 	winnaars: number;
@@ -35,11 +36,11 @@ export interface LoopStap {
 const meervoud = (n: number, een: string, meer: string) => `${n} ${n === 1 ? een : meer}`;
 
 export function bouwLoop(i: LoopInvoer): LoopStap[] {
-	const alleBriefs = i.concepten > 0 && i.metBrief >= i.concepten;
+	const alleKlaar = i.concepten > 0 && i.metKlaar >= i.concepten;
 	const klaar = {
 		begrijpen: i.heeftTriggerMap,
 		bepalen: i.concepten > 0,
-		maken: alleBriefs,
+		maken: alleKlaar,
 		testen: i.concepten > 0 && (i.winnaars > 0 || i.getest >= i.concepten),
 		leren: i.winnaars > 0
 	};
@@ -69,8 +70,8 @@ export function bouwLoop(i: LoopInvoer): LoopStap[] {
 			sleutel: 'maken',
 			nummer: 3,
 			naam: 'Maken',
-			taak: 'Briefing, script en advertentietekst per concept.',
-			stand: i.concepten > 0 ? `${i.metBrief} van ${i.concepten} briefs` : 'Wacht op concepten',
+			taak: 'Advertentietekst en beeld per concept.',
+			stand: i.concepten > 0 ? `${i.metKlaar} van ${i.concepten} klaar` : 'Wacht op concepten',
 			pad: '/productie',
 			actie: 'Naar de creatie'
 		},

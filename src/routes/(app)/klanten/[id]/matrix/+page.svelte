@@ -571,7 +571,7 @@
 		<div>
 			<h2 class="font-display text-lg font-medium">Variabelenmatrix</h2>
 			<p class="text-sm text-muted-foreground">
-				Bouw je concepten en bepaal per concept welke variabele je test.
+				Bouw je concepten en bepaal wat je test.
 			</p>
 		</div>
 		<div class="flex items-center gap-3">

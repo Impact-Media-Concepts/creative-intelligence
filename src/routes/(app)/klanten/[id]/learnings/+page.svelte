@@ -55,8 +55,7 @@
 	>
 		<h2 class="font-display text-lg font-medium">Learnings</h2>
 		<p class="text-sm text-muted-foreground">
-			Wat elke test heeft opgeleverd — automatisch samengevat uit je sprintresultaten. Het geheugen
-			van deze klant: bevestigde invalshoeken, winnaars en de volgende stappen.
+			Wat elke test heeft opgeleverd, als geheugen van deze klant.
 		</p>
 	</div>
 

@@ -24,8 +24,7 @@
 			<a href={`/klanten/${page.params.id}/productie`} class="mb-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-green hover:underline"><ArrowLeft class="size-3.5" /> Terug naar Creatie</a>
 			<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Storyboard</h1>
 			<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-				De briefing als beeld: per concept zie je scène voor scène wat er gezegd wordt en wat er in beeld moet
-				staan. Zo weet een designer, editor of creator in één blik wat te maken.
+				Per concept zie je scène voor scène wat er gezegd wordt en wat er in beeld komt.
 			</p>
 		</div>
 		<div class="flex flex-wrap gap-2">

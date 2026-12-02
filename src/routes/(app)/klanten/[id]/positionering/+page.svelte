@@ -344,8 +344,7 @@
 	<header>
 		<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium text-brand-green">Positionering</h1>
 		<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-			Waar staat {client.naam} ten opzichte van de concurrenten, en welke plek kies je? Daaruit volgt de
-			communicatiebasis waar alle advertenties op rusten.
+			Waar staat {client.naam} nu, en waar wil je naartoe? Daaruit volgt de communicatiebasis.
 		</p>
 	</header>
 
