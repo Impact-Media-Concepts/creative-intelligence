@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Fix: prijsveld bij concurrenten werd niet bewaard
+- **Oorzaak:** de intake-API (`/api/intake`) laat per concurrent alleen een vaste lijst velden door (`BRON3_VELDEN`). Het nieuwe veld `prijs` stond er niet in en werd stilletjes weggefilterd, dus na verversen was de invoer weg. De SQL (migratie 0023) was niet het probleem.
+- **Fix:** `prijs` toegevoegd aan de lijst. Eerder ingevulde prijsinformatie is nooit opgeslagen en moet opnieuw worden ingevuld.
+- **Les:** een nieuw intakeveld moet ook in `BRON3_VELDEN` (of `BRON4_/BRON5_/BRON6_VELDEN`) in `api/intake/+server.ts`.
+
 ### 2026-12-02 — Positioneringskaart opnieuw maken: zichtbaar, en een melding bij een aangepaste intake
 - **Probleem:** "Opnieuw plaatsen" bestond al, maar zat verstopt in een ingeklapt blok "Assen" in stap 1. Wie op stap 3 stond (de pagina opent daar zodra de communicatiebasis er is) vond het niet.
 - **Nu:** bovenaan de pagina staat op elke stap de knop "Kaart opnieuw maken" (met dezelfde waarschuwing over handmatige verplaatsingen).

@@ -35,7 +35,8 @@ const BRON3_VELDEN = [
 	'invalshoeken',
 	'website_taal',
 	'tiktok_observaties',
-	'kansen'
+	'kansen',
+	'prijs'
 ];
 const BRON4_VELDEN = ['platform', 'bron_naam', 'ruwe_tekst'];
 const BRON6_VELDEN = ['titel', 'inhoud'];
