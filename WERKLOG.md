@@ -71,6 +71,10 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Klantenlijst vult de breedte van het scherm
+- **Wat:** de lijst was maximaal 1152 px breed en stond in het midden, wat op een breed scherm veel leeg gebied gaf. De kaarten houden hun afmetingen (minimaal 320 px breed) en komen met meer naast elkaar naarmate het scherm breder is (`auto-fill`); de maximale breedte is 2000 px.
+- **Niet gewijzigd:** de pagina's binnen een klant (max. 1280 px); Maken en het Testbord kunnen later per pagina breder.
+
 ### 2026-12-02 — Beeldgeneratie voor statische advertenties (Nano Banana 2 via de proxy)
 - **Wat:** bij Maken, tabblad Beeld, krijgt een statisch concept naast "Bedenk beeldidee" de knop "Genereer beeld". Het AI-beeldmodel (Nano Banana 2, gemini-3.1-flash-image, via de usage-proxy) maakt een afbeelding op basis van het beeldidee. Het beeld staat daarna in het advertentievoorbeeld links en groter in het tabblad, met "Nieuw beeld genereren" (met bevestiging, want het kost opnieuw tegoed).
 - **Hoe:** `lib/server/beeld.ts` roept de proxy aan met connectie `API_USAGE_CONN_NANO_BANANA_2` (alleen een prompt; proxy-fouten worden vertaald zoals bij de tekst-AI), bewaart het resultaat als bestand in een privé Supabase Storage-bucket `concept-beelden` (de server maakt die zelf aan; geen SQL nodig) en de pagina krijgt tijdelijke links van 1 uur. Het pad staat als `script.beeldafbeelding` in hetzelfde JSON-veld (geen migratie). Elke generatie wordt gelogd in `ai_logs` (module `beeld_generatie`, zonder de afbeelding zelf; met de kosten in eurocent).

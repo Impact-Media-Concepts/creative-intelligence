@@ -53,7 +53,7 @@
 	<title>Klanten · {APP_NAAM}</title>
 </svelte:head>
 
-<div class="mx-auto max-w-6xl px-8 py-8">
+<div class="mx-auto max-w-[2000px] px-8 py-8">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] font-medium">
 			{weergave === 'mijn' ? 'Jouw klanten' : 'Alle klanten'}
@@ -107,7 +107,7 @@
 				{/if}
 			</p>
 		{:else}
-			<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+			<div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
 				{#each zichtbaar as klant (klant.id)}
 					<div
 						class={cn(
