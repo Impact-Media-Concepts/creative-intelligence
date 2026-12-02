@@ -554,7 +554,7 @@
 						</div>
 						<span class="rounded-full bg-brand-mint px-[11px] py-1 text-xs font-bold text-brand-green">{focus.length || adviesNamen.length}</span>
 					</div>
-					<div class="flex max-h-[340px] flex-col gap-1.5 overflow-y-auto pt-3.5">
+					<div class="flex max-h-[560px] flex-col gap-1.5 overflow-y-auto pt-3.5">
 						{#each focus as c, i (i)}
 							<div class={cn('flex items-center gap-[11px] rounded-2xl px-[11px] py-[9px] transition-colors hover:bg-muted', i < 3 && 'bg-[#FAFCFB]')}>
 								<span class={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold', i < 3 ? 'bg-brand-green text-white' : 'bg-muted text-muted-foreground')}>{i + 1}</span>
