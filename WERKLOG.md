@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-02 — Klantenlijst en menu teruggezet naar de vorige versie
+- **Wat:** op verzoek terug naar de klantenlijst en het menu links zoals ze waren (commit 7545f16): de kaarten met voortgang en het volledige klantenmenu. Het resultaat van 4068c95 beviel niet: te klein en de weergave van de klanten was niet beter.
+- **Blijft staan:** het logo-veld in het klantformulier en de migratie 0021 (`clients.logo`). Het logo verschijnt pas op de lijst zodra er een nieuw lijstontwerp is goedgekeurd.
+- **Afspraak:** eerst een ontwerp voor de overzichtspagina laten zien en goedkeuren, daarna pas bouwen. Letter- en vlakgroottes blijven zoals ze waren.
+
 ### 2026-12-02 — Klantenlijst rustiger: logo, kleine kaarten, Jouw klanten
 - **Kaarten:** logo (of initialen), naam, sector en de huidige fase op één compacte regel; een status alleen als die niet "actief" is. De intake-voortgang en de fase-stappenbalk zijn van de lijst gehaald (de voortgang staat op de klantpagina). De pagina laadt daardoor ook vijf queries minder.
 - **Logo:** nieuw veld in het klantformulier (kiezen, in de browser verkleind tot max. 128 px, opgeslagen als kleine data-URL in `clients.logo`, migratie 0021). Zonder migratie toont de lijst initialen en meldt het formulier dat de migratie nodig is.
