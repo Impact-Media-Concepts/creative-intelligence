@@ -71,6 +71,11 @@ Alle generaties gebruiken **structured outputs** (JSON-schema → gegarandeerd v
 
 ## Wijzigingen (nieuwste boven)
 
+### 2026-12-03 — Nieuw Loepie-teken: een cirkel van vier stukken (zonder vergrootglas)
+- **Wat:** het teken is nu één cirkel van vier stukken voor de vier stappen van de loop (Bepalen, Maken, Testen, Leren), van donkergroen naar lime, waarbij het laatste stuk met een pijl weer naar het eerste wijst. Het vergrootglas is weg. Aangepast in `LoepieTeken.svelte` (bovenbalk en inlogscherm) en `favicon.svg` (tabbladicoon). Op het donkergroene menu en waar `wit` is gezet, is het eerste deel wit.
+- **Waarom:** een loepie gaat rond; de tool is een kringloop, geen loep. Gekozen uit drie voorstellen (ontwerp: design/loepie-logo-cirkel.html).
+- **Verificatie:** svelte-check 0 fouten; live nog na te lopen, vooral op kleine maat (bovenbalk, tabblad).
+
 ### 2026-12-02 — Testadvies: sluiten met winnaar, sluiten zonder winnaar, of wachten; leerpunt vanzelf
 - **Wat:** elke test (loop en eigen test) krijgt een advies (`GroepResultaat.advies`): "Sluit de test: X wint" (zet de andere varianten uit, markeer de winnaar), "Sluit de test zonder winnaar" (beide varianten hebben genoeg data maar het verschil is te klein of te onzeker; start een nieuwe test op de volgende variabele), "Nog te vroeg" (wat er nog ontbreekt) of "Beslist". Het Testbord toont dit in de bestaande banners, plus een nieuwe banner bij "zonder winnaar" met een link naar de Testruimte.
 - **Leerpunt:** een winnaar zonder AI-analyse krijgt in Leren een "Wat werkte / Volgende stap" uit de cijfers (`leerpuntVoorWinnaar`), en dezelfde tekst gaat mee naar Bepalen. Alleen wat de cijfers laten zien; geen verzonnen oorzaken.

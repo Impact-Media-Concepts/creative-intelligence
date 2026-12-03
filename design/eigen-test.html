@@ -1,0 +1,200 @@
+<title>Loepie Eigen test</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Concept: het Testbord blijft zoals het is. Onderaan komt een knop "Eigen test toevoegen". Die opent een klein paneel in drie vragen.
+   Het resultaat is een gewone testpil met een label dat het een eigen test buiten de loop is. */
+:root{
+  --bg:#F1F6F2; --card:#FFFFFF; --fg:#16231C; --muted:#5E6F66; --line:#DCE6DF;
+  --emerald:#00573C; --lime:#96D247; --mint:#E3F1E8; --soft:#F7FAF8; --on-emerald:#FFFFFF;
+  --oranje:#B8410C; --oranje-bg:#FEF0E8; --shadow:0 1px 2px rgba(0,60,40,.06),0 6px 18px rgba(0,60,40,.06);
+  --font:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1713; --card:#17221C; --fg:#E6EFE9; --muted:#97A99F; --line:#2A3A31;
+  --emerald:#7BD6A6; --mint:#1F3328; --soft:#13201A; --on-emerald:#06210F;
+  --oranje:#F2A27A; --oranje-bg:#3A2418; --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1713; --card:#17221C; --fg:#E6EFE9; --muted:#97A99F; --line:#2A3A31;
+  --emerald:#7BD6A6; --mint:#1F3328; --soft:#13201A; --on-emerald:#06210F;
+  --oranje:#F2A27A; --oranje-bg:#3A2418; --shadow:none; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:28px;line-height:1.15;margin:0;font-weight:600;color:var(--emerald);letter-spacing:-.4px}
+.sub{margin:6px 0 0;color:var(--muted);max-width:64ch}
+.tag{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--mint);color:var(--emerald);vertical-align:middle}
+.rij{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.kaart{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.pil{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:14px 18px}
+.chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);flex:none}
+.fase{font-size:11px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line)}
+.f-meest{background:#9ED6BE;color:#06382A;border-color:#9ED6BE}
+.f-probleem{background:#F7D2BC;color:#7A3A12;border-color:#F7D2BC}
+.f-oplossing{background:#BFE3D2;color:#0A4A33;border-color:#BFE3D2}
+.f-product{background:#DCEBBE;color:#38520F;border-color:#DCEBBE}
+.f-onbewust{background:#CFE0F4;color:#173A63;border-color:#CFE0F4}
+.status{font-size:11.5px;font-weight:600;padding:3px 12px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.eigen{font-size:11px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--oranje-bg);color:var(--oranje)}
+.knop{font:inherit;font-weight:600;font-size:13px;border:0;border-radius:99px;padding:9px 18px;background:var(--emerald);color:var(--on-emerald);cursor:pointer}
+.knop.rand{background:var(--card);color:var(--emerald);border:1px solid var(--line)}
+.knop:disabled{opacity:.45;cursor:not-allowed}
+.knop:focus-visible,input:focus-visible,select:focus-visible,.ad:focus-visible,.seg button:focus-visible{outline:2px solid #96D247;outline-offset:2px}
+.paneel{padding:20px 22px;display:flex;flex-direction:column;gap:18px}
+.paneel h2{margin:0;font-size:18px;font-weight:600;color:var(--emerald)}
+.stap{display:flex;flex-direction:column;gap:8px}
+.stap>label,.stap>.kop{font-weight:600;font-size:13px}
+.stap small{color:var(--muted);font-weight:400}
+input[type=text]{font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:12px;padding:9px 12px;width:100%;max-width:460px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--emerald);color:var(--on-emerald);border-color:var(--emerald)}
+.ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;max-height:290px;overflow-y:auto;padding:2px}
+.ad{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:7px;cursor:pointer}
+.ad[aria-pressed="true"]{border-color:var(--emerald);background:var(--mint)}
+.thumb{width:44px;height:55px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;text-align:center;line-height:1.1;padding:3px}
+.ad b{display:block;font-weight:500;font-size:12.5px;line-height:1.25}
+.ad span{font-size:11px;color:var(--muted)}
+.vink{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent}
+.ad[aria-pressed="true"] .vink{background:var(--emerald);border-color:var(--emerald);color:var(--on-emerald)}
+.acties{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hint{color:var(--muted);font-size:12.5px}
+.varianten{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;padding:4px 18px 18px}
+.var{display:flex;flex-direction:column;gap:8px;border-radius:16px;padding:10px;box-shadow:inset 0 0 0 1px var(--line)}
+.var.w{box-shadow:inset 0 0 0 2px #96D247;background:rgba(150,210,71,.14)}
+.mock{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#1C1E21}
+.mock .top{display:flex;gap:7px;align-items:center;padding:8px 9px;font-size:11px;font-weight:600}
+.mock .av{width:22px;height:22px;border-radius:50%;background:var(--emerald);color:var(--on-emerald);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.mock .beeld{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;text-align:center;padding:12px}
+.mock .voet{display:flex;justify-content:space-between;align-items:center;background:#F0F2F5;padding:7px 9px;font-size:11px;font-weight:600}
+.naam{font-size:12.5px;font-weight:600;line-height:1.3}
+.cijfer{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cijfer b{font-variant-numeric:tabular-nums;color:var(--emerald)}
+.badge{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+.b-leid{background:#96D247;color:#1F3D00}
+.b-achter{background:var(--soft);color:var(--muted)}
+.bal{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bal i{display:block;height:100%;background:var(--emerald);border-radius:99px}
+.noot{font-size:12.5px;color:var(--muted);padding:0 18px 16px;max-width:80ch}
+[hidden]{display:none!important}
+@media (max-width:560px){h1{font-size:23px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Eigen test toevoegen<span class="tag">voorstel, met voorbeelddata</span></h1>
+    <p class="sub">Voor advertenties die al in Meta draaien en niet via de loop zijn opgezet. Je haalt ze in het Testbord naast de tests uit de loop, in een eigen pil. De rest van het Testbord blijft zoals het is.</p>
+  </header>
+
+  <!-- Het Testbord zoals het nu is, ingeklapt -->
+  <section class="kaart" aria-label="Testbord (bestaand)">
+    <div class="pil"><i class="chev"></i><span class="fase f-meest">Meest bewust</span><b style="font-size:13px;color:var(--emerald)">Test: Invalshoek</b><span class="status">Nog geen cijfers</span><span style="margin-left:auto;color:var(--muted);font-size:12px">3 varianten</span></div>
+    <div class="pil" style="border-top:1px solid var(--line)"><i class="chev"></i><span class="fase f-product">Productbewust</span><b style="font-size:13px;color:var(--emerald)">Test: Invalshoek</b><span class="status">Nog geen cijfers</span><span style="margin-left:auto;color:var(--muted);font-size:12px">3 varianten</span></div>
+  </section>
+
+  <div class="rij">
+    <button class="knop rand" id="open" type="button" aria-expanded="false" aria-controls="paneel">+ Eigen test toevoegen</button>
+    <span class="hint">Voor lopende advertenties buiten de loop. Je kunt er zoveel maken als je wilt.</span>
+  </div>
+
+  <!-- Het paneel: drie vragen -->
+  <section class="kaart paneel" id="paneel" hidden aria-label="Eigen test toevoegen">
+    <h2>Welke advertenties wil je vergelijken?</h2>
+    <div class="stap">
+      <label for="naam">1. Hoe noem je deze test?</label>
+      <input type="text" id="naam" value="Black Friday: korting of cadeau">
+    </div>
+    <div class="stap">
+      <div class="kop">2. Bij welke fase hoort hij, en wat vergelijk je? <small>Zo komt hij in de juiste groep en gebruikt Leren hem goed.</small></div>
+      <div class="seg" id="fases" role="group" aria-label="Fase">
+        <button type="button" data-f="Onbewust" data-c="f-onbewust" aria-pressed="false">Onbewust</button>
+        <button type="button" data-f="Probleembewust" data-c="f-probleem" aria-pressed="false">Probleembewust</button>
+        <button type="button" data-f="Oplossingsbewust" data-c="f-oplossing" aria-pressed="false">Oplossingsbewust</button>
+        <button type="button" data-f="Productbewust" data-c="f-product" aria-pressed="false">Productbewust</button>
+        <button type="button" data-f="Meest bewust" data-c="f-meest" aria-pressed="true">Meest bewust</button>
+      </div>
+      <div class="seg" id="vars" role="group" aria-label="Wat vergelijk je">
+        <button type="button" data-v="Invalshoek" aria-pressed="true">Invalshoek</button>
+        <button type="button" data-v="Format" aria-pressed="false">Format</button>
+        <button type="button" data-v="Structuur" aria-pressed="false">Structuur</button>
+        <button type="button" data-v="Creator" aria-pressed="false">Creator</button>
+        <button type="button" data-v="Anders" aria-pressed="false">Anders</button>
+      </div>
+    </div>
+    <div class="stap">
+      <label for="zoek">3. Kies twee of meer advertenties uit Ads Manager <small>(uit het gekoppelde account: 24 Uomo)</small></label>
+      <input type="text" id="zoek" placeholder="Zoek op naam van de advertentie…">
+      <div class="ads" id="ads"></div>
+    </div>
+    <div class="acties">
+      <button class="knop" id="maak" type="button" disabled>Test toevoegen</button>
+      <button class="knop rand" id="annuleer" type="button">Annuleren</button>
+      <span class="hint" id="teller">Nog geen advertenties gekozen</span>
+    </div>
+  </section>
+
+  <!-- Resultaat -->
+  <section class="kaart" id="resultaat" hidden aria-label="Nieuwe eigen test">
+    <div class="pil">
+      <i class="chev" style="transform:rotate(45deg)"></i>
+      <span class="fase" id="rFase"></span>
+      <b style="font-size:13px;color:var(--emerald)" id="rNaam"></b>
+      <span class="eigen">Eigen test · buiten de loop</span>
+      <span class="status" id="rStatus">Loopt</span>
+      <span style="margin-left:auto;color:var(--muted);font-size:12px" id="rAantal"></span>
+    </div>
+    <div class="varianten" id="rVar"></div>
+    <p class="noot">Cijfers en afbeeldingen komen uit Meta en worden elke nacht bijgewerkt. Deze test telt mee in Leren en in de keuze voor de volgende ronde, maar komt niet in Maken, Storyboard of het Matrix-overzicht, want er is geen concept uit de loop achter.</p>
+    <div style="padding:0 18px 18px"><button class="knop rand" id="nogeen" type="button">Nog een eigen test toevoegen</button></div>
+  </section>
+</div>
+
+<script>
+/* Voorbeeldadvertenties; in de tool komen ze uit het Meta-account van de klant (de lijst die nu al wordt opgehaald). */
+const ADS=[
+ {id:1,n:'BF | Statement tee | 25% korting | static',s:'Actief',k:'#00573C',w:1840,r:'3,9',cpa:'€14,20'},
+ {id:2,n:'BF | Statement tee | Gratis cadeau | static',s:'Actief',k:'#B8410C',w:1620,r:'3,1',cpa:'€17,60'},
+ {id:3,n:'BF | Complete set | 25% korting | video',s:'Actief',k:'#2E6DA4',w:2210,r:'4,4',cpa:'€12,80'},
+ {id:4,n:'Evergreen | Sale-banner | carousel',s:'Gepauzeerd',k:'#6B4FA0',w:640,r:'1,8',cpa:'€31,00'},
+ {id:5,n:'Retargeting | Winkelwagen | 10% | static',s:'Actief',k:'#7A8B1F',w:920,r:'5,2',cpa:'€9,40'},
+ {id:6,n:'Nieuwe collectie | Herfst | video UGC',s:'Actief',k:'#A0522D',w:1300,r:'2,7',cpa:'€19,50'}
+];
+const gekozen=new Set();
+let fase={f:'Meest bewust',c:'f-meest'}, vari='Invalshoek';
+const $=id=>document.getElementById(id);
+
+function teken(){
+  const q=$('zoek').value.trim().toLowerCase();
+  $('ads').innerHTML=ADS.filter(a=>!q||a.n.toLowerCase().includes(q)).map(a=>
+   `<button type="button" class="ad" data-id="${a.id}" aria-pressed="${gekozen.has(a.id)}"><span class="thumb" style="background:${a.k}">${a.n.split('|')[1].trim().slice(0,14)}</span><span><b>${a.n}</b><span>${a.s}</span></span><span class="vink">✓</span></button>`).join('')||'<span class="hint">Geen advertenties gevonden.</span>';
+  const n=gekozen.size;
+  $('teller').textContent=n===0?'Nog geen advertenties gekozen':n===1?'Kies minstens één advertentie om mee te vergelijken':`${n} advertenties gekozen`;
+  $('maak').disabled=n<2||!$('naam').value.trim();
+}
+$('ads').addEventListener('click',e=>{const b=e.target.closest('.ad');if(!b)return;const id=+b.dataset.id;gekozen.has(id)?gekozen.delete(id):gekozen.add(id);teken()});
+$('zoek').addEventListener('input',teken);
+$('naam').addEventListener('input',teken);
+$('fases').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fase={f:b.dataset.f,c:b.dataset.c};for(const x of $('fases').children)x.setAttribute('aria-pressed',x===b)});
+$('vars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vari=b.dataset.v;for(const x of $('vars').children)x.setAttribute('aria-pressed',x===b)});
+function sluit(){$('paneel').hidden=true;$('open').setAttribute('aria-expanded','false')}
+$('open').onclick=()=>{$('resultaat').hidden=true;$('paneel').hidden=false;$('open').setAttribute('aria-expanded','true');teken()};
+$('annuleer').onclick=sluit;
+$('nogeen').onclick=()=>{gekozen.clear();$('resultaat').hidden=true;$('open').click()};
+$('maak').onclick=()=>{
+  const lijst=ADS.filter(a=>gekozen.has(a.id));
+  const beste=lijst.reduce((m,a)=>parseFloat(a.r)>parseFloat(m.r)?a:m,lijst[0]);
+  const hoogste=Math.max(...lijst.map(a=>parseFloat(a.r.replace(',','.'))));
+  $('rNaam').textContent='Test: '+vari+' · '+$('naam').value.trim();
+  $('rFase').textContent=fase.f;$('rFase').className='fase '+fase.c;
+  $('rAantal').textContent=lijst.length+' varianten';
+  $('rVar').innerHTML=lijst.map(a=>{
+    const r=parseFloat(a.r.replace(',','.'));const w=a===beste;
+    return `<div class="var${w?' w':''}"><div class="mock"><div class="top"><span class="av">24</span>Test - 24Uomo</div><div class="beeld" style="background:${a.k}">${a.n.split('|')[1].trim()}</div><div class="voet">Shop nu<span>›</span></div></div>
+    <div class="naam">${a.n}</div>
+    <div class="cijfer"><b>ROAS ${a.r}</b><span class="badge ${w?'b-leid':'b-achter'}">${w?'Leidt':'Achter'}</span></div>
+    <div class="bal"><i style="width:${Math.round(r/hoogste*100)}%"></i></div>
+    <span class="hint">€${a.w.toLocaleString('nl-NL')} uitgegeven · CPA ${a.cpa}</span></div>`}).join('');
+  sluit();$('resultaat').hidden=false;$('resultaat').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+teken();
+</script>

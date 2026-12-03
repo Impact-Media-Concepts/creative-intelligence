@@ -1,0 +1,93 @@
+<title>Loepie Logo Opties</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Concept: vier kaarten naast elkaar (het huidige teken ter vergelijking, daarna drie voorstellen). Elke kaart toont het teken groot,
+   klein in de bovenbalk, wit op het donkergroen van het menu en als tabbladicoon. Het idee: een loepie blijft rondgaan. */
+:root{
+  --bg:#F1F6F2; --card:#FFFFFF; --fg:#16231C; --muted:#5E6F66; --line:#DCE6DF; --soft:#F7FAF8;
+  --emerald:#00573C; --lime:#96D247; --menu:#00573C; --shadow:0 1px 2px rgba(0,60,40,.06),0 6px 18px rgba(0,60,40,.06);
+  --font:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1713; --card:#17221C; --fg:#E6EFE9; --muted:#97A99F; --line:#2A3A31; --soft:#13201A;
+  --emerald:#7BD6A6; --menu:#00573C; --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1713; --card:#17221C; --fg:#E6EFE9; --muted:#97A99F; --line:#2A3A31; --soft:#13201A;
+  --emerald:#7BD6A6; --menu:#00573C; --shadow:none; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:28px;line-height:1.15;margin:0;font-weight:600;color:var(--emerald);letter-spacing:-.4px}
+.sub{margin:6px 0 0;color:var(--muted);max-width:64ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.kaart{background:var(--card);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.kaart.huidig{opacity:.8}
+.groot{display:flex;align-items:center;justify-content:center;padding:28px 0 20px;background:var(--soft)}
+.tekst{padding:16px 18px 6px}
+.tekst h2{margin:0;font-size:17px;font-weight:600;color:var(--emerald)}
+.tekst p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.klein{display:flex;flex-direction:column;gap:10px;padding:12px 18px 18px;margin-top:auto}
+.balk{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;height:52px;padding:0 14px}
+.balk b{font-size:18px;font-weight:600;color:var(--emerald);letter-spacing:-.3px}
+.menu{display:flex;align-items:center;gap:10px;background:var(--menu);border-radius:12px;height:52px;padding:0 14px}
+.menu b{font-size:16px;font-weight:600;color:#fff}
+.icoon{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px}
+.tab{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:6px 10px;font-size:12px;color:var(--fg)}
+svg{display:block;flex:none}
+@media (max-width:560px){h1{font-size:23px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Loepie, een teken dat rondgaat</h1>
+    <p class="sub">Het huidige teken is een gewone loep. Een loepie gaat rond: je bepaalt, maakt, test en leert, en dan begin je opnieuw. Drie voorstellen waarin dat rondgaan in het teken zit. Elk is getoond groot, in de bovenbalk, in het menu en als tabbladicoon.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const EM='#00573C', LI='#96D247';
+const rad=d=>d*Math.PI/180;
+const pt=(cx,cy,r,d)=>[cx+r*Math.cos(rad(d)),cy+r*Math.sin(rad(d))];
+/* Een boog met pijlpunt, kloksgewijs van d0 naar d1. */
+function boogPijl(cx,cy,r,d0,d1,sw,kleur){
+  const [x0,y0]=pt(cx,cy,r,d0),[x1,y1]=pt(cx,cy,r,d1);
+  const groot=(d1-d0)>180?1:0;
+  const t=[-Math.sin(rad(d1)),Math.cos(rad(d1))], n=[Math.cos(rad(d1)),Math.sin(rad(d1))];
+  const hl=sw*1.35, hw=sw*1.05;
+  const tip=[x1+t[0]*hl,y1+t[1]*hl], a=[x1+n[0]*hw,y1+n[1]*hw], b=[x1-n[0]*hw,y1-n[1]*hw];
+  return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${groot} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${kleur}" stroke-width="${sw}" stroke-linecap="round"/>`+
+         `<polygon points="${tip.map(v=>v.toFixed(1)).join(',')} ${a.map(v=>v.toFixed(1)).join(',')} ${b.map(v=>v.toFixed(1)).join(',')}" fill="${kleur}" stroke="${kleur}" stroke-width="1.5" stroke-linejoin="round"/>`;
+}
+const handvat=(kleur,sw=12)=>`<line x1="62" y1="62" x2="84" y2="84" stroke="${kleur}" stroke-width="${sw}" stroke-linecap="round"/>`;
+function spiraal(kleur,sw){
+  let d='';for(let i=0;i<=80;i++){const th=i/80*4*Math.PI;const r=3+(th/(4*Math.PI))*15;const [x,y]=pt(40,40,r,th*180/Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+  return `<path d="${d}" fill="none" stroke="${kleur}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+/* inkt = kleur van de ring (groen op licht, wit op het donkergroene menu) */
+const LOGO={
+  huidig:(ink)=>`<circle cx="40" cy="40" r="27" fill="none" stroke="${ink}" stroke-width="9"/>${handvat(LI)}<circle cx="40" cy="40" r="12" fill="none" stroke="${LI}" stroke-width="5" stroke-linecap="round" stroke-dasharray="52 23" transform="rotate(-70 40 40)"/>`,
+  a:(ink)=>`${handvat(LI)}${boogPijl(40,40,27,-35,245,9,ink)}`,
+  b:(ink)=>`${handvat(LI)}<circle cx="40" cy="40" r="27" fill="none" stroke="${ink}" stroke-width="9"/>${spiraal(LI,5)}`,
+  c:(ink)=>`${handvat(ink)}${boogPijl(40,40,27,195,345,9,ink)}${boogPijl(40,40,27,15,165,9,LI)}`
+};
+const svg=(v,px,ink)=>`<svg width="${px}" height="${px}" viewBox="0 0 96 96" aria-hidden="true">${LOGO[v](ink)}</svg>`;
+const OPTIES=[
+ {k:'huidig',tag:'Nu',naam:'Huidige loep',uitleg:'Een ring met een steel en een kleine cirkelpijl in het glas. Op kleine maat blijft alleen een stip over.',klass:' huidig'},
+ {k:'a',tag:'Optie 1',naam:'De ring is de loop',uitleg:'De rand van het glas is zelf een cirkelpijl. Je ziet in één blik een loep en een kringloop. Het eenvoudigste en sterkste teken.'},
+ {k:'b',tag:'Optie 2',naam:'Rond en rond in het glas',uitleg:'Een spiraal in het glas: je kijkt steeds iets verder naar binnen. Laat zien dat elke ronde slimmer wordt, maar is op kleine maat het drukst.'},
+ {k:'c',tag:'Optie 3',naam:'Twee pijlen achter elkaar',uitleg:'Twee pijlen, groen en lime, achtervolgen elkaar rond het glas, zoals het vernieuw-teken. Het meest direct rondgaand.'}
+];
+document.getElementById('grid').innerHTML=OPTIES.map(o=>`
+ <article class="kaart${o.klass||''}">
+  <div class="groot">${svg(o.k,150,EM)}</div>
+  <div class="tekst"><span class="tag">${o.tag}</span><h2>${o.naam}</h2><p>${o.uitleg}</p></div>
+  <div class="klein">
+   <div class="balk">${svg(o.k,28,EM)}<b>Loepie</b></div>
+   <div class="menu">${svg(o.k,28,'#FFFFFF')}<b>Loepie</b></div>
+   <div class="icoon"><span class="tab">${svg(o.k,16,EM)} Loepie</span>${svg(o.k,32,EM)}<span>tabblad en klein</span></div>
+  </div>
+ </article>`).join('');
+</script>

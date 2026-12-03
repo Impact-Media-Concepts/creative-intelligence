@@ -1,0 +1,88 @@
+<title>Loepie Logo Cirkel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Concept: geen vergrootglas meer. Drie voorstellen waarin de cirkel zelf het teken is: een lijn die zichzelf achterna zit.
+   Elke kaart toont het teken groot, klein in de bovenbalk, wit op het donkergroen van het menu en als tabbladicoon. */
+:root{
+  --bg:#F1F6F2; --card:#FFFFFF; --fg:#16231C; --muted:#5E6F66; --line:#DCE6DF; --soft:#F7FAF8;
+  --emerald:#00573C; --lime:#96D247; --menu:#00573C; --shadow:0 1px 2px rgba(0,60,40,.06),0 6px 18px rgba(0,60,40,.06);
+  --font:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1713; --card:#17221C; --fg:#E6EFE9; --muted:#97A99F; --line:#2A3A31; --soft:#13201A;
+  --emerald:#7BD6A6; --menu:#00573C; --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1713; --card:#17221C; --fg:#E6EFE9; --muted:#97A99F; --line:#2A3A31; --soft:#13201A;
+  --emerald:#7BD6A6; --menu:#00573C; --shadow:none; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:28px;line-height:1.15;margin:0;font-weight:600;color:var(--emerald);letter-spacing:-.4px}
+.sub{margin:6px 0 0;color:var(--muted);max-width:64ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.kaart{background:var(--card);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.groot{display:flex;align-items:center;justify-content:center;padding:30px 0 22px;background:var(--soft)}
+.tekst{padding:16px 18px 6px}
+.tekst h2{margin:0;font-size:17px;font-weight:600;color:var(--emerald)}
+.tekst p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.klein{display:flex;flex-direction:column;gap:10px;padding:12px 18px 18px;margin-top:auto}
+.balk{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;height:52px;padding:0 14px}
+.balk b{font-size:18px;font-weight:600;color:var(--emerald);letter-spacing:-.3px}
+.menu{display:flex;align-items:center;gap:10px;background:var(--menu);border-radius:12px;height:52px;padding:0 14px}
+.menu b{font-size:16px;font-weight:600;color:#fff}
+.icoon{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px}
+.tab{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:6px 10px;font-size:12px;color:var(--fg)}
+svg{display:block;flex:none}
+@media (max-width:560px){h1{font-size:23px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Loepie, een cirkel die doorgaat</h1>
+    <p class="sub">Geen vergrootglas meer. In elk voorstel is de cirkel het teken: een lijn die zichzelf achterna zit, zonder begin en zonder eind. Elk is groot getoond, in de bovenbalk, in het menu en als tabbladicoon.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const EM='#00573C', LI='#96D247';
+const rad=d=>d*Math.PI/180;
+const P=(cx,cy,r,d)=>[cx+r*Math.cos(rad(d)),cy+r*Math.sin(rad(d))];
+const f=v=>v.toFixed(1);
+const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+/* Boog kloksgewijs van d0 naar d1, afgeronde uiteinden. */
+const boog=(cx,cy,r,d0,d1,sw,k,kap='round')=>{const [x0,y0]=P(cx,cy,r,d0),[x1,y1]=P(cx,cy,r,d1);return `<path d="M${f(x0)} ${f(y0)} A${r} ${r} 0 ${(d1-d0)>180?1:0} 1 ${f(x1)} ${f(y1)}" fill="none" stroke="${k}" stroke-width="${sw}" stroke-linecap="${kap}"/>`};
+/* Pijlpunt aan het eind van een boog, in de looprichting. */
+const punt=(cx,cy,r,d,sw,k)=>{const [x,y]=P(cx,cy,r,d);const t=[-Math.sin(rad(d)),Math.cos(rad(d))],n=[Math.cos(rad(d)),Math.sin(rad(d))];const hl=sw*1.2,hw=sw*1.0;const tip=[x+t[0]*hl,y+t[1]*hl],a=[x+n[0]*hw,y+n[1]*hw],b=[x-n[0]*hw,y-n[1]*hw];return `<polygon points="${f(tip[0])},${f(tip[1])} ${f(a[0])},${f(a[1])} ${f(b[0])},${f(b[1])}" fill="${k}" stroke="${k}" stroke-width="2" stroke-linejoin="round"/>`};
+
+const LOGO={
+  /* 1. Eén lijn die van groen naar lime loopt en met een pijl weer bij het begin aankomt. */
+  lijn:(ink)=>{let s='';const n=24,d0=-60,d1=250;for(let i=0;i<n;i++){const a=d0+(d1-d0)*i/n,b=d0+(d1-d0)*(i+1)/n+1.2;s+=boog(48,48,32,a,b,13,mix(ink,LI,i/(n-1)),'butt')}
+    return s+punt(48,48,32,d1,13,LI)},
+  /* 2. De vier fasen van de loop (Bepalen, Maken, Testen, Leren) als vier stukken van één cirkel; het laatste stuk wijst naar het eerste. */
+  fases:(ink)=>{const kl=[ink,mix(ink,LI,.35),mix(ink,LI,.7),LI];let s='';for(let i=0;i<4;i++){const a=-90+i*90+7,b=a+68;s+=boog(48,48,32,a,b,13,kl[i])}
+    return s+punt(48,48,32,-90+3*90+7+68,13,LI)},
+  /* 3. Een spiraal die naar binnen draait en eindigt in een stip: elke ronde brengt je dichter bij de kern. */
+  spiraal:(ink)=>{let d='';const N=120,turns=1.65;for(let i=0;i<=N;i++){const t=i/N;const r=33-t*24;const [x,y]=P(48,48,r,-90+t*turns*360);d+=(i?'L':'M')+f(x)+' '+f(y)}
+    const [ex,ey]=P(48,48,9,-90+turns*360);
+    return `<path d="${d}" fill="none" stroke="${ink}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="7" fill="${LI}"/>`}
+};
+const svg=(v,px,ink)=>`<svg width="${px}" height="${px}" viewBox="0 0 96 96" aria-hidden="true">${LOGO[v](ink)}</svg>`;
+const OPTIES=[
+ {k:'lijn',tag:'Optie 1',naam:'Eén lijn die doorloopt',uitleg:'Een ring die van donkergroen langzaam naar lime loopt en met een pijl weer bij het begin aankomt. Rustig, en het eenvoudigst om te tekenen.'},
+ {k:'fases',tag:'Optie 2',naam:'De vier stappen van de loop',uitleg:'Eén cirkel van vier stukken: Bepalen, Maken, Testen, Leren. Het laatste stuk wijst weer naar het eerste. Het teken laat zien wat de tool doet.'},
+ {k:'spiraal',tag:'Optie 3',naam:'Spiraal naar de kern',uitleg:'Een lijn die rondgaat en steeds dichter bij het midden komt, tot een lime stip. Elke ronde brengt je dichter bij wat werkt.'}
+];
+document.getElementById('grid').innerHTML=OPTIES.map(o=>`
+ <article class="kaart">
+  <div class="groot">${svg(o.k,150,EM)}</div>
+  <div class="tekst"><span class="tag">${o.tag}</span><h2>${o.naam}</h2><p>${o.uitleg}</p></div>
+  <div class="klein">
+   <div class="balk">${svg(o.k,28,EM)}<b>Loepie</b></div>
+   <div class="menu">${svg(o.k,28,'#FFFFFF')}<b>Loepie</b></div>
+   <div class="icoon"><span class="tab">${svg(o.k,16,EM)} Loepie</span>${svg(o.k,32,EM)}<span>tabblad en klein</span></div>
+  </div>
+ </article>`).join('');
+</script>
